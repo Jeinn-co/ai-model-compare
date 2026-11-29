@@ -174,69 +174,99 @@ a {
 
 .theme-select {
   position: relative;
+}
+
+.theme-trigger {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   height: 34px;
+  padding: 0 11px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--ink);
+  font: inherit;
   font-size: 13px;
   font-weight: 500;
   box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
-.theme-select:hover {
+.theme-trigger:hover,
+.theme-trigger[aria-expanded="true"] {
   background: var(--sheet);
   border-color: var(--line-strong);
 }
 
-.theme-select select {
-  appearance: none;
-  -webkit-appearance: none;
-  height: 100%;
-  padding: 0 28px 0 32px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
-.theme-select select:focus {
+.theme-trigger:focus {
   outline: 0;
 }
 
-:root:not(.mouse) .theme-select:has(select:focus-visible) {
+:root:not(.mouse) .theme-trigger:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-.theme-select option {
-  background: var(--surface);
-  color: var(--ink);
+.theme-menu {
+  left: auto;
+  right: 0;
+  min-width: max(100%, 116px);
+  overflow: visible;
+  padding: 4px;
 }
 
-.theme-select > .toolbar-icon {
-  position: absolute;
-  left: 12px;
-  pointer-events: none;
+.theme-option {
+  width: 100%;
+  justify-content: space-between;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: start;
+}
+
+.theme-option.is-selected {
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.theme-check {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  visibility: hidden;
+}
+
+.theme-option.is-selected .theme-check {
+  visibility: visible;
 }
 
 .toolbar-chev {
-  position: absolute;
-  right: 10px;
   width: 10px;
   height: 10px;
-  pointer-events: none;
+  flex: none;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
+  transition: transform 140ms ease;
+}
+
+.theme-trigger[aria-expanded="true"] .toolbar-chev {
+  transform: rotate(180deg);
 }
 
 .toolbar-icon {
