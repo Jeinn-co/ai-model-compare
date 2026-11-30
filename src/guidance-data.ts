@@ -97,6 +97,8 @@ export const EFFORT: readonly Line[] = [
 ]
 
 export const PROMOS: readonly Line[] = [
+  textPair("promo_typingmind_black_friday"),
+  textPair("promo_boltai_black_friday"),
   [...textPair("promo_google_black_friday"), true],
   textPair("promo_claude_black_friday"),
   textPair("promo_openai_black_friday"),
@@ -192,6 +194,8 @@ export const SOURCES: readonly { name: Text; url: string }[] = [
   { name: textPair("guidance_carbon_access_in_antigravity"), url: "https://antigravity.google/blog/gemini-4-carbon-in-google-antigravity/" },
   { name: textPair("guidance_antigravity_model_availability"), url: "https://antigravity.google/docs/models" },
   { name: textPair("guidance_antigravity_plans"), url: "https://antigravity.google/docs/plans" },
+  { name: textPair("guidance_typingmind_black_friday"), url: "https://feedback.typingmind.com/changelog/black-friday-cyber-monday-2026-sale" },
+  { name: textPair("guidance_boltai_black_friday"), url: "https://boltai.com/blog/boltai-3" },
 ]
 
 

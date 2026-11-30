@@ -86,6 +86,7 @@ test("a catalog-only model addition reaches both existing tables and uses source
 
 test("Gemini guidance shows regular rates and keeps introductory offers in the price table", () => {
   for (const language of ["en", "zh"]) {
+    const promotionLabel = language === "zh" ? "5 折" : "50% off"
     const markup = renderGuidance({ language })
     const bodies = [...markup.matchAll(/<tbody>([\s\S]*?)<\/tbody>/g)]
     const body = bodies[0][1]
@@ -100,10 +101,10 @@ test("Gemini guidance shows regular rates and keeps introductory offers in the p
       const priceRow = [...priceTable.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map(match => match[1]).find(row => row.includes(model))
       if (model.includes("Carbon") || model.includes("Argon")) {
         for (const value of [">$4<", ">$20<"]) assert.ok(priceRow.includes(value))
-        for (const value of [language === "zh" ? "5 折" : "50% off", "2026-11-30"]) assert.ok(priceRow.includes(value))
+        assert.ok(!priceRow.includes(promotionLabel))
       } else if (model.includes("Flash")) {
         for (const value of [">$1.50<", ">$7.50<"]) assert.ok(priceRow.includes(value))
-        for (const value of [language === "zh" ? "5 折" : "50% off", "2026-12-31"]) assert.ok(priceRow.includes(value))
+        for (const value of [promotionLabel, "2026-12-31"]) assert.ok(priceRow.includes(value))
       } else {
         for (const value of [">$1.50<", ">$7.50<"]) assert.ok(priceRow.includes(value))
       }
