@@ -26,13 +26,13 @@ const promotion = (model: (typeof catalog.models)[number]): Text => {
 
 const antigravityNote = (model: (typeof catalog.models)[number]): Text => {
   const ag = model.antigravity
+  if (ag && "removedOn" in ag && ag.removedOn) {
+    return textPair("antigravity_removed", { date: ag.removedOn })
+  }
   if (!ag?.plans?.length) return ["", ""]
   const shortPlan = (plan: string) => plan.replace(/^Google AI /, "")
   const plans = ag.plans.map(shortPlan).join(" / ")
-  const base = textPair("antigravity_plans", { plans })
-  if (!("removedOn" in ag) || !ag.removedOn) return base
-  const removal = textPair("antigravity_removed", { date: ag.removedOn })
-  return [`${base[0]}; ${removal[0]}`, `${base[1]}；${removal[1]}`]
+  return textPair("antigravity_plans", { plans })
 }
 
 const joinNotes = (...parts: Text[]): Text | undefined => {
@@ -97,9 +97,8 @@ export const EFFORT: readonly Line[] = [
 ]
 
 export const PROMOS: readonly Line[] = [
-  textPair("promo_typingmind_black_friday"),
-  textPair("promo_boltai_black_friday"),
-  [...textPair("promo_google_black_friday"), true],
+  [...textPair("promo_google_api"), true],
+  textPair("promo_google_student"),
   textPair("promo_claude_black_friday"),
   textPair("promo_openai_black_friday"),
 ]
@@ -107,6 +106,8 @@ export const PROMOS: readonly Line[] = [
 export const KEY_SHARE: readonly Line[] = [
   textPair("key_share_what"),
   textPair("key_share_why"),
+  textPair("key_share_input_tip"),
+  textPair("key_share_context_tip"),
   textPair("key_share_tip"),
 ]
 
@@ -194,8 +195,11 @@ export const SOURCES: readonly { name: Text; url: string }[] = [
   { name: textPair("guidance_carbon_access_in_antigravity"), url: "https://antigravity.google/blog/gemini-4-carbon-in-google-antigravity/" },
   { name: textPair("guidance_antigravity_model_availability"), url: "https://antigravity.google/docs/models" },
   { name: textPair("guidance_antigravity_plans"), url: "https://antigravity.google/docs/plans" },
-  { name: textPair("guidance_typingmind_black_friday"), url: "https://feedback.typingmind.com/changelog/black-friday-cyber-monday-2026-sale" },
-  { name: textPair("guidance_boltai_black_friday"), url: "https://boltai.com/blog/boltai-3" },
+  { name: textPair("key_share_source_neon"), url: "https://x.com/_mohansolo/status/2125641696377712968" },
+  { name: textPair("key_share_source_reset"), url: "https://x.com/_mohansolo/status/2125851902009311306" },
+  { name: textPair("key_share_source_quota_report"), url: "https://discuss.ai.google.dev/t/bug-severe-weekly-gemini-quota-drain-after-nov-26-update-57-lost-in-2-days-on-google-ai-pro/206770" },
+  { name: textPair("key_share_source_cache_report"), url: "https://github.com/google-antigravity/antigravity-cli/issues/1665#issuecomment-7225558132" },
+  { name: textPair("key_share_source_context"), url: "https://antigravity.google/docs/learn/context-and-tokens" },
 ]
 
 
