@@ -95,7 +95,7 @@ const COPY = {
     notes: "圖表說明",
     scoreNote: "橫軸是發布日期，縱軸是 ECI 綜合能力，越高越強。",
     costNote: "縱軸是 API 單價（美元／百萬 tokens）：每條直線上端 Output、下端 Input，中間刻痕是兩者平均。",
-    rules: "深色＝已勾選；淡色＝沒勾，或官方 API 已停用（停用的勾了也是淡色，{date} 核對）。",
+    rules: "勾選的模型以深色顯示。未勾選、官方 API 停用或 Antigravity 下架的模型以淡色顯示。官方 API 停用紀錄於 {date} 核對。",
     scope: "所有模型都畫出、列在 ▾ 選單，缺資料的列在下方；發布期間只調整顯示範圍，也可以在圖上按住左右拖曳平移。滑到模型上看數值，點一下固定。",
     input: "Input", output: "Output", mean: "平均",
     count: "個模型", plotted: "個可繪製", missing: "個尚未有此項資料", missingTitle: "缺少資料的模型",
@@ -104,7 +104,7 @@ const COPY = {
     snapshot: "目前使用已儲存的資料快照。", scoreLimit: "ECI 會隨新增評測重新估計，發布日期不是評分日期。",
     priceLimit: "單價是資料更新時的標準價，不是發布當天價格；實際費用另受用量比例、快取與折扣影響。",
     unavailable: "未提供", selectAll: "顯示全部廠商", allModels: "全部模型", chooseModels: "選擇模型：",
-    retired: "官方 API 已停用",
+    api: "官方 API 已停用", antigravity: "Antigravity 已下架",
   },
   en: {
     axis: "Y axis", score: "Score · ECI", cost: "API price", period: "Release period (drag within 24 months)",
@@ -113,7 +113,7 @@ const COPY = {
     notes: "About this chart",
     scoreNote: "X axis: release date. Y axis: general ECI capability; higher is stronger.",
     costNote: "Y axis: API price (USD per million tokens). Each vertical line runs from Input (bottom) to Output (top); the middle tick is their average.",
-    rules: "Dark = ticked; faded = unticked, or retired from the official API (retired models stay faded even when ticked; checked {date}).",
+    rules: "Selected models appear in full color. Unticked models, API retirements and Antigravity removals appear faded. API retirements checked {date}.",
     scope: "Every model is drawn and listed in the ▾ menus; models missing this metric are listed below. The release period only sets the visible range; drag the plot left or right to pan it. Hover a model for its values; click to pin it.",
     input: "Input", output: "Output", mean: "Mean",
     count: "models", plotted: "plottable", missing: "without this metric", missingTitle: "Models with missing data",
@@ -122,7 +122,7 @@ const COPY = {
     snapshot: "Showing the saved data snapshot.", scoreLimit: "ECI is re-estimated as benchmark data grows; a release date is not an evaluation date.",
     priceLimit: "API prices are standard rates at the data update, not historical launch prices; actual costs depend on token mix, caching and discounts.",
     unavailable: "Unavailable", selectAll: "Show all creators", allModels: "All models", chooseModels: "Choose models: ",
-    retired: "Official API retired",
+    api: "Official API retired", antigravity: "Removed from Antigravity",
   },
 }
 
@@ -335,11 +335,11 @@ export default function Timeline({ language, active = true }: { language: Langua
                       {group.items.map((row) => {
                         const retirement = modelRetirement(row)
                         return <label key={row.id} className={`menu-row menu-item${retirement ? " timeline-retired" : ""}`}
-                          title={retirement ? `${text.retired} · ${retirement.retiredAt}` : undefined}>
+                          title={retirement ? `${text[retirement.kind]} · ${retirement.retiredAt}` : undefined}>
                         <input {...checkbox([row.id])} />
                         <span className="swatch" style={{ background: timelineColor(provider) }} />
                         <span className="menu-name"><span className="menu-model-name">{row.name}</span>{retirement
-                          ? <small className="timeline-menu-missing">{text.retired} · {retirement.retiredAt}</small> : null}{!hasMetric(row, filters.metric)
+                          ? <small className="timeline-menu-missing">{text[retirement.kind]} · {retirement.retiredAt}</small> : null}{!hasMetric(row, filters.metric)
                           ? <small className="timeline-menu-missing">{filters.metric === "score" ? text.missingScore : text.missingCost}</small> : null}</span>
                         <span className="count">{row.releasedAt}</span>
                       </label>})}

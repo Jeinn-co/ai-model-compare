@@ -6,6 +6,7 @@ import test from "node:test"
 import React from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import ts from "typescript"
+import { retirements } from "./model-retirements-fixture.mjs"
 
 const require = createRequire(import.meta.url)
 async function loadStandaloneModule(name) {
@@ -18,7 +19,6 @@ async function loadStandaloneModule(name) {
   return scope.exports
 }
 
-const retirements = await loadStandaloneModule("model-retirements")
 const chartUtils = await loadStandaloneModule("timeline-chart-utils")
 const source = await readFile(new URL("../src/TimelineChart.tsx", import.meta.url), "utf8")
 const output = ts.transpileModule(source, { compilerOptions: {

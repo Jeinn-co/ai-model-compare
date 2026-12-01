@@ -1,6 +1,7 @@
 import type { Translate } from "./language"
 import { useEffect, useState } from "react"
 import { providerById, type ProviderId } from "./bench"
+import { antigravityRetirement } from "./model-retirements"
 
 type ArenaId = "text" | "webdev"
 
@@ -37,7 +38,7 @@ export default function Arena({ t }: { t: Translate }) {
       .then(async (response) => {
         const body = (await response.json()) as { rows?: ArenaRow[]; error?: string }
         if (!response.ok || !body.rows?.length) throw new Error(body.error ?? String(response.status))
-        setRows(body.rows)
+        setRows(body.rows.filter((row) => !antigravityRetirement(row.name)))
       })
       .catch((reason: unknown) => {
         if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : "Failed to load")

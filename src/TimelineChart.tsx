@@ -24,12 +24,12 @@ const COPY = {
   en: {
     date: "Model release date", score: "General ECI · higher is better", cost: "API price · USD / 1M tokens",
     input: "Input", output: "Output", mean: "Mean", overlap: "overlapping models", empty: "No models have data for this view.", shown: "plotted", omitted: "without data",
-    retired: "Official API retired", officialSource: "Official notice",
+    api: "Official API retired", antigravity: "Removed from Antigravity", officialSource: "Official notice",
   },
   zh: {
     date: "模型發布日期", score: "綜合 ECI · 越高越好", cost: "API 單價 · 美元／100 萬 tokens",
     input: "Input", output: "Output", mean: "算術平均", overlap: "個重疊的模型", empty: "目前選取的模型沒有可顯示的資料。", shown: "個模型已繪製", omitted: "個缺少資料",
-    retired: "官方 API 已停用", officialSource: "官方公告",
+    api: "官方 API 已停用", antigravity: "Antigravity 已下架", officialSource: "官方公告",
   },
 }
 
@@ -117,7 +117,7 @@ export default function TimelineChart({ rows, metric, language, span, selected, 
     const retirement = modelRetirement(row)
     return (metric === "score" ? `ECI ${number(value)}`
       : `${copy.input} ${price(row.inputPrice!)}; ${copy.mean} ${price(value)}; ${copy.output} ${price(row.outputPrice!)}`)
-      + (retirement ? ` · ${copy.retired} ${retirement.retiredAt}` : "")
+      + (retirement ? ` · ${copy[retirement.kind]} ${retirement.retiredAt}` : "")
   }
   const pick = (id: string) => setPinned((current) => current === id ? null : id)
 

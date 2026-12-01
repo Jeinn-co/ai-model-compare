@@ -3,6 +3,7 @@ import type { ProviderId } from "./bench"
 import catalog from "../public/data/gemini-models.json"
 // Offline fallback only; SSOT is the Notion config page (4118e936085b810891bdc1a77dd59b63), synced on deploy.
 import personal from "../public/data/personal-choices.json"
+import { antigravityRetirement } from "./model-retirements"
 
 // shortcut: typed in by hand from each vendor's own pages (no feed publishes these);
 // Re-check affected records against SOURCES when a vendor changes its model guidance or prices.
@@ -10,6 +11,8 @@ import personal from "../public/data/personal-choices.json"
 export type Text = readonly [english: string, chinese: string]
 // A guidance line; `strong` marks the model each vendor points to first.
 export type Line = readonly [english: string, chinese: string, strong?: boolean]
+
+const currentGeminiModels = catalog.models.filter(({ id }) => !antigravityRetirement(id))
 
 // Whole-dollar prices drop the cents ($4), others keep two places ($1.50), like the Claude rows.
 const usd = (amount: number) => `$${Number.isInteger(amount) ? amount : amount.toFixed(2)}`
@@ -26,9 +29,6 @@ const promotion = (model: (typeof catalog.models)[number]): Text => {
 
 const antigravityNote = (model: (typeof catalog.models)[number]): Text => {
   const ag = model.antigravity
-  if (ag && "removedOn" in ag && ag.removedOn) {
-    return textPair("antigravity_removed", { date: ag.removedOn })
-  }
   if (!ag?.plans?.length) return ["", ""]
   const shortPlan = (plan: string) => plan.replace(/^Google AI /, "")
   const plans = ag.plans.map(shortPlan).join(" / ")
@@ -69,7 +69,7 @@ export const GUIDANCE: readonly { provider: ProviderId; lines: readonly Line[] }
     provider: "gemini",
     lines: [
       textPair("guidance_antigravity_google_recommends_orchestrator_for_day_to_day_development_carbon"),
-      ...catalog.models.map((model): Line => {
+      ...currentGeminiModels.map((model): Line => {
         const description = textPair("gemini_description",
           { model: model.model, description: model.useCases[0] },
           { model: model.model, description: model.useCases[1] })
@@ -97,7 +97,6 @@ export const EFFORT: readonly Line[] = [
 ]
 
 export const PROMOS: readonly Line[] = [
-  [...textPair("promo_google_api"), true],
   textPair("promo_google_student"),
   textPair("promo_claude_black_friday"),
   textPair("promo_openai_black_friday"),
@@ -139,7 +138,7 @@ export const PRICES: readonly Price[] = [
   { provider: "codex", model: "GPT-6.1 Sol", input: "$2", output: "$10", effort: "medium" },
   { provider: "codex", model: "GPT-6.1 Terra", input: "$1", output: "$5", effort: "medium" },
   { provider: "codex", model: "GPT-6 Luna", input: "$0.10", output: "$0.50", effort: "medium" },
-  ...catalog.models.map((model): Price => {
+  ...currentGeminiModels.map((model): Price => {
     const price = model.pricePerMillionTokens
     const note = joinNotes(promotion(model), antigravityNote(model))
     return {
@@ -171,7 +170,7 @@ export function isApiDefaultEffort(model: string, effort: string | null): boolea
 
 export const SOURCES: readonly { name: Text; url: string }[] = [
   { name: textPair("guidance_gemini_api_pricing"), url: "https://aistudio.google.com/docs/pricing" },
-  { name: textPair("guidance_carbon_compared_with_argon"), url: "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-carbon/" },
+  { name: textPair("guidance_gemini_4_carbon"), url: "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-carbon/" },
   { name: textPair("guidance_gemini_4_hydrogen"), url: "https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen" },
   { name: textPair("guidance_hydrogen_in_antigravity"), url: "https://antigravity.google/blog/gemini-4-hydrogen-in-google-antigravity/" },
   { name: textPair("guidance_anthropic_model_selection"), url: "https://www.anthropic.com/claude-fable-and-mythos-5-2" },
@@ -190,7 +189,6 @@ export const SOURCES: readonly { name: Text; url: string }[] = [
     name: textPair("guidance_gemini_4_carbon_available"),
     url: "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-carbon-now-available/",
   },
-  { name: textPair("guidance_gemini_3_8_flash"), url: "https://aistudio.google.com/docs/whats-new-gemini-3.8" },
   { name: textPair("guidance_antigravity_settings"), url: "https://antigravity.google/docs/settings/" },
   { name: textPair("guidance_carbon_access_in_antigravity"), url: "https://antigravity.google/blog/gemini-4-carbon-in-google-antigravity/" },
   { name: textPair("guidance_antigravity_model_availability"), url: "https://antigravity.google/docs/models" },
@@ -207,9 +205,11 @@ export const SOURCES: readonly { name: Text; url: string }[] = [
 
 const dailyGemini = personal.daily.find((choice) => choice.provider === "gemini")
 if (!dailyGemini) throw new Error("personal-choices.json must define the Gemini daily choice")
-const excludedGemini = catalog.models.filter((model) => personal.excludedGeminiPicks.includes(model.id))
-export const SELECTION_POLICY: Text = textPair("gemini_policy", {
+const excludedGemini = currentGeminiModels.filter((model) => personal.excludedGeminiPicks.includes(model.id))
+  .map((model) => model.model).join(", ")
+const policy = textPair("gemini_policy", {
   daily: `${dailyGemini.model} / ${dailyGemini.effort}`,
   security: personal.roles.security.models.gemini.join(" / "),
-  excluded: excludedGemini.map((model) => model.model).join(", "),
 })
+const exclusions: Text = excludedGemini ? textPair("gemini_policy_exclusions", { models: excludedGemini }) : ["", ""]
+export const SELECTION_POLICY: Text = joinNotes(policy, exclusions) ?? policy

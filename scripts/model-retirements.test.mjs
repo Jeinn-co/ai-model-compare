@@ -1,15 +1,8 @@
 import assert from "node:assert/strict"
-import { readFile } from "node:fs/promises"
-import { runInNewContext } from "node:vm"
 import test from "node:test"
-import ts from "typescript"
+import { retirements } from "./model-retirements-fixture.mjs"
 
-const scope = { exports: {} }
-const source = await readFile(new URL("../src/model-retirements.ts", import.meta.url), "utf8")
-runInNewContext(ts.transpileModule(source, {
-  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
-}).outputText, { exports: scope.exports })
-const { modelRetirement } = scope.exports
+const { antigravityRetirement, modelRetirement } = retirements
 const on = "2026-11-17"
 
 test("confirmed API retirements include their effective date and official notice", () => {
@@ -30,6 +23,26 @@ test("an announced future shutdown is not already retired", () => {
   assert.equal(modelRetirement(row, on), null)
   assert.equal(modelRetirement(row, "2026-11-30").retiredAt, "2026-11-30")
   assert.equal(modelRetirement({ provider: "OpenAI", id: "gpt-5" }, on), null)
+})
+
+test("the Antigravity removal applies to chart, Arena and timeline names on its effective date", () => {
+  const removedOn = "2026-11-30"
+  for (const model of [
+    "Gemini 4 Argon", "Gemini 3.8 Flash (High)", "Opus 4.6", "claude-sonnet-4-6", "GPT-OSS 120B",
+  ]) {
+    assert.equal(antigravityRetirement(model, on), null)
+    assert.equal(antigravityRetirement(model, removedOn).retiredAt, removedOn)
+  }
+  for (const [provider, id] of [
+    ["Google DeepMind", "gemini 4 argon"], ["Google DeepMind", "gemini 3.8 flash"],
+    ["Anthropic", "claude opus 4.6"], ["Anthropic", "claude sonnet 4.6"], ["OpenAI", "gpt-oss-120b"],
+  ]) {
+    assert.equal(modelRetirement({ provider, id }, removedOn).kind, "antigravity")
+    assert.match(modelRetirement({ provider, id }, removedOn).source, /antigravity\.google/)
+  }
+  for (const model of ["Gemini 4 Hydrogen", "Gemini 3.7 Flash", "Opus 4.5", "gpt-oss-20b", "Grok 4.6"]) {
+    assert.equal(antigravityRetirement(model, removedOn), null)
+  }
 })
 
 test("release dates, routing changes, missing ECI, and missing listings do not imply retirement", () => {

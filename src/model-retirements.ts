@@ -1,3 +1,4 @@
+import { antigravityRemovals } from "../public/data/gemini-models.json"
 import type { TimelineRow } from "./timeline-data"
 
 export const RETIREMENTS_CHECKED_AT = "2026-11-17"
@@ -6,6 +7,22 @@ const OPENAI = "https://developers.openai.com/api/docs/deprecations"
 const GOOGLE = "https://aistudio.google.com/docs/deprecations"
 const GOOGLE_HISTORY = "https://aistudio.google.com/docs/changelog#11-04-2025"
 const XAI = "https://docs.x.ai/developers/migration/may-15-retirement"
+const ANTIGRAVITY = {
+  kind: "antigravity" as const,
+  retiredAt: antigravityRemovals.date,
+  source: "https://antigravity.google/docs/models",
+}
+const antigravityIds = new Set(antigravityRemovals.models)
+const today = () => new Date().toISOString().slice(0, 10)
+
+export function antigravityRetirement(model: string, on = today()) {
+  const id = model.trim().toLowerCase()
+    .replace(/\s*\((?:thinking|low|medium|high|extra high|xhigh)\)$/, "")
+    .replace(/^(opus|sonnet)[ -]/, "claude-$1-")
+    .replace(/\s+/g, "-")
+    .replace(/^(claude-(?:opus|sonnet)-\d+)-(\d+)$/, "$1.$2")
+  return ANTIGRAVITY.retiredAt <= on && antigravityIds.has(id) ? ANTIGRAVITY : null
+}
 
 // Exact release IDs: never infer retirement from age, missing prices, or absence from a recommended list.
 // shortcut: manually verified API retirement dates; refresh this list when vendors announce changes.
@@ -29,7 +46,8 @@ const RETIREMENTS = [
   { provider: "xAI", ids: ["grok 3", "grok 4", "grok 4 fast"], retiredAt: "2026-05-15", source: XAI },
 ]
 
-export function modelRetirement(row: Pick<TimelineRow, "id" | "provider">, on = new Date().toISOString().slice(0, 10)) {
-  return RETIREMENTS.find((entry) => entry.provider === row.provider && entry.ids.includes(row.id.toLowerCase())
-    && entry.retiredAt <= on) ?? null
+export function modelRetirement(row: Pick<TimelineRow, "id" | "provider">, on = today()) {
+  const api = RETIREMENTS.find((entry) => entry.provider === row.provider && entry.ids.includes(row.id.toLowerCase())
+    && entry.retiredAt <= on)
+  return api ? { ...api, kind: "api" as const } : antigravityRetirement(row.id, on)
 }

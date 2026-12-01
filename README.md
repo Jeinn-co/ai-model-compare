@@ -14,7 +14,7 @@ Creator chips and the chart key follow the same order as the first view: Anthrop
 
 Release trends joins Epoch AI's published ECI CSV with exact model-release prices from Artificial Analysis. It shows the five model creators supported by this data join over the last two years, with a default three-month filter. On both axes every model is loaded, listed in the ▾ menus and drawn: ticked models are at full opacity, unticked ones at 30%, and the period slider only zooms the X axis. New visitors start with Claude Opus 5.5, GPT-6.1 Sol, Gemini 4 Hydrogen, Grok 4.6, and Muse Wonder checked; saved selections take precedence. A model without ECI or complete prices stays in the visible missing-data list; neither scores nor prices are inferred from another version. Prices reflect the saved snapshot, not historical launch-day prices. Each view keeps its own filters when switching; the view and metric can be shared by URL. Locally, `/api/timeline` uses a six-hour cache and the saved `public/data/timeline.json` as a fallback.
 
-In Release trends, confirmed vendor API retirements appear at 30% opacity in the plot and model menu, even when ticked, remain selectable, and show their retirement date and a link to the official notice when inspected. `src/model-retirements.ts` records exact releases, sources, effective dates, and the last manual check. Future shutdowns, old releases, missing benchmark data, and missing recommendations alone do not trigger fading. These are vendor API retirements, not ChatGPT/Claude subscription or third-party hosting availability; unconfirmed statuses keep their original color.
+In Release trends, confirmed vendor API retirements and Antigravity removals appear at 30% opacity in the plot and model menu, even when ticked. They remain selectable and identify the affected service, date and official notice. `src/model-retirements.ts` combines the vendor API records with the Antigravity removal list from the Gemini catalog. The main comparison, human-preference ranking and guidance omit the Antigravity removals.
 
 Use the globe button to switch between English and Traditional Chinese. The page
 starts with your browser language and remembers your choice.
@@ -25,7 +25,7 @@ starts with your browser language and remembers your choice.
 | Codex       | GPT Astra, Sol, Terra, Luna (current models only)         |
 | Grok        | Grok, Grok Build                                          |
 | Muse        | Muse Spark, Muse Glimmer                                  |
-| Gemini      | Gemini Carbon, Argon, Hydrogen, Flash, Flash-Lite, Pro                      |
+| Gemini      | Gemini Carbon, Neon, Hydrogen, Flash, Flash-Lite, Pro                      |
 | Cursor      | Composer                                                 |
 
 Every effort level the source lists (None → Max) appears as its own point, and each model's points are connected into one line.
@@ -94,7 +94,7 @@ Open the URL Vite prints (default http://localhost:5173). The dev server fetches
 - **▾ next to a chip:** tick or untick that CLI's models one by one, or all at once. Models are grouped by line (see the table at the top), newest version first, under a title per line; ticking a title ticks or unticks the whole line. Esc or a click anywhere outside the open chip, including another chip, closes the menu.
 - **Remembered:** chip switches and menu ticks are saved in this browser (localStorage), so a reload or the next visit keeps them. One set of ticks is shared by every source, so switching source keeps the same models checked (a model a source does not list is simply not drawn there). Release trends keeps its own creator and model selection. A model no source has shown before starts unchecked, unless it is the new default of its line; then the older versions of that line are unchecked.
 - **Hover** a point to highlight its label, score and cost. The readout under the chart also lists Speed, Verbosity and Latency on AA, Tokens and Steps on CursorBench, and Tokens, the 95% margin and the agent that ran it on Terminal-Bench.
-- **Official guidance** (under the chart): what each vendor's own pages say about choosing a model, Anthropic's note on what effort changes, and a table of standard API prices with each API's default effort, in English and Chinese. Hydrogen is the recommended upgrade from 3.8 Flash, with high as its API default and xhigh available. Carbon and Argon default to medium and stop at high. Antigravity eligibility is distinct from API access. Gemini prices not supplied for this update stay blank, including Carbon, Argon and 3.8 Flash. It is typed in by hand from the linked vendor pages (no feed publishes these), with the date it was checked. Like the human-preference list, the chips above do not filter it.
+- **Official guidance** (under the chart) covers model selection, thinking levels and standard API prices in English and Chinese. Hydrogen defaults to high and supports xhigh. Carbon defaults to medium and supports up to high. The table includes Antigravity plan eligibility and links to vendor docs. The chart chips leave this table and the human-preference ranking independent.
 - **Human preference** (under the chart): LMArena's WebDev arena (default, the closest to coding) or Text arena (the original Chatbot Arena), top 20 with a button to show all. Rank is LMArena's own among every model it rates, so gaps mean a model outside the supported families sits there. It is a ranking of its own: the chips above do not filter it.
 - **Click** a point to pin it. Click it again, click empty space in the chart, or press Esc to unpin.
 
@@ -209,7 +209,7 @@ Product marks on the legend chips come from [LobeHub Icons](https://github.com/l
 Known model IDs, supported efforts, defaults, pricing and access qualifications are
 published in `public/data/gemini-models.json`; AA snapshots also carry its `models`
 array so consumers can distinguish an unscored model from an unknown model.
-Hydrogen replaces 3.8 Flash as the recommended upgrade. Its four levels are low,
+Hydrogen is the recommended everyday Gemini model. Its four levels are low,
 medium, high (default) and xhigh. API and Antigravity access are distinct; the
 catalog records the current official model eligibility table rechecked on 2026-11-13, not verified account access. Hydrogen is now listed for Free, Plus, Pro, Ultra and Enterprise. The launch article describes the earlier paid Pro/Ultra rollout; the current model table takes precedence for access.
 
@@ -227,7 +227,7 @@ hand-entered benchmark results.
 Gemini vendor guidance describes the model roles: Orchestrator is the documented day-to-day
 development option; standalone Hydrogen handles everyday coding and agent
 execution, Carbon covers difficult architecture/debugging/security audits, and
-Argon covers advanced long-horizon work. These vendor descriptions do not change
+Carbon covers advanced long-horizon work. These vendor descriptions do not change
 the personal s-agent role configuration or create a benchmark ranking.
 
 ### Model data and presentation

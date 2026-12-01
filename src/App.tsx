@@ -27,6 +27,7 @@ import { applyTheme, initialTheme, THEME_KEY, THEMES, type Theme } from "./theme
 import Arena from "./Arena"
 import Guidance from "./Guidance"
 import { KEY_SHARE } from "./guidance-data"
+import { antigravityRetirement } from "./model-retirements"
 import Chart from "./Chart"
 import Legend from "./Legend"
 import Timeline from "./Timeline"
@@ -225,7 +226,8 @@ export default function App() {
             version?: string | null
           }
           if (!response.ok || !body.rows?.length) throw new Error(body.error ?? String(response.status))
-          const next = { rows: body.rows, fetchedAt: body.fetchedAt ?? null, version: body.version ?? null }
+          const rows = body.rows.filter((row) => !antigravityRetirement(row.model))
+          const next = { rows, fetchedAt: body.fetchedAt ?? null, version: body.version ?? null }
           setLoaded((current) => ({ ...current, [id]: body.changed === false && current[id] ? current[id] : next }))
           setErrors((current) => ({ ...current, [id]: undefined }))
         })

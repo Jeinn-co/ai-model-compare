@@ -7,6 +7,7 @@ import React from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import ts from "typescript"
 import { languageScope } from "./language-fixture.mjs"
+import { retirements } from "./model-retirements-fixture.mjs"
 
 const require = createRequire(import.meta.url)
 const sources = Object.fromEntries(await Promise.all(["bench.ts", "guidance-data.ts", "Chart.tsx"].map(async (name) => {
@@ -25,6 +26,7 @@ function harness() {
   runInNewContext(sources["bench.ts"], { exports: bench.exports, require: () => pkg })
   runInNewContext(sources["guidance-data.ts"], { exports: data.exports, require: (id) => {
     if (id === "./language") return translations
+    if (id === "./model-retirements") return retirements
     if (id.endsWith("gemini-models.json")) return { default: catalog }
     if (id.endsWith("personal-choices.json")) return { default: personal }
     return require(id)
@@ -53,7 +55,7 @@ test("API defaults use the table's model/effort records, not personal picks or g
   assert.equal(data.isApiDefaultEffort("Opus 5.5", "High"), false)
   assert.equal(data.isApiDefaultEffort("Gemini 4 Hydrogen", "High"), true)
   assert.equal(data.isApiDefaultEffort("Gemini 4 Carbon", "Medium"), true)
-  assert.equal(data.isApiDefaultEffort("Gemini 4 Argon", "High"), false)
+  assert.equal(data.isApiDefaultEffort("Gemini 4 Argon", "Medium"), false)
   assert.equal(data.isApiDefaultEffort("GPT-6 Astra", "High"), false)
   assert.equal(data.isApiDefaultEffort("GPT-6 Astra", "Medium"), true)
   assert.equal(data.isApiDefaultEffort("Unknown model", "Medium"), false)
