@@ -52,7 +52,7 @@ const NO_ROWS: Row[] = []
 
 function initialSource(): SourceId {
   const source = new URLSearchParams(window.location.search).get("source")
-  return source && source in SOURCES ? (source as SourceId) : "aa"
+  return source && source in SOURCES ? (source as SourceId) : "aacoding"
 }
 
 function initialYAxis(): YAxis {
@@ -261,7 +261,7 @@ export default function App() {
 
   const writeUrl = (nextSource: SourceId, nextY: YAxis) => {
     const url = new URL(window.location.href)
-    if (nextSource === "aa") url.searchParams.delete("source")
+    if (nextSource === "aacoding") url.searchParams.delete("source")
     else url.searchParams.set("source", nextSource)
     if (nextY !== "score") url.searchParams.set("y", nextY)
     else url.searchParams.delete("y")
@@ -455,6 +455,7 @@ export default function App() {
               </button>
             ))}
           </div>
+          <span className="control-note">{t(`source_note_${source}`)}</span>
         </div>
 
         <div className="control">
@@ -474,6 +475,7 @@ export default function App() {
                 </button>
               ))}
             </div>
+            <span className="control-note">{t(yAxis === "score" ? `axis_note_score_${source}` : `axis_note_${yAxis}`)}</span>
           </div>
 
         <div className="control control-wide">
@@ -567,7 +569,7 @@ export default function App() {
         )}
       </p>
 
-      <Guidance t={t} aaRows={loaded.aa?.rows ?? NO_ROWS} />
+      <Guidance t={t} aaRows={loaded.aacoding?.rows ?? NO_ROWS} />
 
       <Arena t={t} />
 

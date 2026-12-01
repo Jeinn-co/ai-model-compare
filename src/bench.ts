@@ -72,14 +72,6 @@ export const SOURCES: Record<
   SourceId,
   { id: SourceId; name: string; eyebrow: string; url: string; unit: string; scoreName: string }
 > = {
-  aa: {
-    id: "aa",
-    name: "Artificial Analysis",
-    eyebrow: "AA Intelligence Index",
-    url: "https://artificialanalysis.ai/models/releases",
-    unit: "",
-    scoreName: "Artificial Analysis Intelligence Index",
-  },
   aacoding: {
     id: "aacoding",
     name: "AA Coding",
@@ -87,6 +79,14 @@ export const SOURCES: Record<
     url: "https://artificialanalysis.ai/models/releases",
     unit: "",
     scoreName: "Artificial Analysis Engineering Index",
+  },
+  aa: {
+    id: "aa",
+    name: "Artificial Analysis",
+    eyebrow: "AA Intelligence Index",
+    url: "https://artificialanalysis.ai/models/releases",
+    unit: "",
+    scoreName: "Artificial Analysis Intelligence Index",
   },
   tbench: {
     id: "tbench",
