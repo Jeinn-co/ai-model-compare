@@ -106,13 +106,14 @@ test("invalid calendar dates and missing metrics are not plotted", () => {
   assert.ok(!html.includes('data-price="mean"'))
 })
 
-test("retired models keep accessible controls and data but render at half opacity", () => {
+test("retired models keep accessible controls and data without showing retirement dates", () => {
   const html = renderToStaticMarkup(React.createElement(TimelineChart, {
     rows: [{ ...row, id: "claude opus 4", name: "Claude Opus 4", provider: "Anthropic" }],
     metric: "cost", language: "en",
   }))
-  assert.match(html, /role="button" tabindex="0"[^>]*opacity="0\.5"/)
-  assert.match(html, /Official API retired 2026-06-15/)
+  assert.match(html, /role="button" tabindex="0"[^>]*opacity="0\.3"/)
+  assert.match(html, /aria-description="Retired"/)
+  assert.doesNotMatch(html, /2026-06-15/)
   assert.match(html, /data-price="mean"/)
 })
 

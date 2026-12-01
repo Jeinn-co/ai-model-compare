@@ -24,12 +24,12 @@ const COPY = {
   en: {
     date: "Model release date", score: "General ECI · higher is better", cost: "API price · USD / 1M tokens",
     input: "Input", output: "Output", mean: "Mean", overlap: "overlapping models", empty: "No models have data for this view.", shown: "plotted", omitted: "without data",
-    api: "Official API retired", antigravity: "Removed from Antigravity", officialSource: "Official notice",
+    retired: "Retired",
   },
   zh: {
     date: "模型發布日期", score: "綜合 ECI · 越高越好", cost: "API 單價 · 美元／100 萬 tokens",
     input: "Input", output: "Output", mean: "算術平均", overlap: "個重疊的模型", empty: "目前選取的模型沒有可顯示的資料。", shown: "個模型已繪製", omitted: "個缺少資料",
-    api: "官方 API 已停用", antigravity: "Antigravity 已下架", officialSource: "官方公告",
+    retired: "已下架",
   },
 }
 
@@ -109,16 +109,11 @@ export default function TimelineChart({ rows, metric, language, span, selected, 
   }, [plotted, selected])
   const providers = useMemo(() => [...new Set(plotted.map(({ row }) => row.provider))].sort(compareCreators), [plotted])
   const focus = plotted.find(({ row }) => row.id === (item ?? hovered ?? pinned)) ?? null
-  const focusRetirement = focus ? modelRetirement(focus.row) : null
   const anchor = plotted.find(({ row }) => row.id === (hovered ?? pinned)) ?? null
   const number = (value: number) => value.toLocaleString(language === "zh" ? "zh-TW" : "en-US", { maximumFractionDigits: 6 })
   const price = (value: number) => `$${number(value)}`
-  const describe = (row: TimelineRow, value: number) => {
-    const retirement = modelRetirement(row)
-    return (metric === "score" ? `ECI ${number(value)}`
-      : `${copy.input} ${price(row.inputPrice!)}; ${copy.mean} ${price(value)}; ${copy.output} ${price(row.outputPrice!)}`)
-      + (retirement ? ` · ${copy[retirement.kind]} ${retirement.retiredAt}` : "")
-  }
+  const describe = (row: TimelineRow, value: number) => metric === "score" ? `ECI ${number(value)}`
+    : `${copy.input} ${price(row.inputPrice!)}; ${copy.mean} ${price(value)}; ${copy.output} ${price(row.outputPrice!)}`
   const pick = (id: string) => setPinned((current) => current === id ? null : id)
 
   const values = plotted.flatMap(({ row, value }) => metric === "cost"
@@ -250,13 +245,15 @@ export default function TimelineChart({ rows, metric, language, span, selected, 
           <g clipPath={`url(#${clipId})`}>
           {(selected ? [...drawable].sort((a, b) => Number(isSelected(a.row)) - Number(isSelected(b.row))) : drawable).map(({ row, time, value }) => {
             const color = timelineColor(row.provider)
-            const base = modelRetirement(row) || !isSelected(row) ? RETIRED_OPACITY : 1
+            const retired = Boolean(modelRetirement(row))
+            const base = retired || !isSelected(row) ? RETIRED_OPACITY : 1
             const on = focus?.row.id === row.id
             const pointX = x(time)
             const pointY = y(value)
             return <g key={row.id} role="button" tabIndex={0} className="timeline-model"
               style={{ color }} opacity={(focus && !on ? 0.2 : 1) * base} aria-pressed={pinned === row.id}
               aria-label={`${row.name}; ${row.releasedAt}; ${describe(row, value)}`}
+              aria-description={retired ? copy.retired : undefined}
               onFocus={() => { enter(row.id); setNearby((current) => current?.id === row.id && current.metric === metric
                 ? current : points.find((point) => point.id === row.id
                   && point.kind === (metric === "cost" ? "mean" : "eci")) ?? null) }} onBlur={leave}
@@ -333,7 +330,6 @@ export default function TimelineChart({ rows, metric, language, span, selected, 
       </div>
       <div className="readout timeline-readout" aria-live="polite">
         {focus ? <><strong>{focus.row.name}</strong><span>{focus.row.releasedAt}</span><span>{describe(focus.row, focus.value)}</span></> : null}
-        {focusRetirement ? <a href={focusRetirement.source}>{copy.officialSource}</a> : null}
       </div>
     </div>
   )

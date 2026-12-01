@@ -1,7 +1,6 @@
 import { antigravityRemovals } from "../public/data/gemini-models.json"
 import type { TimelineRow } from "./timeline-data"
 
-export const RETIREMENTS_CHECKED_AT = "2026-11-17"
 const CLAUDE = "https://platform.claude.com/docs/en/about-claude/model-deprecations"
 const OPENAI = "https://developers.openai.com/api/docs/deprecations"
 const GOOGLE = "https://aistudio.google.com/docs/deprecations"
@@ -13,19 +12,27 @@ const ANTIGRAVITY = {
   source: "https://antigravity.google/docs/models",
 }
 const antigravityIds = new Set(antigravityRemovals.models)
+// Gemini API redirects checked on 2026-12-01.
+const geminiRedirects = [
+  { ids: ["gemini-3.5-flash", "gemini-3.7-flash"], kind: "apiRedirect" as const,
+    retiredAt: "2026-10-08", source: "https://aistudio.google.com/docs/changelog#10-08-2026" },
+  { ids: ["gemini-2.5-flash", "gemini-2.5-flash-(jun-2025)"], kind: "apiRedirect" as const,
+    retiredAt: "2026-12-01", source: `${GOOGLE}#gemini-2.5-flash-models` },
+]
 const today = () => new Date().toISOString().slice(0, 10)
 
-export function antigravityRetirement(model: string, on = today()) {
+export function comparisonRetirement(model: string, on = today()) {
   const id = model.trim().toLowerCase()
-    .replace(/\s*\((?:thinking|low|medium|high|extra high|xhigh)\)$/, "")
+    .replace(/\s*\((?:thinking|minimal|low|medium|high|extra high|xhigh|max)\)$/, "")
     .replace(/^(opus|sonnet)[ -]/, "claude-$1-")
     .replace(/\s+/g, "-")
     .replace(/^(claude-(?:opus|sonnet)-\d+)-(\d+)$/, "$1.$2")
-  return ANTIGRAVITY.retiredAt <= on && antigravityIds.has(id) ? ANTIGRAVITY : null
+  if (ANTIGRAVITY.retiredAt <= on && antigravityIds.has(id)) return ANTIGRAVITY
+  return geminiRedirects.find((entry) => entry.retiredAt <= on && entry.ids.includes(id)) ?? null
 }
 
 // Exact release IDs: never infer retirement from age, missing prices, or absence from a recommended list.
-// shortcut: manually verified API retirement dates; refresh this list when vendors announce changes.
+// shortcut: API retirement dates checked on 2026-11-17; refresh when vendors announce changes.
 const RETIREMENTS = [
   { provider: "Anthropic", ids: ["claude 3.7 sonnet"], retiredAt: "2026-02-19", source: CLAUDE },
   { provider: "Anthropic", ids: ["claude opus 4", "claude sonnet 4"], retiredAt: "2026-06-15", source: CLAUDE },
@@ -49,5 +56,5 @@ const RETIREMENTS = [
 export function modelRetirement(row: Pick<TimelineRow, "id" | "provider">, on = today()) {
   const api = RETIREMENTS.find((entry) => entry.provider === row.provider && entry.ids.includes(row.id.toLowerCase())
     && entry.retiredAt <= on)
-  return api ? { ...api, kind: "api" as const } : antigravityRetirement(row.id, on)
+  return api ? { ...api, kind: "api" as const } : comparisonRetirement(row.id, on)
 }

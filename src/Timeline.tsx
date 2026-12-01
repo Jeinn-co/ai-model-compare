@@ -2,24 +2,32 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import TimelineChart from "./TimelineChart"
 import { timelineColor } from "./timeline-chart-utils"
 import { compareCreators, modelLine, modelLineRank } from "./bench"
-import { modelRetirement, RETIREMENTS_CHECKED_AT } from "./model-retirements"
+import { modelRetirement } from "./model-retirements"
 import type { Language } from "./language"
 import type { TimelineData, TimelineMetric, TimelineRow } from "./timeline-data"
 import { DEFAULT_TIMELINE_MODELS } from "./timeline-data"
 import "./timeline-page.css"
 
-const STORAGE_KEY = "ai-model-compare:timeline:v2"
-const SPAN = 24 // slider covers the last 24 months; the right end is today
-type Range = [number, number] // months on the slider, 0 = 24 months ago, SPAN = today
+const STORAGE_KEY = "ai-model-compare:timeline:v3"
+const LEGACY_KEY = "ai-model-compare:timeline:v2"
+const SPAN = 6
+type Range = [number, number] // months on the slider, SPAN = today
+const DEFAULT_RANGE: Range = [SPAN - 2, SPAN]
 type Filters = { metric: TimelineMetric; range: Range; hidden: string[]; hiddenModels: string[] | null }
 
-// Steps may be fractional (dragging the plot pans continuously); the fraction adds days within the month.
+// Use calendar months and interpolate between them for fractional drag steps.
 const dayAt = (step: number) => {
   const whole = Math.floor(step)
-  const day = new Date()
-  day.setUTCMonth(day.getUTCMonth() - (SPAN - whole))
-  day.setUTCDate(day.getUTCDate() + Math.round((step - whole) * 30.44))
-  return day.toISOString().slice(0, 10)
+  const now = new Date()
+  const year = now.getFullYear()
+  const month = now.getMonth() - (SPAN - whole)
+  const sameDay = (targetMonth: number) => {
+    const last = new Date(Date.UTC(year, targetMonth + 1, 0)).getUTCDate()
+    return Date.UTC(year, targetMonth, Math.min(now.getDate(), last))
+  }
+  const start = sameDay(month)
+  const end = sameDay(month + 1)
+  return new Date(start + (end - start) * (step - whole)).toISOString().slice(0, 10)
 }
 // Thumb centres travel over (track − 16px thumb), so the fill uses the same span to sit under them.
 const thumbAt = (step: number) => `calc(8px + ${step / SPAN} * (100% - 16px))`
@@ -47,12 +55,13 @@ function groupsOf(rows: TimelineRow[]) {
 }
 
 function initialFilters(): Filters {
-  let filters: Filters = { metric: "score", range: [SPAN - 3, SPAN], hidden: [], hiddenModels: null }
+  let filters: Filters = { metric: "score", range: DEFAULT_RANGE, hidden: [], hiddenModels: null }
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}")
+    const current = localStorage.getItem(STORAGE_KEY)
+    const saved = JSON.parse(current ?? localStorage.getItem(LEGACY_KEY) ?? "{}")
     filters = {
       metric: saved.metric === "cost" ? "cost" : "score",
-      range: validRange(saved.range) ? saved.range : [SPAN - 3, SPAN],
+      range: current && validRange(saved.range) ? saved.range : DEFAULT_RANGE,
       hidden: strings(saved.hidden),
       hiddenModels: Array.isArray(saved.hiddenModels) ? strings(saved.hiddenModels) : null,
     }
@@ -89,14 +98,14 @@ function validData(value: unknown): value is TimelineData {
 
 const COPY = {
   zh: {
-    axis: "左側縱軸", score: "分數 · ECI", cost: "API 單價", period: "發布期間（近 24 個月內拖拉）",
+    axis: "左側縱軸", score: "分數 · ECI", cost: "API 單價", period: "發布期間（近 6 個月）",
     from: "起始月份", to: "結束月份", providers: "模型廠商",
     loading: "正在載入模型發布日期、ECI 與 API 單價…", failed: "無法載入發布趨勢資料",
     notes: "圖表說明",
     scoreNote: "橫軸是發布日期，縱軸是 ECI 綜合能力，越高越強。",
     costNote: "縱軸是 API 單價（美元／百萬 tokens）：每條直線上端 Output、下端 Input，中間刻痕是兩者平均。",
-    rules: "勾選的模型以深色顯示。未勾選、官方 API 停用或 Antigravity 下架的模型以淡色顯示。官方 API 停用紀錄於 {date} 核對。",
-    scope: "所有模型都畫出、列在 ▾ 選單，缺資料的列在下方；發布期間只調整顯示範圍，也可以在圖上按住左右拖曳平移。滑到模型上看數值，點一下固定。",
+    rules: "未勾選或已下架的模型以淡色顯示。下架模型勾選後也維持淡色。",
+    scope: "圖表和廠商下拉選單顯示同一個發布區間。拖曳滑桿或圖表調整區間，滑到模型上看數值，點一下固定。",
     input: "Input", output: "Output", mean: "平均",
     count: "個模型", plotted: "個可繪製", missing: "個尚未有此項資料", missingTitle: "缺少資料的模型",
     missingScore: "尚未評分", missingCost: "尚無完整 Input／Output 單價", empty: "目前的期間與廠商篩選沒有模型。",
@@ -104,17 +113,17 @@ const COPY = {
     snapshot: "目前使用已儲存的資料快照。", scoreLimit: "ECI 會隨新增評測重新估計，發布日期不是評分日期。",
     priceLimit: "單價是資料更新時的標準價，不是發布當天價格；實際費用另受用量比例、快取與折扣影響。",
     unavailable: "未提供", selectAll: "顯示全部廠商", allModels: "全部模型", chooseModels: "選擇模型：",
-    api: "官方 API 已停用", antigravity: "Antigravity 已下架",
+    retired: "已下架",
   },
   en: {
-    axis: "Y axis", score: "Score · ECI", cost: "API price", period: "Release period (drag within 24 months)",
+    axis: "Y axis", score: "Score · ECI", cost: "API price", period: "Release period (last 6 months)",
     from: "Start month", to: "End month", providers: "Model creators",
     loading: "Loading model release dates, ECI scores and API prices…", failed: "Could not load release trends",
     notes: "About this chart",
     scoreNote: "X axis: release date. Y axis: general ECI capability; higher is stronger.",
     costNote: "Y axis: API price (USD per million tokens). Each vertical line runs from Input (bottom) to Output (top); the middle tick is their average.",
-    rules: "Selected models appear in full color. Unticked models, API retirements and Antigravity removals appear faded. API retirements checked {date}.",
-    scope: "Every model is drawn and listed in the ▾ menus; models missing this metric are listed below. The release period only sets the visible range; drag the plot left or right to pan it. Hover a model for its values; click to pin it.",
+    rules: "Unticked and retired models appear faded. Retired models stay faded when ticked.",
+    scope: "The chart and creator menus show the same release period. Drag the slider or chart to move the period. Hover over a model to see its values or click to pin it.",
     input: "Input", output: "Output", mean: "Mean",
     count: "models", plotted: "plottable", missing: "without this metric", missingTitle: "Models with missing data",
     missingScore: "Not yet scored", missingCost: "Complete Input/Output prices unavailable", empty: "No models match this release period and creator selection.",
@@ -122,7 +131,7 @@ const COPY = {
     snapshot: "Showing the saved data snapshot.", scoreLimit: "ECI is re-estimated as benchmark data grows; a release date is not an evaluation date.",
     priceLimit: "API prices are standard rates at the data update, not historical launch prices; actual costs depend on token mix, caching and discounts.",
     unavailable: "Unavailable", selectAll: "Show all creators", allModels: "All models", chooseModels: "Choose models: ",
-    api: "Official API retired", antigravity: "Removed from Antigravity",
+    retired: "Retired",
   },
 }
 
@@ -226,12 +235,12 @@ export default function Timeline({ language, active = true }: { language: Langua
     }
   }, [open])
 
-  const creators = useMemo(() => [...new Set(data?.rows.map((row) => row.provider) ?? [])].sort(compareCreators), [data])
   const [from, to] = filters.range
   const since = dayAt(from)
   const until = dayAt(to)
   const inPeriod = useMemo(() => (data?.rows ?? []).filter((row) => row.releasedAt >= since && row.releasedAt <= until),
     [data, since, until])
+  const creators = useMemo(() => [...new Set(inPeriod.map((row) => row.provider))].sort(compareCreators), [inPeriod])
   const setRange = (range: Range) => setFilters((current) => ({ ...current, range }))
   // Dragging the plot moves the period like the slider's middle grip: right shows older months.
   const panFrom = useRef<Range>(filters.range)
@@ -242,7 +251,7 @@ export default function Timeline({ language, active = true }: { language: Langua
     setRange([a + shift, b + shift])
   }
   const trackRef = useRef<HTMLDivElement>(null)
-  // Dragging the filled middle slides the whole period, keeping its length, clamped to the 24 months.
+  // Dragging the filled middle moves the whole period without changing its length.
   const pan = (event: React.PointerEvent<HTMLSpanElement>) => {
     const width = trackRef.current?.offsetWidth
     if (!width) return
@@ -268,10 +277,7 @@ export default function Timeline({ language, active = true }: { language: Langua
   const selected = useMemo(() => inPeriod.filter((row) => !filters.hidden.includes(row.provider)
     && !hiddenModels.includes(row.id)), [inPeriod, filters.hidden, hiddenModels])
   const missing = selected.filter((row) => !hasMetric(row, filters.metric))
-  // Every model is loaded, listed and drawn; ticks only set opacity, the slider only zooms.
-  const allRows = data?.rows ?? []
-  const ticked = useMemo(() => new Set((data?.rows ?? []).filter((row) => !filters.hidden.includes(row.provider)
-    && !hiddenModels.includes(row.id)).map((row) => row.id)), [data, filters.hidden, hiddenModels])
+  const ticked = useMemo(() => new Set(selected.map((row) => row.id)), [selected])
   const toggleCreator = (provider: string) => setFilters((current) => ({
     ...current,
     hidden: current.hidden.includes(provider) ? current.hidden.filter((value) => value !== provider) : [...current.hidden, provider],
@@ -311,7 +317,7 @@ export default function Timeline({ language, active = true }: { language: Langua
             <span className="control-label" id="timeline-creators-label">{text.providers}</span>
             <div className="legend timeline-creators" role="group" aria-labelledby="timeline-creators-label">
               {creators.map((provider) => {
-                const models = allRows.filter((row) => row.provider === provider)
+                const models = inPeriod.filter((row) => row.provider === provider)
                 const ids = models.map((row) => row.id)
                 const shown = ids.filter((id) => !hiddenModels.includes(id)).length
                 const groups = groupsOf(models)
@@ -334,12 +340,10 @@ export default function Timeline({ language, active = true }: { language: Langua
                       </label> : null}
                       {group.items.map((row) => {
                         const retirement = modelRetirement(row)
-                        return <label key={row.id} className={`menu-row menu-item${retirement ? " timeline-retired" : ""}`}
-                          title={retirement ? `${text[retirement.kind]} · ${retirement.retiredAt}` : undefined}>
-                        <input {...checkbox([row.id])} />
+                        return <label key={row.id} className={`menu-row menu-item${retirement ? " timeline-retired" : ""}`}>
+                        <input {...checkbox([row.id])} aria-description={retirement ? text.retired : undefined} />
                         <span className="swatch" style={{ background: timelineColor(provider) }} />
-                        <span className="menu-name"><span className="menu-model-name">{row.name}</span>{retirement
-                          ? <small className="timeline-menu-missing">{text[retirement.kind]} · {retirement.retiredAt}</small> : null}{!hasMetric(row, filters.metric)
+                        <span className="menu-name"><span className="menu-model-name">{row.name}</span>{!hasMetric(row, filters.metric)
                           ? <small className="timeline-menu-missing">{filters.metric === "score" ? text.missingScore : text.missingCost}</small> : null}</span>
                         <span className="count">{row.releasedAt}</span>
                       </label>})}
@@ -356,8 +360,8 @@ export default function Timeline({ language, active = true }: { language: Langua
 
       {error && !data ? <div className="chart chart-empty" role="alert">{text.failed} ({error})</div>
         : !data ? <div className="chart chart-empty" role="status">{text.loading}</div>
-          : !data.rows.length ? <div className="chart chart-empty">{text.empty}</div>
-            : <TimelineChart rows={data.rows} metric={filters.metric} language={language} selected={ticked} onPan={panChart}
+          : !inPeriod.length ? <div className="chart chart-empty">{text.empty}</div>
+            : <TimelineChart rows={inPeriod} metric={filters.metric} language={language} selected={ticked} onPan={panChart}
               span={[Date.parse(`${since}T00:00:00Z`), Date.parse(`${until}T00:00:00Z`)]} />}
         <div className="control timeline-period-control">
           <span className="control-label" id="timeline-period-label">{text.period}</span>
@@ -385,7 +389,7 @@ export default function Timeline({ language, active = true }: { language: Langua
         </svg> : null}
         <ul>
           <li>{filters.metric === "score" ? text.scoreNote : text.costNote}</li>
-          <li>{text.rules.replace("{date}", RETIREMENTS_CHECKED_AT)}</li>
+          <li>{text.rules}</li>
           <li>{text.scope}</li>
           <li>{filters.metric === "score" ? text.scoreLimit : text.priceLimit}</li>
         </ul>
@@ -398,7 +402,12 @@ export default function Timeline({ language, active = true }: { language: Langua
             <section className="timeline-missing" aria-label={text.missingTitle}>
               <strong>{text.missingTitle} ({missing.length})</strong>
               <p>{filters.metric === "score" ? text.missingScore : text.missingCost}</p>
-              <ul>{missing.map((row) => <li key={row.id}><span>{row.name}</span><time dateTime={row.releasedAt}>{row.releasedAt}</time></li>)}</ul>
+              <ul>{missing.map((row) => {
+                const retirement = modelRetirement(row)
+                return <li key={row.id} className={retirement ? "timeline-retired" : undefined}>
+                  <span className="menu-model-name">{row.name}</span><time dateTime={row.releasedAt}>{row.releasedAt}</time>
+                </li>
+              })}</ul>
             </section>
           ) : null}
           <footer className="foot timeline-foot">

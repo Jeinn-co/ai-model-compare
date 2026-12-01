@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import { retirements } from "./model-retirements-fixture.mjs"
 
-const { antigravityRetirement, modelRetirement } = retirements
+const { comparisonRetirement, modelRetirement } = retirements
 const on = "2026-11-17"
 
 test("confirmed API retirements include their effective date and official notice", () => {
@@ -30,8 +30,8 @@ test("the Antigravity removal applies to chart, Arena and timeline names on its 
   for (const model of [
     "Gemini 4 Argon", "Gemini 3.8 Flash (High)", "Opus 4.6", "claude-sonnet-4-6", "GPT-OSS 120B",
   ]) {
-    assert.equal(antigravityRetirement(model, on), null)
-    assert.equal(antigravityRetirement(model, removedOn).retiredAt, removedOn)
+    assert.equal(comparisonRetirement(model, on), null)
+    assert.equal(comparisonRetirement(model, removedOn).retiredAt, removedOn)
   }
   for (const [provider, id] of [
     ["Google DeepMind", "gemini 4 argon"], ["Google DeepMind", "gemini 3.8 flash"],
@@ -40,15 +40,29 @@ test("the Antigravity removal applies to chart, Arena and timeline names on its 
     assert.equal(modelRetirement({ provider, id }, removedOn).kind, "antigravity")
     assert.match(modelRetirement({ provider, id }, removedOn).source, /antigravity\.google/)
   }
-  for (const model of ["Gemini 4 Hydrogen", "Gemini 3.7 Flash", "Opus 4.5", "gpt-oss-20b", "Grok 4.6"]) {
-    assert.equal(antigravityRetirement(model, removedOn), null)
+  for (const model of ["Gemini 4 Hydrogen", "Gemini 3.6 Flash", "Opus 4.5", "gpt-oss-20b", "Grok 4.6"]) {
+    assert.equal(comparisonRetirement(model, removedOn), null)
+  }
+})
+
+test("Gemini API redirects mark only the affected model releases from the announced date", () => {
+  for (const model of ["Gemini 3.5 Flash (High)", "Gemini 3.7 Flash"]) {
+    assert.equal(comparisonRetirement(model, "2026-10-07"), null)
+    assert.equal(comparisonRetirement(model, "2026-10-08").kind, "apiRedirect")
+  }
+  const stableFlash = { provider: "Google DeepMind", id: "gemini 2.5 flash (jun 2025)" }
+  assert.equal(modelRetirement(stableFlash, "2026-11-30"), null)
+  assert.equal(modelRetirement(stableFlash, "2026-12-01").kind, "apiRedirect")
+  for (const model of ["Gemini 3 Flash", "Gemini 3.6 Flash", "Gemini 3.5 Flash-Lite"]) {
+    assert.equal(comparisonRetirement(model, "2026-12-01"), null)
   }
 })
 
 test("release dates, routing changes, missing ECI, and missing listings do not imply retirement", () => {
   for (const row of [
     { provider: "Anthropic", id: "claude opus 4.5" },
-    { provider: "Google DeepMind", id: "gemini 3.7 flash" },
+    { provider: "Google DeepMind", id: "gemini 3 flash" },
+    { provider: "Google DeepMind", id: "gemini 3.6 flash" },
     { provider: "Google DeepMind", id: "gemini 4 hydrogen" },
     { provider: "Google DeepMind", id: "gemini 2.5 flash (jun 2025)" },
     { provider: "Meta", id: "llama 4 scout" },

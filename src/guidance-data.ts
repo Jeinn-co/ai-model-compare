@@ -3,7 +3,7 @@ import type { ProviderId } from "./bench"
 import catalog from "../public/data/gemini-models.json"
 // Offline fallback only; SSOT is the Notion config page (4118e936085b810891bdc1a77dd59b63), synced on deploy.
 import personal from "../public/data/personal-choices.json"
-import { antigravityRetirement } from "./model-retirements"
+import { comparisonRetirement } from "./model-retirements"
 
 // shortcut: typed in by hand from each vendor's own pages (no feed publishes these);
 // Re-check affected records against SOURCES when a vendor changes its model guidance or prices.
@@ -12,7 +12,7 @@ export type Text = readonly [english: string, chinese: string]
 // A guidance line; `strong` marks the model each vendor points to first.
 export type Line = readonly [english: string, chinese: string, strong?: boolean]
 
-const currentGeminiModels = catalog.models.filter(({ id }) => !antigravityRetirement(id))
+const currentGeminiModels = catalog.models.filter(({ id }) => !comparisonRetirement(id))
 
 // Whole-dollar prices drop the cents ($4), others keep two places ($1.50), like the Claude rows.
 const usd = (amount: number) => `$${Number.isInteger(amount) ? amount : amount.toFixed(2)}`

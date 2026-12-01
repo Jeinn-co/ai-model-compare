@@ -37,6 +37,20 @@ test("creator chips and the chart key follow the main page's provider order", ()
   assert.deepEqual(creators.sort(bench.exports.compareCreators), ["Anthropic", "OpenAI", "Google DeepMind", "xAI", "Meta"])
 })
 
+test("release periods span six calendar months and default to the last two", () => {
+  const names = ["SPAN", "DEFAULT_RANGE", "dayAt"]
+  const declarations = ast.statements.filter((node) => ts.isVariableStatement(node)
+    && node.declarationList.declarations.some((declaration) => names.includes(declaration.name.getText(ast))))
+  const now = new Date(2026, 7, 31, 12).getTime()
+  const date = class extends Date { constructor(value = now) { super(value) } }
+  const period = runInNewContext(compile(declarations.map((node) => node.getText(ast)).join("\n")
+    + "\n;({ SPAN, DEFAULT_RANGE, dayAt })"), { Date: date })
+  assert.equal(period.dayAt(0), "2026-02-28")
+  assert.deepEqual(Array.from(period.DEFAULT_RANGE, period.dayAt), ["2026-06-30", "2026-08-31"])
+  assert.equal(period.SPAN, 6)
+  assert.ok(period.dayAt(0.99) <= period.dayAt(1))
+})
+
 test("every creator keeps its known series in tier order, including unscored new models", () => {
   const expected = {
     Anthropic: ["Claude Fable", "Claude Opus", "Claude Sonnet", "Claude Haiku"],
