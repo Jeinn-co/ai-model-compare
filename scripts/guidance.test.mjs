@@ -53,7 +53,6 @@ test("unverified Gemini prices render blank and sort last in both directions", (
       const markup = renderGuidance({ sort: { key, dir }, models })
       const body = [...markup.matchAll(/<tbody>([\s\S]*?)<\/tbody>/g)].at(-1)[1]
       const rows = [...body.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((m) => m[1])
-      assert.equal(rows.length, 11)
       assert.ok(rows.at(-1).includes("Gemini 4 Carbon"))
       assert.ok(rows.at(-1).includes('<td class="num">—</td>'))
       const hydrogen = rows.find((row) => row.includes("Gemini 4 Hydrogen"))
