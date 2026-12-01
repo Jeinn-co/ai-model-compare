@@ -7,7 +7,7 @@ import { providerOf, shownModels } from "./bench.mjs"
 const BASE = "https://artificialanalysis.ai/models/releases"
 const CACHE = join(dirname(fileURLToPath(import.meta.url)), "..", "data", "aa-cache.json")
 // AA pages are large and slow; reuse a fetch for this long before asking again.
-const PARSER_VERSION = 2
+const PARSER_VERSION = 3
 const TTL_MS = 6 * 60 * 60 * 1000
 const EFFORT_BY_LEVEL = { 10: "Minimal", 20: "Low", 30: "Medium", 40: "High", 50: "Extra High", 60: "Max" }
 
@@ -112,6 +112,9 @@ export function releaseRows(html, release) {
     const verbosity = variant.canonicalIntelligenceIndexTokenCount?.output
     const answerLatency = variant.headline?.timeToFirstAnswerToken ?? variant.timeToFirstAnswerToken
     const latency = answerLatency?.total ?? answerLatency
+    const engineering = variant.capabilities?.engineering
+    const tbench41 = variant.terminalBench41 != null ? variant.terminalBench41 * 100 : null
+    const frontierCode = variant.frontierCode20 != null ? variant.frontierCode20 * 100 : null
     rows.set(variant.slug, {
       rank: 0,
       label: effort ? `${release.model} ${effort}` : release.model,
@@ -122,6 +125,9 @@ export function releaseRows(html, release) {
       ...(speed > 0 ? { speed } : {}),
       ...(verbosity > 0 ? { verbosity } : {}),
       ...(latency > 0 ? { latency } : {}),
+      ...(engineering > 0 ? { engineering } : {}),
+      ...(tbench41 > 0 ? { tbench41 } : {}),
+      ...(frontierCode > 0 ? { frontierCode } : {}),
       provider: providerOf(release.model),
     })
   }
@@ -176,4 +182,14 @@ export async function loadAa() {
     if (cached) return payload(cached, false)
     throw error
   }
+}
+
+export async function loadAaCoding() {
+  const aa = await loadAa()
+  const rows = aa.rows
+    .filter((row) => row.engineering > 0)
+    .map((row) => ({ ...row, score: row.engineering }))
+  rows.sort((a, b) => b.score - a.score || a.label.localeCompare(b.label) || a.cost - b.cost)
+  rows.forEach((row, index) => (row.rank = index + 1))
+  return { ...aa, rows }
 }

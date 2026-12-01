@@ -546,6 +546,8 @@ export default function App() {
               {scoreLabel} {formatScore(focus.score, meta.unit)}
             </span>
             <span>{t("cost")} {formatCost(focus.cost)}</span>
+            {focus.tbench41 ? <span>{t("axis_tbench41")} {formatScore(focus.tbench41, "%")}</span> : null}
+            {focus.frontierCode ? <span>{t("axis_frontierCode")} {formatScore(focus.frontierCode, "%")}</span> : null}
             {formatSpeed(focus.speed) ? <span>{t("speed")} {formatSpeed(focus.speed)}</span> : null}
             {formatVerbosity(focus.verbosity) ? <span>{t("verbosity")} {formatVerbosity(focus.verbosity)}</span> : null}
             {formatLatency(focus.latency) ? <span>{t("latency")} {formatLatency(focus.latency)}</span> : null}
@@ -556,8 +558,8 @@ export default function App() {
           </>
         ) : source === "aa" ? (
           t("hover_over_a_point_to_see_intelligence_cost_speed_verbosity")
-        ) : source === "arc" ? (
-          t("hover_over_a_point_to_see_score_and_cost_per")
+        ) : source === "aacoding" ? (
+          t("hover_over_a_point_to_see_coding_cost_speed_verbosity")
         ) : source === "tbench" ? (
           t("hover_over_a_point_to_see_score_cost_and_tokens")
         ) : (

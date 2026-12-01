@@ -124,12 +124,18 @@ for (const changed of [false, true]) {
     await mkdir(join(dir, "server"))
     await mkdir(join(dir, "public", "data"), { recursive: true })
     await copyFile(new URL("./snapshot.mjs", import.meta.url), join(dir, "scripts", "snapshot.mjs"))
-    const loaders = [["aa", "aa", "loadAa"], ["cursorbench", "bench", "loadBench"], ["tbench", "tbench", "loadTbench"],
-      ["arc", "arc", "loadArc"], ["arena", "arena", "loadArena"], ["timeline", "timeline", "loadTimeline"]]
+    const loaders = [["aa", "aa", "loadAa"], ["aacoding", "aa", "loadAaCoding"], ["cursorbench", "bench", "loadBench"],
+      ["tbench", "tbench", "loadTbench"], ["arena", "arena", "loadArena"], ["timeline", "timeline", "loadTimeline"]]
+    const exportsByFile = new Map()
     for (const [id, file, exported] of loaders) {
       const next = changed && id === "cursorbench" ? { ...fresh, rows: [{ ...row, score: 81 }] } : fresh
       await writeFile(join(dir, "public", "data", `${id}.json`), JSON.stringify(old))
-      await writeFile(join(dir, "server", `${file}.mjs`), `export async function ${exported}() { return ${JSON.stringify(next)} }`)
+      const list = exportsByFile.get(file) ?? []
+      list.push(`export async function ${exported}() { return ${JSON.stringify(next)} }`)
+      exportsByFile.set(file, list)
+    }
+    for (const [file, list] of exportsByFile) {
+      await writeFile(join(dir, "server", `${file}.mjs`), list.join("\n"))
     }
     await writeFile(join(dir, "server", "official.mjs"),
       "export async function loadOfficial() { return {} }\nexport const keepOfficial = (rows) => rows")

@@ -3,8 +3,7 @@ import { createHash } from "node:crypto"
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { loadAa } from "./aa.mjs"
-import { loadArc } from "./arc.mjs"
+import { loadAa, loadAaCoding } from "./aa.mjs"
 import { loadArena } from "./arena.mjs"
 import { loadTbench } from "./tbench.mjs"
 
@@ -165,7 +164,7 @@ export function benchPlugin() {
     const url = req.url ?? ""
     if (!url.startsWith("/api/bench")) return next()
     const source = new URL(url, "http://localhost").searchParams.get("source")
-    const load = { aa: loadAa, tbench: loadTbench, arc: loadArc, arena: loadArena }[source] ?? loadBench
+    const load = { aa: loadAa, aacoding: loadAaCoding, tbench: loadTbench, arena: loadArena }[source] ?? loadBench
     load().then(
       (payload) => send(res, 200, payload),
       (error) => send(res, 502, { error: error instanceof Error ? error.message : "fetch failed" }),

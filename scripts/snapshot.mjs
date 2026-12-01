@@ -8,8 +8,7 @@ import { appendFile, mkdir, readFile, realpath, writeFile } from "node:fs/promis
 import { resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { isDeepStrictEqual } from "node:util"
-import { loadAa } from "../server/aa.mjs"
-import { loadArc } from "../server/arc.mjs"
+import { loadAa, loadAaCoding } from "../server/aa.mjs"
 import { loadArena } from "../server/arena.mjs"
 import { loadBench } from "../server/bench.mjs"
 import { keepOfficial, loadOfficial } from "../server/official.mjs"
@@ -18,7 +17,7 @@ import { loadTbench } from "../server/tbench.mjs"
 import { loadTimeline } from "../server/timeline.mjs"
 
 const OUT = new URL("../public/data/", import.meta.url)
-const SOURCES = { aa: loadAa, cursorbench: loadBench, tbench: loadTbench, arc: loadArc, arena: loadArena, timeline: loadTimeline }
+const SOURCES = { aa: loadAa, aacoding: loadAaCoding, cursorbench: loadBench, tbench: loadTbench, arena: loadArena, timeline: loadTimeline }
 // My usage and role choices come from Notion only when the workflow provides a token.
 const PERSONAL = process.env.NOTION_TOKEN ? (previous) => loadPersonal(previous, process.env.NOTION_TOKEN) : null
 

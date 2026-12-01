@@ -1,6 +1,5 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { arcRows } from "../server/arc.mjs"
 import { arenaRows } from "../server/arena.mjs"
 import { rowsFromHtml, versionFromHtml } from "../server/tbench.mjs"
 
@@ -36,22 +35,4 @@ test("LMArena rows keep LMArena's name and rank and drop unsupported families", 
   const item = (model_name, rank) => ({ model_name, rank, rating: 1500, rating_lower: 1495, rating_upper: 1505, vote_count: 10, leaderboard_publish_date: "2026-10-22" })
   const rows = arenaRows("text", [item("Claude Opus 5.5 (High)", 2), item("Qwen3.8-Max", 15), item("Grok 4.20 (Reasoning, 0309)", 40)])
   assert.deepEqual(rows.map((row) => [row.name, row.provider, row.rank]), [["Opus 5.5 (High)", "claude", 2], ["Grok 4.20 (Reasoning, 0309)", "grok", 40]])
-})
-
-test("ARC-AGI-2 rows map efforts, keep recent supported releases, and skip uncosted ones", () => {
-  const now = Date.parse("2026-10-29T00:00:00Z")
-  const item = (modelDisplayName, modelReleaseDate, score, costPerTask, extra = {}) =>
-    ({ datasetId: "v2_Semi_Private", modelDisplayName, modelReleaseDate, score, costPerTask, display: true, ...extra })
-  const rows = arcRows([
-    item("Claude Opus 5.5 (XHigh)", "2026-09-22T00:00:00.000Z", 0.925, 0.671),
-    item("GPT-6 Astra (None)", "2026-09-02T00:00:00.000Z", 0.5, 0.37),
-    item("Claude Opus 4.6 (High)", "2026-02-05T00:00:00.000Z", 0.7, 1),
-    item("Grok 4.7 (Low)", "2026-09-21T00:00:00.000Z", 0.167, 0),
-    item("Kimi K3 (Max)", "2026-09-01T00:00:00.000Z", 0.5, 1),
-    item("GPT-6.1 Sol (Max)", "2026-09-29T00:00:00.000Z", 0.942, 0.25, { display: false }),
-  ], now)
-  assert.deepEqual(rows.map((row) => [row.label, row.effort, row.score]), [
-    ["Opus 5.5 Extra High", "Extra High", 92.5],
-    ["GPT-6 Astra None", "None", 50],
-  ])
 })

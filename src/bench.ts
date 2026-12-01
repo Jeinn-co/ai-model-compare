@@ -15,6 +15,9 @@ export type Row = {
   speed?: number
   verbosity?: number
   latency?: number
+  engineering?: number
+  tbench41?: number
+  frontierCode?: number
   // Per-task columns: tokens on CursorBench and Terminal-Bench, steps on CursorBench only.
   tokens?: number
   steps?: number
@@ -24,17 +27,17 @@ export type Row = {
   agent?: string
 }
 
-export type YAxis = "score" | "speed" | "verbosity" | "latency" | "tokens" | "steps"
+export type YAxis = "score" | "tbench41" | "frontierCode" | "speed" | "verbosity" | "latency" | "tokens" | "steps"
 
-export const Y_AXES: readonly YAxis[] = ["score", "speed", "verbosity", "latency", "tokens", "steps"]
+export const Y_AXES: readonly YAxis[] = ["score", "tbench41", "frontierCode", "speed", "verbosity", "latency", "tokens", "steps"]
 
 // The Y axes each source has figures for. AA's Verbosity (output tokens for the whole
 // index) and CursorBench's Tokens (per task) are measured differently, so they stay apart.
 export const SOURCE_AXES: Record<SourceId, readonly YAxis[]> = {
   aa: ["score", "speed", "verbosity", "latency"],
+  aacoding: ["score", "tbench41", "frontierCode", "speed", "verbosity", "latency"],
   cursorbench: ["score", "tokens", "steps"],
   tbench: ["score", "tokens"],
-  arc: ["score"],
 }
 
 export const PROVIDERS: readonly {
@@ -63,7 +66,7 @@ export function compareCreators(a: string, b: string) {
   return position(a) - position(b) || a.localeCompare(b)
 }
 
-export type SourceId = "cursorbench" | "aa" | "tbench" | "arc"
+export type SourceId = "cursorbench" | "aa" | "aacoding" | "tbench"
 
 export const SOURCES: Record<
   SourceId,
@@ -77,6 +80,14 @@ export const SOURCES: Record<
     unit: "",
     scoreName: "Artificial Analysis Intelligence Index",
   },
+  aacoding: {
+    id: "aacoding",
+    name: "AA Coding",
+    eyebrow: "AA Engineering Index",
+    url: "https://artificialanalysis.ai/models/releases",
+    unit: "",
+    scoreName: "Artificial Analysis Engineering Index",
+  },
   tbench: {
     id: "tbench",
     name: "Terminal-Bench",
@@ -84,14 +95,6 @@ export const SOURCES: Record<
     url: "https://www.tbench.ai/leaderboard",
     unit: "%",
     scoreName: "Terminal-Bench resolution rate",
-  },
-  arc: {
-    id: "arc",
-    name: "ARC-AGI-2",
-    eyebrow: "ARC-AGI-2",
-    url: "https://arcprize.org/leaderboard",
-    unit: "%",
-    scoreName: "ARC-AGI-2 score",
   },
   cursorbench: {
     id: "cursorbench",
@@ -214,6 +217,7 @@ export function yValue(row: Row, axis: YAxis) {
 
 export function formatY(value: number, axis: YAxis, unit = "") {
   if (axis === "score") return formatScore(value, unit)
+  if (axis === "tbench41" || axis === "frontierCode") return formatScore(value, "%")
   if (axis === "speed") return formatSpeed(value) ?? ""
   if (axis === "verbosity") return formatVerbosity(value) ?? ""
   if (axis === "tokens") return formatTokens(value) ?? ""

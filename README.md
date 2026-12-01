@@ -1,6 +1,6 @@
 # AI Model Compare
 
-A small chart of **score vs. cost per task** for coding AI models, from the [Artificial Analysis](https://artificialanalysis.ai/models/releases) Intelligence Index (the default), the [CursorBench](https://cursor.com/cursorbench) leaderboard, the [Terminal-Bench](https://www.tbench.ai/leaderboard) leaderboard or the [ARC-AGI-2](https://arcprize.org/leaderboard) leaderboard, so you can see at a glance which model and effort level gives the most score per dollar. Cost is per task at API prices, not a subscription. Under the chart, a ranked list shows human preference from [LMArena](https://lmarena.ai/leaderboard) (formerly Chatbot Arena).
+A small chart of **score vs. cost per task** for coding AI models, from the [Artificial Analysis](https://artificialanalysis.ai/models/releases) Intelligence Index (the default), AA Coding (Engineering Index, Terminal-Bench 4.1, FrontierCode 2.0), the [Terminal-Bench](https://www.tbench.ai/leaderboard) leaderboard or the [CursorBench](https://cursor.com/cursorbench) leaderboard, so you can see at a glance which model and effort level gives the most score per dollar. Cost is per task at API prices, not a subscription. Under the chart, a ranked list shows human preference from [LMArena](https://lmarena.ai/leaderboard) (formerly Chatbot Arena).
 
 **Live:** https://jeinn-co.github.io/ai-model-compare/ (every source checked every 8 hours; data published only when it changes)
 
@@ -38,11 +38,11 @@ Cursor's Composer models have their own chip on CursorBench, with the newest lis
 
 **Selection policy:** Only recognizable model families that developers are actively discussing are included. A benchmark listing alone is not a reason to add a family: review each new family before adding it, rather than taking every model a source lists. Scores and costs compare the selected models, not their popularity.
 
-The page opens on Artificial Analysis with one model checked per provider: the newest listed version of Opus, GPT Sol, Grok, Muse Spark, Gemini Hydrogen (Flash when Hydrogen has no row) and Composer. When a newer version appears, such as Opus 5.6, it is checked in place of the old one with no code change. A provider with none of these lines on a source gets the first model of its menu instead. Every other supported model the source lists, in every version, is in the ▾ menu to tick. On Artificial Analysis and ARC-AGI-2 only releases from about the last eight months are drawn, and a model AA scored without a cost per task (for example Opus 4.7 or Grok 4.20) cannot be placed on the cost axis, so it is left out.
+The page opens on Artificial Analysis with one model checked per provider: the newest listed version of Opus, GPT Sol, Grok, Muse Spark, Gemini Hydrogen (Flash when Hydrogen has no row) and Composer. When a newer version appears, such as Opus 5.6, it is checked in place of the old one with no code change. A provider with none of these lines on a source gets the first model of its menu instead. Every other supported model the source lists, in every version, is in the ▾ menu to tick. On Artificial Analysis and AA Coding only releases from about the last eight months are drawn, and a model AA scored without a cost per task (for example Opus 4.7 or Grok 4.20) cannot be placed on the cost axis, so it is left out.
 
 ![Demo: score vs. cost per task for five coding CLIs](docs/demo.png)
 
-Hovering a point spotlights that model: the other lines fade, a crosshair marks its score and cost on the axes, the model name and effort appear beside the point, and a readout under the chart lists every figure the source has for it: on AA the five model-page figures (Intelligence, Cost, Speed, Verbosity, Latency), on CursorBench Score, Cost, Tokens and Steps per task, on Terminal-Bench Score, Cost, Tokens, the 95% margin and the agent, and on ARC-AGI-2 Score and Cost. The Y-axis buttons plot any of them against cost.
+Hovering a point spotlights that model: the other lines fade, a crosshair marks its score and cost on the axes, the model name and effort appear beside the point, and a readout under the chart lists every figure the source has for it: on AA the five model-page figures (Intelligence, Cost, Speed, Verbosity, Latency), on AA Coding Engineering Index, Terminal-Bench 4.1, FrontierCode 2.0, Cost, Speed, Verbosity and Latency, on CursorBench Score, Cost, Tokens and Steps per task, and on Terminal-Bench Score, Cost, Tokens, the 95% margin and the agent. The Y-axis buttons plot any of them against cost.
 
 ![Demo: hover spotlights one model and dims the rest](docs/demo-hover.png)
 
@@ -60,18 +60,18 @@ Clicking a legend chip shows or hides that CLI. Here only Codex is visible.
 
 As of 2026-10-23 CursorBench lists no GPT-6 models, so it shows only GPT-5.6. GPT-6 has no Terra line.
 
-**Data source switch:** the toggle above the legend swaps the [Artificial Analysis](https://artificialanalysis.ai/models/releases) Intelligence Index (the default) for Terminal-Bench, ARC-AGI-2 or CursorBench, using the same lines and the same version rule. The toggle orders the sources from the most to the least independent: CursorBench is run by Cursor, whose own Composer is on it. Each source scores a different test set, so read each on its own and do not compare scores across them:
+**Data source switch:** the toggle above the legend swaps the [Artificial Analysis](https://artificialanalysis.ai/models/releases) Intelligence Index (the default) for AA Coding, Terminal-Bench or CursorBench, using the same lines and the same version rule. The toggle orders the sources from the most to the least independent: CursorBench is run by Cursor, whose own Composer is on it. Each source scores a different test set, so read each on its own and do not compare scores across them:
 
 | Source | What it measures | Points per model (2026-10-29) |
 | --- | --- | --- |
 | Artificial Analysis | A general intelligence index over many evaluations | About 3 on average; nearly half have one |
+| AA Coding | AA Engineering Index, Terminal-Bench 4.1, and FrontierCode 2.0 across effort levels | Most have 3–6 |
 | Terminal-Bench | About 66 terminal tasks, each CLI in its own harness where it has one | Most have one (Max) |
-| ARC-AGI-2 | Abstract reasoning puzzles | Most have 3–6 |
 | CursorBench | Agents on ambiguous, multi-file tasks from real Cursor sessions | About 4 on average |
 
 **No Codex on CursorBench:** CursorBench has only scored GPT-5.6 Sol, Terra and Luna, and the Codex models page no longer lists GPT-5.6, so every Codex row is dropped. The note under the chart says so while it lasts; Codex comes back on its own once CursorBench scores a current GPT model.
 
-AA lists GPT-6.1 Sol, GPT-6 Sol, GPT-6 Astra and GPT-6 Luna, which CursorBench does not yet. AA scores fewer efforts for some models: Muse Spark 1.3 has two points on AA against six on CursorBench. Each view other than AA is kept in the URL: `?source=tbench`, `?source=arc` or `?source=cursorbench`.
+AA lists GPT-6.1 Sol, GPT-6 Sol, GPT-6 Astra and GPT-6 Luna, which CursorBench does not yet. AA scores fewer efforts for some models: Muse Spark 1.3 has two points on AA against six on CursorBench. Each view other than AA is kept in the URL: `?source=aacoding`, `?source=tbench` or `?source=cursorbench`.
 
 ![Demo: the same chart on CursorBench](docs/demo-cursorbench.png)
 
@@ -88,8 +88,8 @@ Open the URL Vite prints (default http://localhost:5173). The dev server fetches
 
 ## Using the chart
 
-- **Source toggle:** Artificial Analysis (default), ARC-AGI-2 (`?source=arc`), CursorBench or Terminal-Bench (`?source=tbench`).
-- **Y axis:** always vs. cost. On AA: Intelligence (default), Speed, Verbosity or Latency. On CursorBench: Score (default), Tokens per task or Steps per task. `?y=speed`, `?source=cursorbench&y=steps` and so on. On Terminal-Bench: Score (default) or Tokens per task. On ARC-AGI-2: Score only. AA's Verbosity counts output tokens over the whole index and the other sources' Tokens are per task, so they are separate buttons.
+- **Source toggle:** Artificial Analysis (default), AA Coding (`?source=aacoding`), Terminal-Bench (`?source=tbench`) or CursorBench (`?source=cursorbench`).
+- **Y axis:** always vs. cost. On AA: Intelligence (default), Speed, Verbosity or Latency. On AA Coding: Engineering (default), TB 4.1, FrontierCode, Speed, Verbosity or Latency. On CursorBench: Score (default), Tokens per task or Steps per task. `?y=speed`, `?source=cursorbench&y=steps` and so on. On Terminal-Bench: Score (default) or Tokens per task. AA's Verbosity counts output tokens over the whole index and the other sources' Tokens are per task, so they are separate buttons.
 - **Legend chips:** each shows the CLI's product mark and is an on/off switch for the whole CLI. Turning it off and on again keeps the models you ticked in its menu. The number is how many points it has, or shown/total when some models are unticked.
 - **▾ next to a chip:** tick or untick that CLI's models one by one, or all at once. Models are grouped by line (see the table at the top), newest version first, under a title per line; ticking a title ticks or unticks the whole line. Esc or a click anywhere outside the open chip, including another chip, closes the menu.
 - **Remembered:** chip switches and menu ticks are saved in this browser (localStorage), so a reload or the next visit keeps them. One set of ticks is shared by every source, so switching source keeps the same models checked (a model a source does not list is simply not drawn there). Release trends keeps its own creator and model selection. A model no source has shown before starts unchecked, unless it is the new default of its line; then the older versions of that line are unchecked.
@@ -122,12 +122,7 @@ The Terminal-Bench source (`/api/bench?source=tbench`, in [server/tbench.mjs](se
 3. With only about 66 tasks, the 95% margin is about ±3 points: gaps smaller than about 6 points do not tell two models apart.
 4. The last good rows are kept in `data/tbench-cache.json` and served if tbench.ai is unreachable.
 
-The ARC-AGI-2 source (`/api/bench?source=arc`, in [server/arc.mjs](server/arc.mjs)) reads the JSON file the ARC Prize leaderboard page itself loads (`arcprize.org/media/data/leaderboard/v2.json`), so there is nothing to scrape:
-
-1. Each row is one model at one effort ("Claude Opus 5.5 (XHigh)"), with its score on the semi-private set and its cost per task. Most models are run at every effort from Low to Max, so most lines have several points.
-2. Only releases from the same window as AA (about the last eight months) are kept. `XHigh` becomes Extra High; `None` (reasoning off) stays an effort and is drawn first on its line, before Minimal.
-3. ARC-AGI-2 is abstract reasoning puzzles, not coding, so read its scores on their own. The top models sit above 90%, where gaps of a point or two are noise.
-4. The last good rows are kept in `data/arc-cache.json` and served if arcprize.org is unreachable.
+The AA Coding source (`/api/bench?source=aacoding`, in [server/aa.mjs](server/aa.mjs)) reuses the same AA release cache (`data/aa-cache.json`) with no extra network requests, plotting AA Engineering Index by default alongside Terminal-Bench 4.1 (`tbench41`) and FrontierCode 2.0 (`frontierCode`) across effort levels.
 
 The LMArena list (`/api/bench?source=arena`, in [server/arena.mjs](server/arena.mjs)) is not a chart source, since LMArena has no cost:
 
@@ -155,7 +150,7 @@ The site is static and runs on GitHub Pages. React runs in the visitor's browser
 [.github/workflows/pages.yml](.github/workflows/pages.yml) runs on every push to `main`, every 8 hours, and on demand:
 
 1. Downloads the live `data/*.json` for comparison and as a fallback. Downloads replace files only after success, preserving the tracked initial `timeline.json` when its live copy is unavailable.
-2. Installs production dependencies with `npm ci --omit=dev --ignore-scripts`, then runs `npm run snapshot` to check **Artificial Analysis, CursorBench, Terminal-Bench, ARC-AGI-2, LMArena and Release trends**. It compares each source's rows, source URLs and benchmark version, ignoring `fetchedAt`. An unchanged source keeps its exact published JSON and update time. A source that cannot be fetched keeps its last valid snapshot; with no valid fallback, the run fails. Release trends joins Epoch's ECI scores with AA release prices and can update independently of the current-model check for the existing charts.
+2. Installs production dependencies with `npm ci --omit=dev --ignore-scripts`, then runs `npm run snapshot` to check **Artificial Analysis, AA Coding, CursorBench, Terminal-Bench, LMArena and Release trends**. It compares each source's rows, source URLs and benchmark version, ignoring `fetchedAt`. An unchanged source keeps its exact published JSON and update time. A source that cannot be fetched keeps its last valid snapshot; with no valid fallback, the run fails. Release trends joins Epoch's ECI scores with AA release prices and can update independently of the current-model check for the existing charts.
 3. On a scheduled or manual run where no source changed, skips build dependencies, build, artifact upload and deployment. A change in any source publishes. A push to `main` always publishes, so code and version changes reach the live site.
 4. Restores the website build cached for this exact commit and reuses its HTML/CSS/JS without installing build dependencies or rebuilding React. On a new commit or a cache miss, runs `npm ci`, builds with `BASE_PATH=/ai-model-compare/` and caches `dist/`.
 5. Copies the current snapshots into `dist/data/` and deploys the whole site to Pages. New data is published as new JSON, usually without rebuilding the frontend; a browser reload then reads the updated files.
@@ -166,7 +161,7 @@ The snapshot scripts use Node.js and `hyparquet` to read LMArena’s official pu
 
 ### Published data used by ai-usage
 
-The [ai-usage](https://github.com/Jeinn-co/agent-skills/tree/main/skills/ai-usage) skill reads `data/cursorbench.json` and `data/aa.json` from the live site for its benchmark table, instead of scraping CursorBench and Artificial Analysis itself. It relies on the file names and on each row's `label`, `model`, `effort`, `score` and `cost` (plus `tokens` and `steps` on CursorBench, `speed`, `verbosity` and `latency` on AA). **Before renaming these files or fields, update ai-usage first.** The site also publishes `data/arc.json`, `data/tbench.json`, `data/arena.json` and `data/timeline.json`; ai-usage does not read them.
+The [ai-usage](https://github.com/Jeinn-co/agent-skills/tree/main/skills/ai-usage) skill reads `data/cursorbench.json` and `data/aa.json` from the live site for its benchmark table, instead of scraping CursorBench and Artificial Analysis itself. It relies on the file names and on each row's `label`, `model`, `effort`, `score` and `cost` (plus `tokens` and `steps` on CursorBench, `speed`, `verbosity` and `latency` on AA). **Before renaming these files or fields, update ai-usage first.** The site also publishes `data/aacoding.json`, `data/tbench.json`, `data/arena.json` and `data/timeline.json`; ai-usage does not read them.
 
 ## Project layout
 
@@ -174,7 +169,6 @@ The [ai-usage](https://github.com/Jeinn-co/agent-skills/tree/main/skills/ai-usag
 server/bench.mjs      CursorBench scraper, model filter, cache, and the /api/bench Vite plugin
 server/aa.mjs         Artificial Analysis source (release pages, per-effort rows, cache)
 server/tbench.mjs     Terminal-Bench source (embedded leaderboard rows, per-task cost, cache)
-server/arc.mjs        ARC-AGI-2 source (the leaderboard's own JSON file, cache)
 server/arena.mjs      LMArena human-preference list (Hugging Face dataset, cache)
 server/timeline.mjs   Release-date data join (Epoch ECI, AA token prices, cache and snapshot fallback)
 scripts/snapshot.mjs  Writes public/data/<source>.json for the static site

@@ -7,7 +7,6 @@ import test from "node:test"
 import { GEMINI_MODELS, modelName, hydrogenCostPerTask } from "../server/gemini.mjs"
 import { releaseRows } from "../server/aa.mjs"
 import { rowsFromHtml as cursorRows } from "../server/bench.mjs"
-import { arcRows } from "../server/arc.mjs"
 import { arenaRows } from "../server/arena.mjs"
 import { rowsFromHtml as terminalRows } from "../server/tbench.mjs"
 import { runSnapshot } from "./snapshot.mjs"
@@ -41,9 +40,6 @@ test("all loaders recognize Hydrogen names; AA keeps efforts separate and reject
   assert.deepEqual(releaseRows(JSON.stringify({ id: variant.id, slug: "wrong-price", ...variant, effort: { level: 40 }, price1mInputTokens: null }), release), [])
   const table = "<table><tr><th>Model</th></tr><tr><td>1</td><td>gemini-4-hydrogen-xhigh</td><td>1</td><td>x</td><td>x</td><td>9</td><td>2</td><td>3</td></tr></table>"
   assert.equal(cursorRows(table)[0].label, "Gemini 4 Hydrogen Extra High")
-  assert.equal(arcRows([{ datasetId: "v2_Semi_Private", modelDisplayName: "gemini-4-hydrogen (XHigh)",
-    modelReleaseDate: "2026-11-12", score: 0.01, costPerTask: 9 }], Date.parse("2026-11-13"))[0].label,
-  "Gemini 4 Hydrogen Extra High")
   assert.equal(arenaRows("text", [{ model_name: "gemini-4-hydrogen", rating: 1 }])[0].provider, "gemini")
   const terminal = { id: variant.id, leaderboard_id: variant.id, metadata: { model_display: { label: "gemini-4-hydrogen" },
     reasoning_effort: "xhigh" }, metrics: { accuracy: 1, n_trials: 2, total_cost_usd: 18 } }
