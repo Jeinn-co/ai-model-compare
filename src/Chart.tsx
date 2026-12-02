@@ -16,6 +16,7 @@ import {
 
 const VB_W = 960
 const VB_H = 540
+const SCORE_THRESHOLD = 55
 
 type Label = {
   key: string
@@ -213,6 +214,30 @@ export default function Chart({ t, rows: visibleRows, previous, unit, scoreName,
       <text x={pad.l + plotW / 2} y={pad.t + plotH + 40} textAnchor="middle" className="axis-name">
         {t("cost_per_task")}
       </text>
+      {yAxis === "score" && yMin <= SCORE_THRESHOLD && SCORE_THRESHOLD <= yMax ? (
+        <g aria-hidden="true">
+          <line
+            x1={pad.l}
+            x2={pad.l + plotW}
+            y1={yOf(SCORE_THRESHOLD)}
+            y2={yOf(SCORE_THRESHOLD)}
+            stroke="var(--chart-threshold)"
+            strokeWidth={1.75}
+            strokeDasharray="6 4"
+            strokeOpacity={0.85}
+          />
+          <text
+            x={pad.l + plotW - 6}
+            y={yOf(SCORE_THRESHOLD) - 6}
+            textAnchor="end"
+            className="tick"
+            fill="var(--chart-threshold)"
+            fontWeight={600}
+          >
+            {`${SCORE_THRESHOLD}${unit}`}
+          </text>
+        </g>
+      ) : null}
       {[...byModel.entries()].map(([model, points]) => {
         const color = colorOf(model, points[0].provider)
         const hot = emphasis === model

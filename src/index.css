@@ -14,6 +14,7 @@
   --segment-active: rgb(15 23 42 / 0.09);
   --chart-grid: #d5e0e7;
   --chart-grid-soft: #e7eef2;
+  --chart-threshold: #d97706;
   --timeline-guide-active: #94a3b8;
   --timeline-guide-muted: #cbd5e1;
   --timeline-label: #334155;
@@ -55,6 +56,7 @@
     --segment-active: rgb(248 250 252 / 0.14);
     --chart-grid: rgb(148 163 184 / 0.28);
     --chart-grid-soft: rgb(148 163 184 / 0.14);
+    --chart-threshold: #fbbf24;
     --timeline-guide-active: #94a3b8;
     --timeline-guide-muted: #475569;
     --timeline-label: #e2e8f0;
@@ -87,6 +89,7 @@
   --segment-active: rgb(248 250 252 / 0.14);
   --chart-grid: rgb(148 163 184 / 0.28);
   --chart-grid-soft: rgb(148 163 184 / 0.14);
+  --chart-threshold: #fbbf24;
   --timeline-guide-active: #94a3b8;
   --timeline-guide-muted: #475569;
   --timeline-label: #e2e8f0;
