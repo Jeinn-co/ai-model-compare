@@ -1,6 +1,6 @@
 import { isApiDefaultEffort, isDailyChoice } from "./guidance-data"
 import type { Translate } from "./language"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import {
   formatCost,
   formatCostTick,
@@ -17,6 +17,18 @@ import {
 const VB_W = 960
 const VB_H = 540
 const SCORE_THRESHOLD = 55
+const THRESHOLD_STORAGE_KEY = "ai-model-compare:score-threshold"
+
+function loadThreshold() {
+  try {
+    const raw = window.localStorage.getItem(THRESHOLD_STORAGE_KEY)
+    const parsed = raw != null ? Number(raw) : Number.NaN
+    if (Number.isFinite(parsed) && parsed >= 0 && parsed <= 100) return parsed
+  } catch {
+    // Storage is optional.
+  }
+  return SCORE_THRESHOLD
+}
 
 type Label = {
   key: string
@@ -50,6 +62,9 @@ function effortIndex(effort: string | null) {
 
 export default function Chart({ t, rows: visibleRows, previous, unit, scoreName, scoreLabel, yAxis, active, onHover, onPick }: Props) {
   const axisLabel = t(`chart_axis_${yAxis}`)
+  const svgRef = useRef<SVGSVGElement | null>(null)
+  const [threshold, setThreshold] = useState(loadThreshold)
+  const [draggingThreshold, setDraggingThreshold] = useState(false)
   const [narrow, setNarrow] = useState(
     () => typeof window !== "undefined" && window.matchMedia("(max-width: 720px)").matches,
   )
@@ -155,8 +170,29 @@ export default function Chart({ t, rows: visibleRows, previous, unit, scoreName,
   const focusY = focusYValue != null ? yOf(focusYValue) : null
   const focusColor = focus ? colorOf(focus.model, focus.provider) : null
 
+  const saveThreshold = (next: number) => {
+    setThreshold(next)
+    try {
+      window.localStorage.setItem(THRESHOLD_STORAGE_KEY, String(next))
+    } catch {
+      // Storage is optional.
+    }
+  }
+
+  const updateThresholdFromClientY = (clientY: number) => {
+    const svg = svgRef.current
+    if (!svg) return
+    const rect = svg.getBoundingClientRect()
+    if (rect.height <= 0) return
+    const svgY = ((clientY - rect.top) / rect.height) * VB_H
+    const raw = yMax - ((svgY - pad.t) / plotH) * ySpan
+    const clamped = Math.min(yMax, Math.max(yMin, raw))
+    saveThreshold(Math.round(clamped))
+  }
+
   return (
     <svg
+      ref={svgRef}
       className="chart"
       viewBox={`0 0 ${VB_W} ${VB_H}`}
       role="img"
@@ -214,27 +250,55 @@ export default function Chart({ t, rows: visibleRows, previous, unit, scoreName,
       <text x={pad.l + plotW / 2} y={pad.t + plotH + 40} textAnchor="middle" className="axis-name">
         {t("cost_per_task")}
       </text>
-      {yAxis === "score" && yMin <= SCORE_THRESHOLD && SCORE_THRESHOLD <= yMax ? (
-        <g aria-hidden="true">
+      {yAxis === "score" && yMin <= threshold && threshold <= yMax ? (
+        <g
+          style={{ cursor: "ns-resize", touchAction: "none" }}
+          onClick={(event) => event.stopPropagation()}
+          onDoubleClick={(event) => {
+            event.stopPropagation()
+            saveThreshold(SCORE_THRESHOLD)
+          }}
+          onPointerDown={(event) => {
+            event.stopPropagation()
+            event.currentTarget.setPointerCapture(event.pointerId)
+            setDraggingThreshold(true)
+            updateThresholdFromClientY(event.clientY)
+          }}
+          onPointerMove={(event) => {
+            if (!draggingThreshold) return
+            updateThresholdFromClientY(event.clientY)
+          }}
+          onPointerUp={() => setDraggingThreshold(false)}
+          onPointerCancel={() => setDraggingThreshold(false)}
+        >
           <line
             x1={pad.l}
             x2={pad.l + plotW}
-            y1={yOf(SCORE_THRESHOLD)}
-            y2={yOf(SCORE_THRESHOLD)}
+            y1={yOf(threshold)}
+            y2={yOf(threshold)}
+            stroke="transparent"
+            strokeWidth={18}
+          />
+          <line
+            x1={pad.l}
+            x2={pad.l + plotW}
+            y1={yOf(threshold)}
+            y2={yOf(threshold)}
             stroke="var(--chart-threshold)"
-            strokeWidth={1.75}
+            strokeWidth={draggingThreshold ? 2 : 1.5}
             strokeDasharray="6 4"
-            strokeOpacity={0.85}
+            strokeOpacity={draggingThreshold ? 0.78 : 0.42}
           />
           <text
             x={pad.l + plotW - 6}
-            y={yOf(SCORE_THRESHOLD) - 6}
+            y={yOf(threshold) - 6}
             textAnchor="end"
             className="tick"
             fill="var(--chart-threshold)"
+            fillOpacity={draggingThreshold ? 0.95 : 0.65}
             fontWeight={600}
           >
-            {`${SCORE_THRESHOLD}${unit}`}
+            {`${threshold}${unit}`}
           </text>
         </g>
       ) : null}
