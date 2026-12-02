@@ -504,6 +504,7 @@ export default function App() {
       ) : (
         <Chart
           t={t}
+          source={source}
           rows={visible}
           previous={previous}
           unit={meta.unit}

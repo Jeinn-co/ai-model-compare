@@ -11,23 +11,29 @@ import {
   tickValues,
   yValue,
   type Row,
+  type SourceId,
   type YAxis,
 } from "./bench"
 
 const VB_W = 960
 const VB_H = 540
-const SCORE_THRESHOLD = 55
-const THRESHOLD_STORAGE_KEY = "ai-model-compare:score-threshold"
+const SOURCE_THRESHOLD_DEFAULTS: Partial<Record<SourceId, number>> = {
+  aacoding: 55,
+  aa: 55,
+}
+const THRESHOLD_STORAGE_PREFIX = "ai-model-compare:score-threshold:"
 
-function loadThreshold() {
+function loadThreshold(source: SourceId): number | null {
+  const fallback = SOURCE_THRESHOLD_DEFAULTS[source]
+  if (fallback == null) return null
   try {
-    const raw = window.localStorage.getItem(THRESHOLD_STORAGE_KEY)
+    const raw = window.localStorage.getItem(`${THRESHOLD_STORAGE_PREFIX}${source}`)
     const parsed = raw != null ? Number(raw) : Number.NaN
     if (Number.isFinite(parsed) && parsed >= 0 && parsed <= 100) return parsed
   } catch {
     // Storage is optional.
   }
-  return SCORE_THRESHOLD
+  return fallback
 }
 
 type Label = {
@@ -41,6 +47,7 @@ type Label = {
 
 type Props = {
   t: Translate
+  source: SourceId
   rows: Row[]
   previous: ReadonlyMap<string, number>
   unit: string
@@ -60,14 +67,18 @@ function effortIndex(effort: string | null) {
   return index === -1 ? 98 : index
 }
 
-export default function Chart({ t, rows: visibleRows, previous, unit, scoreName, scoreLabel, yAxis, active, onHover, onPick }: Props) {
+export default function Chart({ t, source, rows: visibleRows, previous, unit, scoreName, scoreLabel, yAxis, active, onHover, onPick }: Props) {
   const axisLabel = t(`chart_axis_${yAxis}`)
   const svgRef = useRef<SVGSVGElement | null>(null)
-  const [threshold, setThreshold] = useState(loadThreshold)
+  const [threshold, setThreshold] = useState(() => loadThreshold(source))
   const [draggingThreshold, setDraggingThreshold] = useState(false)
   const [narrow, setNarrow] = useState(
     () => typeof window !== "undefined" && window.matchMedia("(max-width: 720px)").matches,
   )
+
+  useEffect(() => {
+    setThreshold(loadThreshold(source))
+  }, [source])
 
   useEffect(() => {
     const media = window.matchMedia("(max-width: 720px)")
@@ -173,7 +184,7 @@ export default function Chart({ t, rows: visibleRows, previous, unit, scoreName,
   const saveThreshold = (next: number) => {
     setThreshold(next)
     try {
-      window.localStorage.setItem(THRESHOLD_STORAGE_KEY, String(next))
+      window.localStorage.setItem(`${THRESHOLD_STORAGE_PREFIX}${source}`, String(next))
     } catch {
       // Storage is optional.
     }
@@ -250,13 +261,14 @@ export default function Chart({ t, rows: visibleRows, previous, unit, scoreName,
       <text x={pad.l + plotW / 2} y={pad.t + plotH + 40} textAnchor="middle" className="axis-name">
         {t("cost_per_task")}
       </text>
-      {yAxis === "score" && yMin <= threshold && threshold <= yMax ? (
+      {yAxis === "score" && threshold !== null && yMin <= threshold && threshold <= yMax ? (
         <g
           style={{ cursor: "ns-resize", touchAction: "none" }}
           onClick={(event) => event.stopPropagation()}
           onDoubleClick={(event) => {
             event.stopPropagation()
-            saveThreshold(SCORE_THRESHOLD)
+            const fallback = SOURCE_THRESHOLD_DEFAULTS[source]
+            if (fallback != null) saveThreshold(fallback)
           }}
           onPointerDown={(event) => {
             event.stopPropagation()
