@@ -1092,6 +1092,36 @@ h2 {
   color: var(--ink);
 }
 
+/* Daily-choice rows: the same soft fill, rounded ends and left accent bar as the highlighted guidance lines.
+   Cell radius needs separate borders, so the fill sits on the cells instead of the row. */
+.guidance-prices table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.guidance-prices tr.on,
+.guidance-prices tr.on:hover {
+  background: none;
+}
+
+.guidance-prices tr.on td {
+  background: var(--accent-soft);
+  border-bottom-color: transparent;
+}
+
+.guidance-prices tr.on:hover td {
+  background: color-mix(in srgb, var(--accent-soft) 80%, var(--accent-border));
+}
+
+.guidance-prices tr.on td:first-child {
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.guidance-prices tr.on td:last-child {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
 .guidance-prices td.minor {
   min-width: 13rem;
   white-space: normal;
