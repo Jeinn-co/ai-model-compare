@@ -104,9 +104,7 @@ export const PROMOS: readonly Line[] = [
 
 export const KEY_SHARE: readonly Line[] = [
   textPair("key_share_what"),
-  textPair("key_share_quota_windows"),
   textPair("key_share_why"),
-  textPair("key_share_input_tip"),
   textPair("key_share_tip"),
 ]
 
@@ -193,12 +191,9 @@ export const SOURCES: readonly { name: Text; url: string }[] = [
   { name: textPair("guidance_carbon_access_in_antigravity"), url: "https://antigravity.google/blog/gemini-4-carbon-in-google-antigravity/" },
   { name: textPair("guidance_antigravity_model_availability"), url: "https://antigravity.google/docs/models" },
   { name: textPair("guidance_antigravity_plans"), url: "https://antigravity.google/docs/plans" },
-  { name: textPair("key_share_source_neon"), url: "https://x.com/_mohansolo/status/2125641696377712968" },
   { name: textPair("key_share_source_reset"), url: "https://x.com/_mohansolo/status/2127648858826223888" },
-  { name: textPair("key_share_source_thanksgiving"), url: "https://x.com/_mohansolo/status/2125851902009311306" },
-  { name: textPair("key_share_source_usage"), url: "https://antigravity.google/docs/cli/commands/usage" },
+  { name: textPair("key_share_source_neon"), url: "https://x.com/_mohansolo/status/2125641696377712968" },
   { name: textPair("key_share_source_cache_report"), url: "https://github.com/google-antigravity/antigravity-cli/issues/1665" },
-  { name: textPair("key_share_source_custom_agent"), url: "https://github.com/google-antigravity/antigravity-cli/issues/1890#issuecomment-7270213103" },
   { name: textPair("key_share_source_context"), url: "https://antigravity.google/docs/learn/context-and-tokens" },
 ]
 
