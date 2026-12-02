@@ -95,6 +95,7 @@ Open the URL Vite prints (default http://localhost:5173). The dev server fetches
 - **Remembered:** chip switches and menu ticks are saved in this browser (localStorage), so a reload or the next visit keeps them. One set of ticks is shared by every source, so switching source keeps the same models checked (a model a source does not list is simply not drawn there). Release trends keeps its own creator and model selection. A model no source has shown before starts unchecked, unless it is the new default of its line; then the older versions of that line are unchecked.
 - **Hover** a point to highlight its label, score and cost. The readout under the chart also lists Speed, Verbosity and Latency on AA, Tokens and Steps on CursorBench, and Tokens, the 95% margin and the agent that ran it on Terminal-Bench.
 - **Official guidance** (under the chart) covers model selection, thinking levels and standard API prices in English and Chinese. Hydrogen defaults to high and supports xhigh. Carbon defaults to medium and supports up to high. The table includes Antigravity plan eligibility and links to vendor docs. The chart chips leave this table and the human-preference ranking independent.
+- **Official built-in subagent dispatch** appears below the CLI guidance table. It lists Claude Code `Agent`, Codex `spawn_agent`, and Antigravity `invoke_subagent`, with links to their official docs.
 - **Human preference** (under the chart): LMArena's WebDev arena (default, the closest to coding) or Text arena (the original Chatbot Arena), top 20 with a button to show all. Rank is LMArena's own among every model it rates, so gaps mean a model outside the supported families sits there. It is a ranking of its own: the chips above do not filter it.
 - **Click** a point to pin it. Click it again, click empty space in the chart, or press Esc to unpin.
 
@@ -248,10 +249,9 @@ Model facts and personal choices are distributed from the companion
 `public/data/gemini-models.json` and `public/data/personal-choices.json` are the
 standalone copies this app imports and publishes. The full model catalog retains
 pricing, promotional rates, supported efforts and subscription qualifications.
-The personal profile comes from the owner's s-agent Notion config page. The role table is
-built from the S-Agent JSON block, the same one s-agent dispatches from; a Gemini role at high
-whose model supports the optional effort is shown as `high ~ xhigh`. Daily choices and Gemini
-pick settings come from the My usage block. When the `NOTION_TOKEN` secret is set (a Notion
+The personal profile comes from the owner's s-agent Notion config page. The S-Agent JSON block
+supplies the role data published for the `/uu` report. Daily choices and Gemini pick settings
+come from the My usage block. When the `NOTION_TOKEN` secret is set (a Notion
 integration with read access to that page), each scheduled snapshot reads both blocks through
 the official API and publishes `data/personal-choices.json`, which the ai-usage skill also
 reads. A failed or incomplete read keeps the current file; without the secret, the committed

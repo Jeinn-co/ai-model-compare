@@ -211,6 +211,13 @@ export default function Guidance({ t, aaRows }: { t: Translate; aaRows: readonly
         </table>
       </div>
 
+      <p className="readout">
+        <strong>{t("native_subagent_dispatch")}</strong>
+        <a href="https://code.claude.com/docs/en/sub-agents">Claude Code <code>Agent</code></a>
+        <a href="https://learn.chatgpt.com/docs/agent-configuration/subagents">Codex <code>spawn_agent</code></a>
+        <a href="https://antigravity.google/docs/subagents">Antigravity <code>invoke_subagent</code></a>
+      </p>
+
       <div className="guidance-sortbar">
         <span>
           {sort

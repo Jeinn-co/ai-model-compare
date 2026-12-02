@@ -124,9 +124,9 @@ a {
 }
 
 .sheet {
-  max-width: 1120px;
+  max-inline-size: max(1440px, 90rem);
   margin: 0 auto;
-  padding: 28px clamp(14px, 4vw, 40px) 56px;
+  padding: 28px 40px 56px;
 }
 
 .head {
@@ -1205,8 +1205,12 @@ h2 {
   white-space: normal;
 }
 
-/* Phone: each CLI becomes a block (name, then its lines) instead of a side-by-side row. */
 @media (max-width: 640px) {
+  .sheet {
+    padding-inline: 16px;
+  }
+
+  /* Each CLI becomes a block (name, then its lines) instead of a side-by-side row. */
   .guidance-table,
   .guidance-table thead,
   .guidance-table tbody,
@@ -1274,7 +1278,7 @@ h2 {
   }
 
   .sheet {
-    padding: 20px 14px 40px;
+    padding-block: 20px 40px;
   }
 
   .head {

@@ -56,6 +56,7 @@
   "all_models": "全部模型",
   "vendor_docs": "官方文件",
   "official_guidance": "官方說法",
+  "native_subagent_dispatch": "官方內建子代理派發",
   "effort_vendor_wording": "各家對 effort 的說法（high／medium）",
   "effort_vendor_wording_note": "底色標示我在所列模型的日常 effort。右欄註明哪些是通用建議。",
   "effort_claude_medium": "API 預設。Anthropic 建議從這一檔開始，依實際任務比較不同檔位。",

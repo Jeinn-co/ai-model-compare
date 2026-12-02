@@ -56,6 +56,7 @@
   "all_models": "All models",
   "vendor_docs": "Vendor docs",
   "official_guidance": "Official guidance",
+  "native_subagent_dispatch": "Official built-in subagent dispatch",
   "effort_vendor_wording": "What each vendor says about effort (high / medium)",
   "effort_vendor_wording_note": "The highlights mark my usual effort for the listed models. General recommendations are identified in the guidance.",
   "effort_claude_medium": "API default. Anthropic recommends starting here and comparing levels on your own workloads.",
