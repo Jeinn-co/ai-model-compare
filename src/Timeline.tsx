@@ -317,6 +317,7 @@ export default function Timeline({ language, active = true }: { language: Langua
             <span className="control-label" id="timeline-creators-label">{text.providers}</span>
             <div className="legend timeline-creators" role="group" aria-labelledby="timeline-creators-label">
               {creators.map((provider) => {
+                const creatorName = provider === "xAI" ? "SpaceXSI" : provider
                 const models = inPeriod.filter((row) => row.provider === provider)
                 const ids = models.map((row) => row.id)
                 const shown = ids.filter((id) => !hiddenModels.includes(id)).length
@@ -326,13 +327,13 @@ export default function Timeline({ language, active = true }: { language: Langua
                 return <div key={provider} className={isOpen ? "chip-group open" : "chip-group"}>
                   <button type="button" className={filters.hidden.includes(provider) ? "chip off" : "chip"}
                     aria-pressed={!filters.hidden.includes(provider)} onClick={() => toggleCreator(provider)}>
-                    <span className="swatch" style={{ background: timelineColor(provider) }} aria-hidden="true" />{provider}
+                    <span className="swatch" style={{ background: timelineColor(provider) }} aria-hidden="true" />{creatorName}
                     {models.length ? <span className="count">{shown === models.length ? models.length : `${shown}/${models.length}`}</span> : null}
                   </button>
-                  {models.length ? <button type="button" className="chip-caret" aria-label={`${text.chooseModels}${provider}`}
+                  {models.length ? <button type="button" className="chip-caret" aria-label={`${text.chooseModels}${creatorName}`}
                     aria-haspopup="true" aria-expanded={isOpen} aria-controls={menuId}
                     onClick={() => setOpen(isOpen ? null : provider)}>▾</button> : null}
-                  {isOpen ? <div className="menu" id={menuId} role="group" aria-label={`${text.chooseModels}${provider}`} ref={menuRef}>
+                  {isOpen ? <div className="menu" id={menuId} role="group" aria-label={`${text.chooseModels}${creatorName}`} ref={menuRef}>
                     <label className="menu-row menu-all"><input {...checkbox(ids)} />{text.allModels}</label>
                     {groups.map((group) => <div key={group.line} className="menu-group" role="group" aria-label={group.title}>
                       {groups.length > 1 || group.items.length > 1 ? <label className="menu-row menu-group-title">

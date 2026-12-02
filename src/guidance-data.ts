@@ -42,7 +42,7 @@ const joinNotes = (...parts: Text[]): Text | undefined => {
 }
 
 // One line per model, so each reads on its own.
-export const GUIDANCE: readonly { provider: ProviderId; lines: readonly Line[] }[] = [
+export const GUIDANCE: readonly { provider: keyof typeof CLI_TERMS; lines: readonly Line[] }[] = [
   {
     provider: "claude",
     lines: [
@@ -80,20 +80,26 @@ export const GUIDANCE: readonly { provider: ProviderId; lines: readonly Line[] }
   },
 ]
 
-// Opus 5.5's levels from Anthropic's effort table; `strong` marks high, the level used day to day.
-export const OPUS_LEVELS: readonly Line[] = [
-  textPair("guidance_low_most_efficient_significant_token_savings_with_some_capability_reduction"),
-  textPair("guidance_medium_api_default_one_level_below_opus_5_s_high"),
-  [...textPair("guidance_high_spends_as_many_tokens_as_the_task_needs_for"), true],
-  textPair("guidance_xhigh_extended_capability_for_long_horizon_work_for_long_running"),
-  textPair("guidance_max_absolute_maximum_capability_with_no_constraints_on_token_spending"),
-]
+// Each CLI's command, what its vendor calls the effort setting, and its no-prompt permission mode: the name the
+// CLI shows (Claude Code mode, Codex preset, Antigravity preset) and the launch flag from its `--help`.
+export const CLI_TERMS: Record<"claude" | "codex" | "gemini", { name: string; cli: string; effort: string; permission: string; bypass: string }> = {
+  claude: { name: "Claude Code", cli: "claude", effort: "effort", permission: "Bypass permissions", bypass: "--dangerously-skip-permissions" },
+  codex: { name: "Codex", cli: "codex", effort: "reasoning effort", permission: "Full Access", bypass: "--dangerously-bypass-approvals-and-sandbox" },
+  gemini: { name: "Antigravity CLI", cli: "agy", effort: "effort", permission: "Turbo", bypass: "--dangerously-skip-permissions" },
+}
 
-export const EFFORT: readonly Line[] = [
-  textPair("guidance_effort_sets_how_much_work_goes_into_the_whole_response"),
-  textPair("guidance_lower_effort_fewer_combined_tool_calls_acts_without_preamble_confirms"),
-  textPair("guidance_higher_effort_more_tool_calls_explains_the_plan_first_summarizes"),
-  textPair("guidance_effort_names_do_not_mean_the_same_amount_of_thinking"),
+// Each vendor's own wording for the two levels used day to day, one row per CLI and level.
+export const EFFORT_LEVELS: readonly { provider: keyof typeof CLI_TERMS; effort: "medium" | "high"; text: Text }[] =
+  (["claude", "codex", "gemini"] as const).flatMap((provider) =>
+    (["high", "medium"] as const).map((effort) => ({ provider, effort, text: textPair(`effort_${provider}_${effort}`) })))
+
+// shortcut: each vendor's always-on agent as its own site describes it, re-check when a vendor renames or widens one.
+export const RESIDENT_AGENTS: readonly { provider: ProviderId; company?: string; brand: string; name: string; url: string; region: Text; status: Text }[] = [
+  { provider: "claude", brand: "Claude", region: textPair("resident_region_claude"), name: "Claude Duet", url: "https://claude.com/resources/articles/claude-duet", status: textPair("resident_claude") },
+  { provider: "codex", brand: "ChatGPT", region: textPair("resident_region_codex"), name: "dots", url: "https://chatgpt.com/features/dots", status: textPair("resident_codex") },
+  { provider: "gemini", brand: "Gemini", region: textPair("resident_region_gemini"), name: "Gemini Spark", url: "https://blog.google/innovation-and-ai/products/gemini-app/next-evolution-gemini-app/", status: textPair("resident_gemini") },
+  { provider: "grok", company: "SpaceXSI", brand: "Grok", region: textPair("resident_region_grok"), name: "Grok Bot", url: "https://x.ai/news/introducing-grok-bot", status: textPair("resident_grok") },
+  { provider: "muse", brand: "Muse", region: textPair("resident_region_muse"), name: "Muse", url: "https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/", status: textPair("resident_muse") },
 ]
 
 export const PROMOS: readonly Line[] = [
@@ -150,8 +156,8 @@ export const PRICES: readonly Price[] = [
 ]
 
 // Confirmed My usage choices, independent of dispatch options and API defaults.
-export const DAILY_CHOICES: readonly { model: string; effort: string }[] =
-  personal.daily.map(({ model, effort }) => ({ model, effort }))
+export const DAILY_CHOICES: readonly { provider: string; model: string; effort: string }[] =
+  personal.daily.map(({ provider, model, effort }) => ({ provider, model, effort }))
 
 const normalizeEffort = (effort: string | null) => effort?.toLowerCase().replace(/extra[ -]?high/, "xhigh")
 
@@ -174,6 +180,12 @@ export const SOURCES: readonly { name: Text; url: string }[] = [
   { name: textPair("guidance_anthropic_model_selection"), url: "https://www.anthropic.com/claude-fable-and-mythos-5-2" },
   { name: textPair("guidance_claude_pricing"), url: "https://platform.claude.com/docs/en/about-claude/pricing" },
   { name: textPair("guidance_claude_effort"), url: "https://platform.claude.com/docs/en/build-with-claude/effort" },
+  { name: textPair("guidance_openai_reasoning_effort"), url: "https://developers.openai.com/api/docs/guides/reasoning" },
+  { name: textPair("guidance_antigravity_effort"), url: "https://antigravity.google/docs/cli/commands/effort/" },
+  { name: textPair("resident_source_claude"), url: "https://support.claude.com/en/articles/17631495-get-started-with-claude-duet" },
+  { name: textPair("resident_source_codex"), url: "https://help.openai.com/en/articles/20001530" },
+  { name: textPair("resident_source_gemini"), url: "https://support.google.com/gemini/answer/17171264" },
+  { name: textPair("resident_source_grok"), url: "https://docs.grok.com/grok-bot/tag-on-x" },
   { name: textPair("guidance_openai_responses_api"), url: "https://developers.openai.com/api/reference/resources/responses/methods/create" },
   { name: textPair("guidance_codex_models"), url: "https://learn.chatgpt.com/docs/models" },
   { name: textPair("guidance_gpt_6_2_astra"), url: "https://developers.openai.com/api/docs/models/gpt-6.2-astra" },
@@ -196,15 +208,3 @@ export const SOURCES: readonly { name: Text; url: string }[] = [
   { name: textPair("key_share_source_cache_report"), url: "https://github.com/google-antigravity/antigravity-cli/issues/1665" },
   { name: textPair("key_share_source_context"), url: "https://antigravity.google/docs/learn/context-and-tokens" },
 ]
-
-
-const dailyGemini = personal.daily.find((choice) => choice.provider === "gemini")
-if (!dailyGemini) throw new Error("personal-choices.json must define the Gemini daily choice")
-const excludedGemini = currentGeminiModels.filter((model) => personal.excludedGeminiPicks.includes(model.id))
-  .map((model) => model.model).join(", ")
-const policy = textPair("gemini_policy", {
-  daily: `${dailyGemini.model} / ${dailyGemini.effort}`,
-  security: personal.roles.security.models.gemini.join(" / "),
-})
-const exclusions: Text = excludedGemini ? textPair("gemini_policy_exclusions", { models: excludedGemini }) : ["", ""]
-export const SELECTION_POLICY: Text = joinNotes(policy, exclusions) ?? policy

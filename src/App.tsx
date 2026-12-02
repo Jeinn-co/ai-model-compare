@@ -64,7 +64,8 @@ function initialYAxis(): YAxis {
 // shared by every source, so switching source keeps the same models checked; `seen` marks
 // the models already given a default, so a model that shows up later starts unticked.
 // Storage can be missing or blocked (private window, preview), so every access is guarded.
-const STORAGE_KEY = "ai-model-compare:visibility:v3"
+const STORAGE_KEY = "ai-model-compare:visibility:v4"
+const PREVIOUS_KEY = "ai-model-compare:visibility:v3"
 // v2 kept ticks per source; its Artificial Analysis ticks (the default source) carry over.
 const LEGACY_KEY = "ai-model-compare:visibility:v2"
 
@@ -74,12 +75,26 @@ function loadVisibility(): { providers: ProviderId[]; ticks: Ticks } {
   const empty: Ticks = { hidden: new Set(), seen: new Set() }
   try {
     const current = window.localStorage.getItem(STORAGE_KEY)
-    const data = JSON.parse(current ?? window.localStorage.getItem(LEGACY_KEY) ?? "{}")
-    const saved = current ? data : data.sources?.aa
+    const previous = current ?? window.localStorage.getItem(PREVIOUS_KEY)
+    const data = JSON.parse(previous ?? window.localStorage.getItem(LEGACY_KEY) ?? "{}")
+    const saved = previous ? data : data.sources?.aa
     const ticks = Array.isArray(saved?.hidden) && Array.isArray(saved?.seen)
       ? { hidden: new Set<string>(saved.hidden), seen: new Set<string>(saved.seen) }
       : empty
-    return { providers: Array.isArray(data.providers) ? data.providers : [], ticks }
+    const providers: ProviderId[] = Array.isArray(data.providers) ? data.providers : []
+    if (current) return { providers, ticks }
+    const grokHidden = providers.includes("grok")
+    const composerHidden = providers.includes("cursor")
+    if (grokHidden === composerHidden) {
+      return { providers: providers.filter((id) => id !== "cursor"), ticks }
+    }
+    // Preserve the hidden side of the old two-chip selection as individual model ticks.
+    const prefix = grokHidden ? "Grok " : "Composer "
+    const hidden = [...ticks.seen].filter((model) => model.startsWith(prefix))
+    return {
+      providers: providers.filter((id) => id !== "grok" && id !== "cursor"),
+      ticks: { ...ticks, hidden: new Set([...ticks.hidden, ...hidden]) },
+    }
   } catch {
     return { providers: [], ticks: empty }
   }
@@ -226,7 +241,9 @@ export default function App() {
             version?: string | null
           }
           if (!response.ok || !body.rows?.length) throw new Error(body.error ?? String(response.status))
-          const rows = body.rows.filter((row) => !comparisonRetirement(row.model))
+          const rows = body.rows
+            .filter((row) => !comparisonRetirement(row.model))
+            .map((row): Row => row.provider === "cursor" ? { ...row, provider: "grok" } : row)
           const next = { rows, fetchedAt: body.fetchedAt ?? null, version: body.version ?? null }
           setLoaded((current) => ({ ...current, [id]: body.changed === false && current[id] ? current[id] : next }))
           setErrors((current) => ({ ...current, [id]: undefined }))

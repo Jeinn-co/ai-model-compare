@@ -8,13 +8,12 @@
     {
       "provider": "codex",
       "model": "GPT-6.2 Sol",
-      "label": "GPT-6.2-Sol",
       "effort": "high"
     },
     {
       "provider": "gemini",
-      "model": "Gemini 4 Hydrogen",
-      "effort": "high"
+      "model": "Gemini 4 Neon",
+      "effort": "medium"
     }
   ],
   "roles": {
@@ -45,8 +44,8 @@
           "max"
         ],
         "oai": [
-          "GPT-6-Astra",
-          "max"
+          "GPT-6.2-Astra",
+          "xhigh"
         ],
         "gemini": [
           "Gemini 4 Neon",

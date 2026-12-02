@@ -63,6 +63,7 @@
     --brand-grok: #e2e8f0;
     --brand-grok-build: #94a3b8;
     --brand-cursor: #94a3b8;
+    --logo-filter: brightness(0) invert(1);
     --brand-fable: #f08c69;
     --brand-astra: #34d399;
     --brand-gemini-carbon: #60a5fa;
@@ -96,6 +97,7 @@
   --brand-grok: #e2e8f0;
   --brand-grok-build: #94a3b8;
   --brand-cursor: #94a3b8;
+  --logo-filter: brightness(0) invert(1);
   --brand-fable: #f08c69;
   --brand-astra: #34d399;
   --brand-gemini-carbon: #60a5fa;
@@ -534,6 +536,10 @@ h1 {
   flex: none;
 }
 
+.logo-adaptive {
+  filter: var(--logo-filter, none);
+}
+
 .chip-group {
   position: relative;
   display: inline-flex;
@@ -957,23 +963,6 @@ h2 {
   margin-bottom: 14px;
 }
 
-.guidance-policy {
-  margin: 0 0 16px;
-  padding: 10px 14px;
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--accent);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--guidance-body);
-  box-shadow: var(--shadow-sm);
-}
-
-.guidance-effort {
-  display: grid;
-  gap: 14px;
-  margin-bottom: 16px;
-}
-
 .guidance-card {
   padding: 16px 18px 12px;
   border: 1px solid var(--line);
@@ -1088,49 +1077,77 @@ h2 {
   margin-top: 10px;
 }
 
+.guidance-efforts {
+  margin: 8px 0 16px;
+}
+
+.guidance-efforts td.minor,
+.guidance-efforts td.wrap {
+  white-space: normal;
+}
+
+.guidance-efforts td.wrap {
+  min-width: 12rem;
+}
+
+.guidance-efforts tbody th {
+  font-weight: 400;
+  vertical-align: top;
+}
+
+.guidance-cli .logo {
+  color: light-dark(#000, #fff);
+}
+
+.guidance-efforts .effort-term {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.guidance-efforts code.effort-term {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+}
+
 .guidance-prices td.num {
   color: var(--ink);
 }
 
-/* Daily-choice rows: the same soft fill, rounded ends and left accent bar as the highlighted guidance lines.
+/* Daily-choice rows (prices) and default-effort rows (efforts): the same soft fill, rounded ends and left accent bar as the highlighted guidance lines.
    Cell radius needs separate borders, so the fill sits on the cells instead of the row. */
-.guidance-prices table {
+:is(.guidance-prices, .guidance-efforts) table {
   border-collapse: separate;
   border-spacing: 0;
 }
 
-.guidance-prices tr.on,
-.guidance-prices tr.on:hover {
+:is(.guidance-prices, .guidance-efforts) tr.on,
+:is(.guidance-prices, .guidance-efforts) tr.on:hover {
   background: none;
 }
 
-.guidance-prices tr.on td {
+:is(.guidance-prices, .guidance-efforts) tr.on td {
   background: var(--accent-soft);
   border-bottom-color: transparent;
+  font-weight: 600;  /* same weight as the highlighted guidance lines */
 }
 
-.guidance-prices tr.on:hover td {
+:is(.guidance-prices, .guidance-efforts) tr.on:hover td {
   background: color-mix(in srgb, var(--accent-soft) 80%, var(--accent-border));
 }
 
-.guidance-prices tr.on td:first-child {
+:is(.guidance-prices, .guidance-efforts) tr.on td:first-of-type {
   border-radius: var(--radius-sm) 0 0 var(--radius-sm);
   box-shadow: inset 2px 0 0 var(--accent);
 }
 
-.guidance-prices tr.on td:last-child {
+:is(.guidance-prices, .guidance-efforts) tr.on td:last-child {
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
 
 .guidance-prices td.minor {
   min-width: 13rem;
   white-space: normal;
-}
-
-@media (min-width: 860px) {
-  .guidance-effort {
-    grid-template-columns: 2fr 3fr;
-  }
 }
 
 /* Phone: each CLI becomes a block (name, then its lines) instead of a side-by-side row. */

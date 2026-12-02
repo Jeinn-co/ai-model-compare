@@ -52,10 +52,9 @@ export const PROVIDERS: readonly {
   // Gemini blue #3186FF (from the Gemini mark).
   { id: "claude", name: "Claude Code", creator: "Anthropic", color: "#d97757" },
   { id: "codex", name: "Codex", creator: "OpenAI", color: "#10a37f" },
-  { id: "gemini", name: "Gemini", creator: "Google DeepMind", color: "#3186ff" },
-  { id: "grok", name: "Grok", creator: "xAI", color: "var(--brand-grok)" },
-  { id: "muse", name: "Muse", creator: "Meta", color: "#9553ff" },
-  { id: "cursor", name: "Cursor", creator: "Cursor", color: "var(--brand-cursor)" },
+  { id: "gemini", name: "Antigravity", creator: "Google DeepMind", color: "#3186ff" },
+  { id: "grok", name: "Grok Build", creator: "xAI", color: "var(--brand-grok)" },
+  { id: "muse", name: "Muse Code", creator: "Meta", color: "#9553ff" },
 ]
 
 export function compareCreators(a: string, b: string) {
@@ -119,7 +118,7 @@ export const APP_VERSION = version
 export const REPO_URL = "https://github.com/Jeinn-co/ai-model-compare"
 
 export function providerById(id: ProviderId) {
-  const found = PROVIDERS.find((item) => item.id === id)
+  const found = PROVIDERS.find((item) => item.id === (id === "cursor" ? "grok" : id))
   if (!found) throw new Error(id)
   return found
 }

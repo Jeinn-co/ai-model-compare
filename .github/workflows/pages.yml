@@ -33,7 +33,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
         run: |
           mkdir -p public/data
-          # A push keeps its committed personal choices; scheduled runs compare Notion with the live copy.
+          # A push starts from its committed personal choices and scheduled runs from the live copy; the snapshot step then reloads them from Notion.
           personal=""
           if [ "$EVENT_NAME" != "push" ]; then personal="personal-choices"; fi
           for source in aa cursorbench tbench arc arena timeline $personal; do
