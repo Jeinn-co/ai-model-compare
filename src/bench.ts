@@ -1,7 +1,9 @@
 import { version } from "../package.json"
 import { models as geminiModels } from "../public/data/gemini-models.json"
 
-export type ProviderId = "claude" | "codex" | "grok" | "muse" | "gemini" | "cursor"
+export type ProviderId = "claude" | "codex" | "grok" | "muse" | "gemini"
+// Published snapshots and browser preferences can still contain the former Composer group.
+export type StoredProviderId = ProviderId | "cursor"
 
 export type Row = {
   rank: number
@@ -117,7 +119,7 @@ export const APP_VERSION = version
 
 export const REPO_URL = "https://github.com/Jeinn-co/ai-model-compare"
 
-export function providerById(id: ProviderId) {
+export function providerById(id: StoredProviderId) {
   const found = PROVIDERS.find((item) => item.id === (id === "cursor" ? "grok" : id))
   if (!found) throw new Error(id)
   return found
@@ -163,7 +165,7 @@ const LINE_COLOR: Record<string, string> = {
   Grok: "var(--brand-grok)", "Grok Build": "var(--brand-grok-build)",
   "Muse Spark": "#9553ff", "Muse Glimmer": "#c3a3ff",
   "Gemini Carbon": "var(--brand-gemini-carbon)", "Gemini Argon": "var(--brand-gemini-argon)", "Gemini Neon": "#1c65d8", "Gemini Hydrogen": "#2475e8", "Gemini Pro Preview": "#1f6ae6", "Gemini Flash": "#3186ff", "Gemini Flash-Lite": "#8dbcff",
-  Composer: "var(--brand-cursor)",
+  Composer: "var(--brand-composer)",
 }
 
 // Share of the chart surface mixed in per step behind the newest version of a line:

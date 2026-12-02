@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   schedule:
-    # Check every source every 8 hours; publish only when chart data changes.
+    # Check every source and list price every 8 hours; publish only when something changed.
     - cron: "17 */8 * * *"
   workflow_dispatch:
 
@@ -20,8 +20,12 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # Every snapshot the site reads at runtime; keep in step with SOURCES in scripts/snapshot.mjs.
+      SNAPSHOTS: aa aacoding cursorbench tbench arena timeline
     outputs:
       publish: ${{ steps.publish.outputs.publish }}
+      stale: ${{ steps.snapshot.outputs.stale }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,10 +37,10 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
         run: |
           mkdir -p public/data
-          # A push starts from its committed personal choices and scheduled runs from the live copy; the snapshot step then reloads them from Notion.
-          personal=""
-          if [ "$EVENT_NAME" != "push" ]; then personal="personal-choices"; fi
-          for source in aa cursorbench tbench arc arena timeline $personal; do
+          # A push starts from its committed personal choices and list prices, scheduled runs from the live copies; the snapshot step then reloads them (Notion, vendor pricing pages).
+          bundled=""
+          if [ "$EVENT_NAME" != "push" ]; then bundled="personal-choices prices"; fi
+          for source in $SNAPSHOTS $bundled; do
             if curl -fsSL "https://jeinn-co.github.io/ai-model-compare/data/$source.json" -o "public/data/$source.json.tmp"; then
               mv "public/data/$source.json.tmp" "public/data/$source.json"
             else
@@ -68,8 +72,8 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: dist
-          # Personal choices are bundled into the page, so new ones need a new build.
-          key: pages-site-${{ runner.os }}-${{ github.sha }}-${{ hashFiles('public/data/personal-choices.json') }}
+          # Personal choices and list prices are bundled into the page, so new ones need a new build.
+          key: pages-site-${{ runner.os }}-${{ github.sha }}-${{ hashFiles('public/data/personal-choices.json', 'public/data/prices.json') }}
       - name: Install build dependencies
         if: steps.publish.outputs.publish == 'true' && steps.site.outputs.cache-hit != 'true'
         run: npm ci
@@ -83,12 +87,12 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: dist
-          key: pages-site-${{ runner.os }}-${{ github.sha }}-${{ hashFiles('public/data/personal-choices.json') }}
+          key: pages-site-${{ runner.os }}-${{ github.sha }}-${{ hashFiles('public/data/personal-choices.json', 'public/data/prices.json') }}
       - name: Copy the current snapshots into the website
         if: steps.publish.outputs.publish == 'true'
         run: |
           mkdir -p dist/data
-          cp public/data/aa.json public/data/cursorbench.json public/data/tbench.json public/data/arc.json public/data/arena.json public/data/timeline.json public/data/personal-choices.json dist/data/
+          for source in $SNAPSHOTS personal-choices prices; do cp "public/data/$source.json" dist/data/; done
       - uses: actions/configure-pages@v5
         if: steps.publish.outputs.publish == 'true'
       - uses: actions/upload-pages-artifact@v3
@@ -106,3 +110,17 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # A source that could not be refreshed kept its last data and the site still published;
+  # failing here makes GitHub report the run so the source gets fixed.
+  stale:
+    needs: [build, deploy]
+    if: always() && needs.build.outputs.stale != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report sources that could not be refreshed
+        env:
+          STALE: ${{ needs.build.outputs.stale }}
+        run: |
+          echo "::error::Could not refresh: $STALE. The site keeps their last data; see the build job's source check."
+          exit 1

@@ -1,0 +1,124 @@
+{
+  "updatedAt": "2026-12-02T09:16:03.455Z",
+  "sources": {
+    "claude": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+    "codex": "https://developers.openai.com/api/docs/pricing.md",
+    "gemini": "https://aistudio.google.com/docs/pricing.md",
+    "geminiModels": "https://antigravity.google/docs/models.md"
+  },
+  "current": {
+    "claude": [
+      "Claude Fable 5.2",
+      "Claude Opus 5.5",
+      "Claude Sonnet 5.5",
+      "Claude Haiku 5.5"
+    ],
+    "codex": [
+      "GPT-6.2 Astra",
+      "GPT-6.2 Sol",
+      "GPT-6 Astra",
+      "GPT-6.1 Sol",
+      "GPT-6.1 Terra",
+      "GPT-6 Luna"
+    ],
+    "gemini": [
+      "gemini-4-neon",
+      "gemini-4-carbon",
+      "gemini-4-hydrogen"
+    ]
+  },
+  "models": {
+    "claude": {
+      "Claude Fable 5.2": {
+        "input": 8,
+        "output": 40,
+        "cachedInput": 0.2
+      },
+      "Claude Opus 5.5": {
+        "input": 4,
+        "output": 20,
+        "cachedInput": 0.2
+      },
+      "Claude Sonnet 5.5": {
+        "input": 2,
+        "output": 10,
+        "cachedInput": 0.1
+      },
+      "Claude Haiku 5.5": {
+        "input": 0.1,
+        "output": 0.5,
+        "cachedInput": 0.01,
+        "longPrompt": {
+          "over": 100000,
+          "input": 0.5,
+          "output": 2.5
+        }
+      }
+    },
+    "codex": {
+      "GPT-6.2 Astra": {
+        "input": 8,
+        "output": 40,
+        "cachedInput": 0.4
+      },
+      "GPT-6.2 Sol": {
+        "input": 2,
+        "output": 10,
+        "cachedInput": 0.1
+      },
+      "GPT-6 Astra": {
+        "input": 10,
+        "output": 50,
+        "cachedInput": 1
+      },
+      "GPT-6.1 Sol": {
+        "input": 2,
+        "output": 10,
+        "cachedInput": 0.1
+      },
+      "GPT-6.1 Terra": {
+        "input": 1,
+        "output": 5,
+        "cachedInput": 0.05
+      },
+      "GPT-6 Luna": {
+        "input": 0.1,
+        "output": 0.5,
+        "cachedInput": 0.01
+      }
+    },
+    "gemini": {
+      "gemini-4-neon": {
+        "input": 3,
+        "output": 15,
+        "cachedInput": 0.15
+      },
+      "gemini-4-carbon": {
+        "input": 4,
+        "output": 20,
+        "cachedInput": 0.2
+      },
+      "gemini-4-hydrogen": {
+        "input": 1.5,
+        "output": 7.5,
+        "cachedInput": 0.075
+      },
+      "gemini-4-argon": {
+        "input": 4,
+        "output": 20,
+        "cachedInput": 0.2
+      },
+      "gemini-3.8-flash": {
+        "input": 1.5,
+        "output": 7.5,
+        "cachedInput": 0.15,
+        "introductory": {
+          "input": 0.75,
+          "output": 3.75,
+          "cachedInput": 0.075,
+          "through": "2026-12-31"
+        }
+      }
+    }
+  }
+}

@@ -8,7 +8,7 @@ import { providerOf } from "./bench.mjs"
 // LMArena's own published leaderboard (arena.ai sits behind a Cloudflare challenge, so it
 // is read from the dataset LMArena publishes on Hugging Face).
 const SOURCE = "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"
-const PARSER_VERSION = 2
+const PARSER_VERSION = 3
 const CACHE = join(dirname(fileURLToPath(import.meta.url)), "..", "data", "arena-cache.json")
 const TTL_MS = 6 * 60 * 60 * 1000
 // Text is the original Chatbot Arena; WebDev is the coding one.

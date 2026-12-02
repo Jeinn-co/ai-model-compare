@@ -15,17 +15,19 @@ import {
   formatVerbosity,
   modelLine,
   previousGenerations,
+  providerById,
   sourceMeta,
   yValue,
   type ProviderId,
   type Row,
   type SourceId,
+  type StoredProviderId,
   type YAxis,
 } from "./bench"
 import { createTranslator, initialLanguage, LANGUAGE_KEY, type Language } from "./language"
 import { applyTheme, initialTheme, THEME_KEY, THEMES, type Theme } from "./theme"
 import Arena from "./Arena"
-import Guidance from "./Guidance"
+import Guidance, { ResidentAgents } from "./Guidance"
 import { KEY_SHARE } from "./guidance-data"
 import { comparisonRetirement } from "./model-retirements"
 import Chart from "./Chart"
@@ -81,18 +83,15 @@ function loadVisibility(): { providers: ProviderId[]; ticks: Ticks } {
     const ticks = Array.isArray(saved?.hidden) && Array.isArray(saved?.seen)
       ? { hidden: new Set<string>(saved.hidden), seen: new Set<string>(saved.seen) }
       : empty
-    const providers: ProviderId[] = Array.isArray(data.providers) ? data.providers : []
-    if (current) return { providers, ticks }
+    const stored: StoredProviderId[] = Array.isArray(data.providers) ? data.providers : []
+    const providers = stored.filter((id) => id !== "cursor")
     const grokHidden = providers.includes("grok")
-    const composerHidden = providers.includes("cursor")
-    if (grokHidden === composerHidden) {
-      return { providers: providers.filter((id) => id !== "cursor"), ticks }
-    }
+    if (current || grokHidden === stored.includes("cursor")) return { providers, ticks }
     // Preserve the hidden side of the old two-chip selection as individual model ticks.
     const prefix = grokHidden ? "Grok " : "Composer "
     const hidden = [...ticks.seen].filter((model) => model.startsWith(prefix))
     return {
-      providers: providers.filter((id) => id !== "grok" && id !== "cursor"),
+      providers: providers.filter((id) => id !== "grok"),
       ticks: { ...ticks, hidden: new Set([...ticks.hidden, ...hidden]) },
     }
   } catch {
@@ -234,7 +233,7 @@ export default function App() {
       fetch(url, { signal: controller.signal })
         .then(async (response) => {
           const body = (await response.json()) as {
-            rows?: Row[]
+            rows?: (Omit<Row, "provider"> & { provider: StoredProviderId })[]
             changed?: boolean
             error?: string
             fetchedAt?: string
@@ -243,7 +242,7 @@ export default function App() {
           if (!response.ok || !body.rows?.length) throw new Error(body.error ?? String(response.status))
           const rows = body.rows
             .filter((row) => !comparisonRetirement(row.model))
-            .map((row): Row => row.provider === "cursor" ? { ...row, provider: "grok" } : row)
+            .map((row): Row => ({ ...row, provider: providerById(row.provider).id }))
           const next = { rows, fetchedAt: body.fetchedAt ?? null, version: body.version ?? null }
           setLoaded((current) => ({ ...current, [id]: body.changed === false && current[id] ? current[id] : next }))
           setErrors((current) => ({ ...current, [id]: undefined }))
@@ -519,19 +518,21 @@ export default function App() {
       ) : rows.length === 0 ? (
         <div className="chart chart-empty">{t("loading")} {meta.name}…</div>
       ) : (
-        <Chart
-          t={t}
-          source={source}
-          rows={visible}
-          previous={previous}
-          unit={meta.unit}
-          scoreName={meta.scoreName}
-          scoreLabel={scoreLabel}
-          yAxis={yAxis}
-          active={active}
-          onHover={setHover}
-          onPick={(label) => setPinned((current) => (current === label ? null : label))}
-        />
+        <div className="chart-scroll">
+          <Chart
+            t={t}
+            source={source}
+            rows={visible}
+            previous={previous}
+            unit={meta.unit}
+            scoreName={meta.scoreName}
+            scoreLabel={scoreLabel}
+            yAxis={yAxis}
+            active={active}
+            onHover={setHover}
+            onPick={(label) => setPinned((current) => (current === label ? null : label))}
+          />
+        </div>
       )}
 
       <ul className="chart-key" aria-label={t("point_symbols")}>
@@ -590,6 +591,8 @@ export default function App() {
       <Guidance t={t} aaRows={loaded.aacoding?.rows ?? NO_ROWS} />
 
       <Arena t={t} />
+
+      <ResidentAgents t={t} />
 
       <footer className="foot">
         <span>

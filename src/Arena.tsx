@@ -1,6 +1,6 @@
 import type { Translate } from "./language"
 import { useEffect, useState } from "react"
-import { providerById, type ProviderId } from "./bench"
+import { providerById, type StoredProviderId } from "./bench"
 import { comparisonRetirement } from "./model-retirements"
 
 type ArenaId = "text" | "webdev"
@@ -9,7 +9,7 @@ type ArenaRow = {
   arena: ArenaId
   rank: number
   name: string
-  provider: ProviderId
+  provider: StoredProviderId
   score: number
   lower: number
   upper: number

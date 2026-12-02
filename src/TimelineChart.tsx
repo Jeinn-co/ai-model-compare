@@ -217,8 +217,8 @@ export default function TimelineChart({ rows, metric, language, span, selected, 
           <defs>
             <clipPath id={clipId}><rect x={PAD.left} y={PAD.top - 14} width={W - PAD.left - PAD.right} height={H - PAD.top - PAD.bottom + 28} /></clipPath>
             <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={focus ? timelineColor(focus.row.provider) : "#000"} stopOpacity={0.1} />
-              <stop offset="100%" stopColor={focus ? timelineColor(focus.row.provider) : "#000"} stopOpacity={0} />
+              <stop offset="0%" stopColor={focus ? timelineColor(focus.row.provider) : "#333"} stopOpacity={0.1} />
+              <stop offset="100%" stopColor={focus ? timelineColor(focus.row.provider) : "#333"} stopOpacity={0} />
             </linearGradient>
           </defs>
           {activePoint && metric === "cost" && guides.length > 1 ? <rect
@@ -290,12 +290,12 @@ export default function TimelineChart({ rows, metric, language, span, selected, 
                 {Math.abs(guide.labelY - guide.y) > 1 ? <line x1={PAD.left} x2={PAD.left - 8}
                   y1={guide.y} y2={guide.labelY} className="timeline-axis-leader" /> : null}
                 <g transform={`translate(${PAD.left - 8}, ${guide.labelY})`} data-axis-value="y">
-                  <rect x={-(guide.text.length * 7 + 16)} y={-12} width={guide.text.length * 7 + 16} height={24} rx={3} className="timeline-axis-value-bg" />
+                  <rect x={-(guide.text.length * 9 + 16)} y={-12} width={guide.text.length * 9 + 16} height={24} rx={3} className="timeline-axis-value-bg" />
                   <text x={-8} y={4} textAnchor="end" className="timeline-value-label">{guide.text}</text>
                 </g>
               </g>)}
               <g className="timeline-guide-active" transform={`translate(${Math.max(50, Math.min(W - 50, activePoint.x))}, ${H - PAD.bottom + 22})`} data-axis-value="x">
-                <rect x={-48} y={-12} width={96} height={24} rx={3} className="timeline-axis-value-bg" />
+                <rect x={-56} y={-12} width={112} height={24} rx={3} className="timeline-axis-value-bg" />
                 <text y={4} textAnchor="middle" className="timeline-value-label">{focus.row.releasedAt}</text>
               </g>
             </> : null}

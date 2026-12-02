@@ -10,7 +10,7 @@ import { loadTbench } from "./tbench.mjs"
 const PAGE = "https://cursor.com/cursorbench"
 const CACHE = join(dirname(fileURLToPath(import.meta.url)), "..", "data", "bench-cache.json")
 // Bump when row parsing or model selection changes, so an unchanged table is parsed again.
-const PARSER = "6"
+const PARSER = "7"
 const EFFORTS = ["Extra High", "Minimal", "Medium", "High", "Low", "Max"]
 
 function decode(value) {
@@ -36,9 +36,8 @@ const GPT_MODEL = /^GPT-(\d+(?:\.\d+)?) (Astra|Sol|Terra|Luna)$/
 // family. Appearing on a benchmark alone is not a reason to include one.
 export function providerOf(model) {
   if (/^(Opus|Sonnet|Fable|Haiku) /.test(model)) return "claude"
-  if (model.startsWith("Composer ")) return "cursor"
   if (GPT_MODEL.test(model)) return "codex"
-  if (model.startsWith("Grok ")) return "grok"
+  if (/^(Grok|Composer) /.test(model)) return "grok"
   if (model.startsWith("Muse ")) return "muse"
   if (model.startsWith("Gemini ")) return "gemini"
   return null

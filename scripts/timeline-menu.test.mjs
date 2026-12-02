@@ -37,7 +37,7 @@ test("creator chips and the chart key follow the main page's provider order", ()
   assert.deepEqual(creators.sort(bench.exports.compareCreators), ["Anthropic", "OpenAI", "Google DeepMind", "xAI", "Meta"])
 })
 
-test("release periods span six calendar months and default to the last two", () => {
+test("release periods move a week at a time over 26 weeks and default to the last nine", () => {
   const names = ["SPAN", "DEFAULT_RANGE", "dayAt"]
   const declarations = ast.statements.filter((node) => ts.isVariableStatement(node)
     && node.declarationList.declarations.some((declaration) => names.includes(declaration.name.getText(ast))))
@@ -45,10 +45,10 @@ test("release periods span six calendar months and default to the last two", () 
   const date = class extends Date { constructor(value = now) { super(value) } }
   const period = runInNewContext(compile(declarations.map((node) => node.getText(ast)).join("\n")
     + "\n;({ SPAN, DEFAULT_RANGE, dayAt })"), { Date: date })
-  assert.equal(period.dayAt(0), "2026-02-28")
-  assert.deepEqual(Array.from(period.DEFAULT_RANGE, period.dayAt), ["2026-06-30", "2026-08-31"])
-  assert.equal(period.SPAN, 6)
-  assert.ok(period.dayAt(0.99) <= period.dayAt(1))
+  assert.equal(period.dayAt(0), "2026-03-02")
+  assert.equal(period.dayAt(period.SPAN - 1), "2026-08-24")
+  assert.deepEqual(Array.from(period.DEFAULT_RANGE, period.dayAt), ["2026-06-29", "2026-08-31"])
+  assert.equal(period.SPAN, 26)
 })
 
 test("every creator keeps its known series in tier order, including unscored new models", () => {

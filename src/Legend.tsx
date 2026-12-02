@@ -1,14 +1,7 @@
 import type { Translate } from "./language"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { PROVIDERS, compareModels, modelLine, seriesColor, type ProviderId, type Row } from "./bench"
-import { LOGO_PATHS, MARK_PATHS } from "./logos"
-
-const LEGEND_PATHS: Partial<Record<ProviderId, string>> = {
-  claude: LOGO_PATHS.claude,
-  codex: LOGO_PATHS.codex,
-  gemini: MARK_PATHS.antigravity,
-  grok: LOGO_PATHS.grokBuild,
-}
+import { AGENT_MARKS } from "./logos"
 
 type Props = {
   t: Translate
@@ -92,7 +85,8 @@ export default function Legend({ t, rows, previous, hiddenProviders, hiddenModel
         const shownPoints = shown.reduce((sum, item) => sum + item.points, 0)
         const off = hiddenProviders.has(provider.id)
         const isOpen = open === provider.id
-        const path = LEGEND_PATHS[provider.id]
+        const mark = provider.id === "muse" ? undefined : AGENT_MARKS[provider.id]
+        const groups = groupsOf(models)
         return (
           <div key={provider.id} className={isOpen ? "chip-group open" : "chip-group"}>
             <button
@@ -101,9 +95,9 @@ export default function Legend({ t, rows, previous, hiddenProviders, hiddenModel
               aria-pressed={!off}
               onClick={() => onToggleProvider(provider.id)}
             >
-              {path && (
-                <svg className="logo" viewBox={provider.id === "gemini" ? "0 0 180 180" : "0 0 24 24"} aria-hidden="true">
-                  <path d={path} fill={provider.id === "claude" ? provider.color : "currentColor"} fillRule="evenodd" clipRule="evenodd" />
+              {mark && (
+                <svg className="logo" viewBox={mark.viewBox ?? "0 0 24 24"} aria-hidden="true">
+                  <path d={mark.d} fill={provider.id === "claude" ? provider.color : "currentColor"} fillRule="evenodd" clipRule="evenodd" />
                 </svg>
               )}
               {provider.name}
@@ -135,11 +129,11 @@ export default function Legend({ t, rows, previous, hiddenProviders, hiddenModel
                   />
                   {t("all_models")}
                 </label>
-                {groupsOf(models).map((group) => {
+                {groups.map((group) => {
                   const groupShown = group.items.filter((item) => !hiddenModels.has(item.model)).length
                   return (
                     <div key={group.line} className="menu-group" role="group" aria-label={group.title}>
-                      {group.items.length > 1 || groupsOf(models).length > 1 ? (
+                      {group.items.length > 1 || groups.length > 1 ? (
                         <label className="menu-row menu-group-title">
                           <input
                             type="checkbox"

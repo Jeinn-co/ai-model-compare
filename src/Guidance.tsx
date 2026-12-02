@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { providerById, type ProviderId, type Row } from "./bench"
 import type { Translate } from "./language"
-import { LOGO_PATHS, MARK_PATHS } from "./logos"
+import { AGENT_MARKS, MARK_PATHS } from "./logos"
 // Full-colour marks (LobeHub Icons 1.107.0 *-color); an img keeps each one's gradient ids to itself.
 import claudeColor from "./assets/marks/claude-color.svg"
 import claudeDuet from "./assets/marks/claude-duet.svg"
@@ -12,7 +12,7 @@ import metaColor from "./assets/marks/meta-color.svg"
 import museColor from "./assets/marks/muse-color.svg"
 import openaiMark from "./assets/marks/openai.svg"
 
-import { DAILY_CHOICES, GUIDANCE, CLI_TERMS, EFFORT_LEVELS, RESIDENT_AGENTS, PROMOS, ESTIMATED_MEDIUM, PRICES, SOURCES, type Text, type Line, type Price } from "./guidance-data"
+import { DAILY_CHOICES, GUIDANCE, CLI_TERMS, EFFORT_GUIDANCE, RESIDENT_AGENTS, PROMOS, ESTIMATED_MEDIUM, PRICES, SOURCES, type Text, type Line, type Price } from "./guidance-data"
 
 // A 24x24 mark: a full-colour image, or a single path (monochrome marks follow the text colour).
 type MarkProps = { src: string; adaptive?: boolean } | { d: string; color?: string; viewBox?: string; width?: number }
@@ -25,15 +25,8 @@ function Mark(props: MarkProps) {
   )
 }
 
-const CLI_MARK: Record<keyof typeof CLI_TERMS, MarkProps> = {
-  claude: { d: LOGO_PATHS.claude },
-  codex: { d: LOGO_PATHS.codex },
-  gemini: { d: MARK_PATHS.antigravity, viewBox: "0 0 180 180" },
-}
-
 // Company, brand and assistant marks per provider for the always-on assistant table; a missing
 // entry means the icon set has no mark for it yet.
-const brandColor = (provider: ProviderId) => providerById(provider).color
 const COMPANY_MARK: Partial<Record<ProviderId, MarkProps>> = {
   claude: { d: MARK_PATHS.anthropic },
   codex: { src: openaiMark, adaptive: true },
@@ -45,7 +38,7 @@ const BRAND_MARK: Partial<Record<ProviderId, MarkProps>> = {
   claude: { src: claudeColor },
   codex: { src: chatgptMark, adaptive: true },
   gemini: { src: geminiColor },
-  grok: { d: LOGO_PATHS.grok, color: brandColor("grok") },
+  grok: { d: MARK_PATHS.grok, color: providerById("grok").color },
   muse: { src: museColor, adaptive: true },
 }
 const ASSISTANT_MARK: Partial<Record<ProviderId, MarkProps>> = {
@@ -99,6 +92,9 @@ type Sort = { key: SortKey; dir: 1 | -1 } | null
 
 // The AA rows name Claude models without "Claude " ("Opus 5.5"); the others match as written.
 const aaName = (model: string) => model.replace(/^Claude /, "")
+// Worth a second look in the price table: a score of 60 or more, or a price above $10 per 1M tokens.
+const SCORE_ALERT = 60
+const PRICE_ALERT = 10
 
 export default function Guidance({ t, aaRows }: { t: Translate; aaRows: readonly Row[] }) {
   const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
@@ -148,78 +144,44 @@ export default function Guidance({ t, aaRows }: { t: Translate; aaRows: readonly
           <thead>
             <tr>
               <th>CLI</th>
-              <th>permission</th>
               <th>effort</th>
               <th>{t("official_guidance")}</th>
+              <th>permission</th>
             </tr>
           </thead>
-          <tbody>
-            {EFFORT_LEVELS.map((row, i) => (
-              <tr key={`${row.provider}-${row.effort}`}
-                className={DAILY_CHOICES.some((choice) => choice.provider === row.provider && choice.effort.toLowerCase() === row.effort) ? "on" : undefined}>
-                {/* Merged per-vendor cells; th keeps them out of the highlighted row's td styles. */}
-                {EFFORT_LEVELS[i - 1]?.provider !== row.provider && (
-                  <>
-                    <th scope="rowgroup" rowSpan={EFFORT_LEVELS.filter((other) => other.provider === row.provider).length}>
-                      <span className="arena-model guidance-cli">
-                        <Mark {...CLI_MARK[row.provider]} />
-                        {CLI_TERMS[row.provider].name}
-                      </span>
-                      <code className="effort-term">{CLI_TERMS[row.provider].cli}</code>
-                      <span className="effort-term">{CLI_TERMS[row.provider].effort}</span>
-                    </th>
-                    <th rowSpan={EFFORT_LEVELS.filter((other) => other.provider === row.provider).length}>
-                      {CLI_TERMS[row.provider].permission}
-                      <code className="effort-term">{CLI_TERMS[row.provider].bypass}</code>
-                    </th>
-                  </>
-                )}
-                <td>{row.effort}</td>
-                <td className="minor">{say(row.text)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <h3 className="guidance-label">{t("resident_agents")}</h3>
-      <div className="table-wrap guidance-efforts">
-        <table>
-          <thead>
-            <tr>
-              <th>{t("resident_vendor")}</th>
-              <th>{t("resident_brand")}</th>
-              <th>{t("resident_agent")}</th>
-              <th>{t("resident_region")}</th>
-              <th>{t("resident_status")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {RESIDENT_AGENTS.map((row) => (
-              <tr key={row.provider}>
-                <td>
-                  <span className="arena-model">
-                    {COMPANY_MARK[row.provider] && <Mark {...COMPANY_MARK[row.provider]!} />}
-                    {row.company ?? providerById(row.provider).creator}
-                  </span>
-                </td>
-                <td>
-                  <span className="arena-model">
-                    {BRAND_MARK[row.provider] && <Mark {...BRAND_MARK[row.provider]!} />}
-                    {row.brand}
-                  </span>
-                </td>
-                <td>
-                  <span className="arena-model">
-                    {ASSISTANT_MARK[row.provider] && <Mark {...ASSISTANT_MARK[row.provider]!} />}
-                    <a href={row.url}>{row.name}</a>
-                  </span>
-                </td>
-                <td className="wrap">{say(row.region)}</td>
-                <td className="minor">{say(row.status)}</td>
-              </tr>
-            ))}
-          </tbody>
+          {EFFORT_GUIDANCE.map(({ provider, model, levels }) => {
+            const cli = CLI_TERMS[provider]
+            const modelName = aaName(model)
+            return (
+              <tbody key={provider}>
+                {levels.map(({ effort, text }, index) => (
+                  <tr key={effort} className={DAILY_CHOICES.some((choice) =>
+                    choice.provider === provider && choice.model === modelName && choice.effort.toLowerCase() === effort
+                  ) ? "on" : undefined}>
+                    {index === 0 && (
+                      <th scope="rowgroup" rowSpan={levels.length}>
+                        <span className="arena-model guidance-cli">
+                          <Mark {...AGENT_MARKS[provider]} />
+                          {cli.name}
+                        </span>
+                        <code className="effort-term">{cli.cli}</code>
+                        <span className="effort-term">{cli.effort}</span>
+                        <strong className="effort-term">{model}</strong>
+                      </th>
+                    )}
+                    <td>{effort}</td>
+                    <td className="minor">{say(text)}</td>
+                    {index === 0 && (
+                      <th rowSpan={levels.length}>
+                        {cli.permission}
+                        <code className="effort-term">{cli.bypass}</code>
+                      </th>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            )
+          })}
         </table>
       </div>
 
@@ -236,7 +198,7 @@ export default function Guidance({ t, aaRows }: { t: Translate; aaRows: readonly
               <tr key={row.provider}>
                 <td className="guidance-cli">
                   <span className="arena-model guidance-cli">
-                    <Mark {...CLI_MARK[row.provider]} />
+                    <Mark {...AGENT_MARKS[row.provider]} />
                     {CLI_TERMS[row.provider].name}
                   </span>
                 </td>
@@ -279,9 +241,9 @@ export default function Guidance({ t, aaRows }: { t: Translate; aaRows: readonly
                     {row.model}
                   </span>
                 </td>
-                <td className="num">{row.input}</td>
-                <td className="num">{row.output}</td>
-                <td className={(scoreOf(row.model) ?? 0) >= 50 ? "num score-pass" : "num"}>{scoreOf(row.model)?.toFixed(1) ?? "—"}</td>
+                <td className={(value(row, "input") ?? 0) > PRICE_ALERT ? "num attention" : "num"}>{row.input}</td>
+                <td className={(value(row, "output") ?? 0) > PRICE_ALERT ? "num attention" : "num"}>{row.output}</td>
+                <td className={(scoreOf(row.model) ?? 0) >= SCORE_ALERT ? "num attention" : "num"}>{scoreOf(row.model)?.toFixed(1) ?? "—"}</td>
                 <td className={row.effort === ESTIMATED_MEDIUM ? "minor" : undefined} style={{ whiteSpace: "pre-line" }}>{typeof row.effort === "string" ? row.effort : say(row.effort)}</td>
                 <td className="minor">{row.note ? say(row.note) : null}</td>
               </tr>
@@ -311,6 +273,56 @@ export default function Guidance({ t, aaRows }: { t: Translate; aaRows: readonly
           ))}
         </div>
       </details>
+    </section>
+  )
+}
+
+export function ResidentAgents({ t }: { t: Translate }) {
+  const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
+  return (
+    <section className="arena guidance" aria-labelledby="resident-title">
+      <div className="arena-head">
+        <h2 id="resident-title">{t("resident_agents")}</h2>
+      </div>
+      <div className="table-wrap guidance-efforts">
+        <table>
+          <thead>
+            <tr>
+              <th>{t("resident_vendor")}</th>
+              <th>{t("resident_brand")}</th>
+              <th>{t("resident_agent")}</th>
+              <th>{t("resident_region")}</th>
+              <th>{t("resident_status")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {RESIDENT_AGENTS.map((row) => (
+              <tr key={row.provider}>
+                <td>
+                  <span className="arena-model">
+                    {COMPANY_MARK[row.provider] && <Mark {...COMPANY_MARK[row.provider]!} />}
+                    {row.company ?? providerById(row.provider).creator}
+                  </span>
+                </td>
+                <td>
+                  <span className="arena-model">
+                    {BRAND_MARK[row.provider] && <Mark {...BRAND_MARK[row.provider]!} />}
+                    {row.brand}
+                  </span>
+                </td>
+                <td>
+                  <span className="arena-model">
+                    {ASSISTANT_MARK[row.provider] && <Mark {...ASSISTANT_MARK[row.provider]!} />}
+                    <a href={row.url}>{row.name}</a>
+                  </span>
+                </td>
+                <td className="wrap">{say(row.region)}</td>
+                <td className="minor">{say(row.status)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   )
 }

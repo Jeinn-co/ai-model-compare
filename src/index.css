@@ -1,7 +1,7 @@
 :root {
   --paper: #f8fafc;
   --surface: #ffffff;
-  --ink: #0f172a;
+  --ink: #333333;
   --muted: #475569;
   --line: #e2e8f0;
   --line-strong: #cbd5e1;
@@ -10,25 +10,26 @@
   --accent-soft: #eff6ff;
   --accent-border: #bfdbfe;
   --row-hover: #f4f7fb;
-  --segment-hover: rgb(15 23 42 / 0.05);
-  --segment-active: rgb(15 23 42 / 0.09);
+  --segment-hover: rgb(51 51 51 / 0.05);
+  --segment-active: rgb(51 51 51 / 0.09);
   --chart-grid: #d5e0e7;
   --chart-grid-soft: #e7eef2;
   --chart-threshold: #d97706;
+  --attention: #c24141;
   --timeline-guide-active: #94a3b8;
   --timeline-guide-muted: #cbd5e1;
   --timeline-label: #334155;
-  --brand-grok: #000000;
+  --brand-grok: #333333;
   --brand-grok-build: #6b6b6b;
-  --brand-cursor: #475569;
+  --brand-composer: #475569;
   --brand-fable: #a8492a;
   --brand-astra: #0a6e56;
   --brand-gemini-carbon: #0b3a8c;
   --brand-gemini-argon: #1554c7;
   --radius-sm: 6px;
   --radius-md: 8px;
-  --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.04);
-  --shadow-menu: 0 10px 25px -5px rgb(15 23 42 / 0.1), 0 4px 10px -6px rgb(15 23 42 / 0.06);
+  --shadow-sm: 0 1px 2px rgb(51 51 51 / 0.04);
+  --shadow-menu: 0 10px 25px -5px rgb(51 51 51 / 0.1), 0 4px 10px -6px rgb(51 51 51 / 0.06);
   color-scheme: light;
   font-family: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
   color: var(--ink);
@@ -41,13 +42,13 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --paper: #1e293b;
+    --paper: #353c48;
     --surface: #334155;
     --ink: #f1f5f9;
     --muted: #cbd5e1;
     --line: #475569;
     --line-strong: #64748b;
-    --sheet: #263346;
+    --sheet: #38404c;
     --accent: #93c5fd;
     --accent-soft: rgb(147 197 253 / 0.14);
     --accent-border: rgb(147 197 253 / 0.35);
@@ -57,31 +58,32 @@
     --chart-grid: rgb(148 163 184 / 0.28);
     --chart-grid-soft: rgb(148 163 184 / 0.14);
     --chart-threshold: #fbbf24;
+    --attention: #f5b0aa;
     --timeline-guide-active: #94a3b8;
     --timeline-guide-muted: #475569;
     --timeline-label: #e2e8f0;
     --brand-grok: #e2e8f0;
     --brand-grok-build: #94a3b8;
-    --brand-cursor: #94a3b8;
+    --brand-composer: #94a3b8;
     --logo-filter: brightness(0) invert(1);
     --brand-fable: #f08c69;
     --brand-astra: #34d399;
     --brand-gemini-carbon: #60a5fa;
     --brand-gemini-argon: #6ea8fe;
-    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.25);
-    --shadow-menu: 0 10px 25px -5px rgb(0 0 0 / 0.45), 0 4px 10px -6px rgb(0 0 0 / 0.3);
+    --shadow-sm: 0 1px 2px rgb(51 51 51 / 0.25);
+    --shadow-menu: 0 10px 25px -5px rgb(51 51 51 / 0.45), 0 4px 10px -6px rgb(51 51 51 / 0.3);
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #1e293b;
+  --paper: #353c48;
   --surface: #334155;
   --ink: #f1f5f9;
   --muted: #cbd5e1;
   --line: #475569;
   --line-strong: #64748b;
-  --sheet: #263346;
+  --sheet: #38404c;
   --accent: #93c5fd;
   --accent-soft: rgb(147 197 253 / 0.14);
   --accent-border: rgb(147 197 253 / 0.35);
@@ -91,19 +93,20 @@
   --chart-grid: rgb(148 163 184 / 0.28);
   --chart-grid-soft: rgb(148 163 184 / 0.14);
   --chart-threshold: #fbbf24;
+  --attention: #f5b0aa;
   --timeline-guide-active: #94a3b8;
   --timeline-guide-muted: #475569;
   --timeline-label: #e2e8f0;
   --brand-grok: #e2e8f0;
   --brand-grok-build: #94a3b8;
-  --brand-cursor: #94a3b8;
+  --brand-composer: #94a3b8;
   --logo-filter: brightness(0) invert(1);
   --brand-fable: #f08c69;
   --brand-astra: #34d399;
   --brand-gemini-carbon: #60a5fa;
   --brand-gemini-argon: #6ea8fe;
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.25);
-  --shadow-menu: 0 10px 25px -5px rgb(0 0 0 / 0.45), 0 4px 10px -6px rgb(0 0 0 / 0.3);
+  --shadow-sm: 0 1px 2px rgb(51 51 51 / 0.25);
+  --shadow-menu: 0 10px 25px -5px rgb(51 51 51 / 0.45), 0 4px 10px -6px rgb(51 51 51 / 0.3);
 }
 
 * {
@@ -155,7 +158,7 @@ a {
   border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--ink);
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 500;
   cursor: pointer;
   touch-action: manipulation;
@@ -192,7 +195,7 @@ a {
   background: var(--surface);
   color: var(--ink);
   font: inherit;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 500;
   box-shadow: var(--shadow-sm);
   cursor: pointer;
@@ -231,7 +234,7 @@ a {
   background: transparent;
   color: var(--ink);
   font: inherit;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 500;
   text-align: start;
 }
@@ -289,7 +292,7 @@ a {
   margin: 0 0 6px;
   color: var(--muted);
   font-family: "IBM Plex Mono", ui-monospace, monospace;
-  font-size: 11.5px;
+  font-size: 16px;
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -313,7 +316,7 @@ h1 {
   background: var(--sheet);
   color: var(--muted);
   font-family: "IBM Plex Mono", ui-monospace, monospace;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 500;
   letter-spacing: 0;
   vertical-align: middle;
@@ -323,7 +326,7 @@ h1 {
   margin: 12px 0 0;
   max-width: 44rem;
   color: var(--muted);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.55;
 }
 
@@ -368,7 +371,7 @@ h1 {
 .key-share-head h2 {
   margin: 0;
   color: rgb(var(--share));
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 700;
 }
 
@@ -378,7 +381,7 @@ h1 {
   border-radius: 999px;
   background: rgb(var(--share) / 0.14);
   color: rgb(var(--share));
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.4;
 }
@@ -392,7 +395,7 @@ h1 {
 
 .key-share-list li {
   color: var(--ink);
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.55;
 }
 
@@ -419,7 +422,7 @@ h1 {
 
 .control-label {
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 16px;
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -427,7 +430,7 @@ h1 {
 
 .control-note {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 16px;
   line-height: 1.45;
 }
 
@@ -451,7 +454,7 @@ h1 {
   cursor: pointer;
   touch-action: manipulation;
   font: inherit;
-  font-size: 13.5px;
+  font-size: 16px;
   font-weight: 500;
   transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
 }
@@ -468,7 +471,7 @@ h1 {
 .segment.on {
   background: var(--ink);
   color: var(--paper);
-  box-shadow: 0 1px 2px rgb(15 23 42 / 0.14);
+  box-shadow: 0 1px 2px rgb(51 51 51 / 0.14);
 }
 
 .segment:focus-visible {
@@ -498,7 +501,7 @@ h1 {
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--surface);
-  font-size: 13.5px;
+  font-size: 16px;
   font-weight: 500;
   box-shadow: var(--shadow-sm);
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
@@ -560,7 +563,7 @@ h1 {
   cursor: pointer;
   touch-action: manipulation;
   font: inherit;
-  font-size: 12px;
+  font-size: 16px;
   box-shadow: var(--shadow-sm);
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
@@ -617,7 +620,7 @@ h1 {
   padding: 6px 8px;
   border-radius: 4px;
   cursor: pointer;
-  font-size: 13.5px;
+  font-size: 16px;
   white-space: nowrap;
   transition: background-color 120ms ease;
 }
@@ -657,7 +660,7 @@ h1 {
 
 .menu-group-title {
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 16px;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -689,7 +692,7 @@ tr:focus-visible {
 .count {
   color: var(--muted);
   font-family: "IBM Plex Mono", ui-monospace, monospace;
-  font-size: 12px;
+  font-size: 16px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -704,13 +707,22 @@ tr:focus-visible {
   touch-action: manipulation;
 }
 
+/* Keep chart text at its set size (16px minimum): narrow screens scroll instead of shrinking the SVG. */
+.chart-scroll {
+  overflow-x: auto;
+}
+
+.chart-scroll > .chart {
+  min-width: 960px;
+}
+
 .chart-empty {
   display: grid;
   place-items: center;
   aspect-ratio: 960 / 540;
   padding: 24px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 16px;
   text-align: center;
 }
 
@@ -735,18 +747,18 @@ tr:focus-visible {
 
 .tick {
   fill: var(--muted);
-  font-size: 12px;
+  font-size: 16px;
   font-variant-numeric: tabular-nums;
 }
 
 .axis-name {
   fill: var(--muted);
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 500;
 }
 
 .model-label {
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 600;
 }
 
@@ -757,12 +769,12 @@ tr:focus-visible {
 }
 
 .cross-value {
-  font-size: 15px;
+  font-size: 16px;
   font-variant-numeric: tabular-nums;
 }
 
 .cross-name {
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .empty,
@@ -778,7 +790,7 @@ tr:focus-visible {
   align-items: center;
   min-height: 28px;
   margin: 16px 4px 24px;
-  font-size: 13.5px;
+  font-size: 16px;
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
 }
@@ -819,7 +831,7 @@ tr:focus-visible {
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.45;
 }
 
@@ -835,7 +847,7 @@ thead th {
   background: var(--paper);
   border-bottom-color: var(--line-strong);
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 16px;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -865,7 +877,7 @@ tbody tr {
   transition: background-color 120ms ease;
 }
 
-tbody tr:last-child td {
+tbody:last-of-type tr:last-child td {
   border-bottom: 0;
 }
 
@@ -888,7 +900,7 @@ tbody tr.on:hover {
   margin: 36px 4px 0;
   padding-top: 20px;
   border-top: 1px solid var(--line);
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .foot a {
@@ -930,7 +942,7 @@ h2 {
   margin: 6px 0 0;
   line-height: 1.55;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .arena tbody tr {
@@ -944,7 +956,7 @@ h2 {
 
 .arena td.minor {
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 16px;
 }
 
 .arena-model {
@@ -974,7 +986,7 @@ h2 {
 .guidance-label {
   margin: 0 0 8px;
   color: var(--ink);
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
@@ -991,7 +1003,7 @@ h2 {
   padding: 8px 10px;
   border-top: 1px solid var(--line);
   color: var(--guidance-body);
-  font-size: 14.5px;
+  font-size: 16px;
   line-height: 1.55;
 }
 
@@ -1017,15 +1029,14 @@ h2 {
   color: var(--ink);
 }
 
-/* AA score of 50 or more, the bar ai-usage picks against. */
-.score-pass {
-  color: var(--accent);
+/* Price-table values worth a second look (see SCORE_ALERT / PRICE_ALERT): a soft red, regular weight. */
+.guidance-prices td.num.attention {
+  color: var(--attention);
 }
 
 .guidance-money {
   color: var(--ink);
   font-family: "IBM Plex Mono", ui-monospace, monospace;
-  font-size: 0.92em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -1055,13 +1066,13 @@ h2 {
   justify-content: space-between;
   margin: 18px 2px 8px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .guidance-sort {
   color: var(--muted);
   font: inherit;
-  white-space: nowrap;
+  text-align: inherit;
 }
 
 .guidance-sort:hover {
@@ -1096,18 +1107,28 @@ h2 {
 }
 
 .guidance-cli .logo {
-  color: light-dark(#000, #fff);
+  color: light-dark(#333, #fff);
 }
 
 .guidance-efforts .effort-term {
   display: block;
   margin-top: 2px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .guidance-efforts code.effort-term {
   font-family: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+/* Long price headers wrap so the table fits the desktop column without scrolling. */
+.guidance-prices thead th {
+  white-space: normal;
+  word-break: keep-all;  /* break CJK at spaces and punctuation, not mid-word */
+}
+
+.guidance-prices thead th.num {
+  min-width: 7.5em;  /* two header lines: unit, then token and sort arrow */
 }
 
 .guidance-prices td.num {
@@ -1141,8 +1162,42 @@ h2 {
   box-shadow: inset 2px 0 0 var(--accent);
 }
 
-:is(.guidance-prices, .guidance-efforts) tr.on td:last-child {
+:is(.guidance-prices, .guidance-efforts) tr.on td:last-of-type {
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+/* The price table's highlight spans the whole row: inset its fill from the frame as far as the guidance picks sit (6px); text stays put. */
+.guidance-prices tr.on td:first-child,
+.guidance-prices tr.on td:last-child {
+  position: relative;
+  isolation: isolate;
+  background: none;
+  box-shadow: none;
+}
+
+.guidance-prices tr.on td:first-child::before,
+.guidance-prices tr.on td:last-child::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--accent-soft);
+}
+
+.guidance-prices tr.on td:first-child::before {
+  left: 6px;
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.guidance-prices tr.on td:last-child::before {
+  right: 6px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.guidance-prices tr.on:hover td:first-child::before,
+.guidance-prices tr.on:hover td:last-child::before {
+  background: color-mix(in srgb, var(--accent-soft) 80%, var(--accent-border));
 }
 
 .guidance-prices td.minor {
@@ -1180,9 +1235,6 @@ h2 {
     padding-top: 4px;
   }
 
-  .guidance-rows li {
-    font-size: 14px;
-  }
 
   .guidance-card {
     padding: 12px 14px 8px;
@@ -1274,7 +1326,7 @@ h2 {
 .guidance-sources {
   margin: 0 4px 24px;
   color: var(--muted);
-  font-size: 13.5px;
+  font-size: 16px;
 }
 
 .guidance-sources summary {
@@ -1303,7 +1355,7 @@ h2 {
   padding: 0;
   list-style: none;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .chart-key li {

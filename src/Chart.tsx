@@ -72,26 +72,16 @@ export default function Chart({ t, source, rows: visibleRows, previous, unit, sc
   const svgRef = useRef<SVGSVGElement | null>(null)
   const [threshold, setThreshold] = useState(() => loadThreshold(source))
   const [draggingThreshold, setDraggingThreshold] = useState(false)
-  const [narrow, setNarrow] = useState(
-    () => typeof window !== "undefined" && window.matchMedia("(max-width: 720px)").matches,
-  )
 
   useEffect(() => {
     setThreshold(loadThreshold(source))
   }, [source])
 
-  useEffect(() => {
-    const media = window.matchMedia("(max-width: 720px)")
-    const apply = () => setNarrow(media.matches)
-    media.addEventListener("change", apply)
-    return () => media.removeEventListener("change", apply)
-  }, [])
-
   const pad = {
     l: yAxis === "score" ? 64 : 72,
     r: 20,
-    t: 22,
-    b: 46,
+    t: 26,
+    b: 56,
   }
 
   if (visibleRows.length === 0) {
@@ -127,51 +117,49 @@ export default function Chart({ t, source, rows: visibleRows, previous, unit, sc
     else byModel.set(row.model, [row])
   }
 
-  const widthOf = (text: string) => text.length * 7.4
+  const widthOf = (text: string) => text.length * 9
   const labels: Label[] = []
-  if (!narrow) {
-    for (const [model, points] of byModel) {
-      const top = points.reduce((best, row) => {
-        const value = yValue(row, yAxis) ?? 0
-        const bestValue = yValue(best, yAxis) ?? 0
-        return value > bestValue ? row : best
-      })
-      const x = xOf(top.cost)
-      const anchor = x + 10 + widthOf(model) > VB_W - pad.r ? "end" : "start"
-      labels.push({
-        key: model,
-        text: model,
-        x: x + (anchor === "end" ? -10 : 10),
-        y: yOf(yValue(top, yAxis) ?? 0) - 8,
-        color: colorOf(top.model, top.provider),
-        anchor,
-      })
-    }
-    const hits = (a: Label, b: Label) => {
-      const aLeft = a.anchor === "end" ? a.x - widthOf(a.text) : a.x
-      const bLeft = b.anchor === "end" ? b.x - widthOf(b.text) : b.x
-      const xOverlap = aLeft < bLeft + widthOf(b.text) + 8 && bLeft < aLeft + widthOf(a.text) + 8
-      return xOverlap && Math.abs(a.y - b.y) < 20
-    }
-    for (let pass = 0; pass < 14; pass += 1) {
-      labels.sort((a, b) => a.y - b.y || a.x - b.x)
-      let moved = false
-      for (let index = 1; index < labels.length; index += 1) {
-        for (let earlier = 0; earlier < index; earlier += 1) {
-          if (hits(labels[index], labels[earlier])) {
-            labels[index].y = labels[earlier].y + 20
-            moved = true
-          }
+  for (const [model, points] of byModel) {
+    const top = points.reduce((best, row) => {
+      const value = yValue(row, yAxis) ?? 0
+      const bestValue = yValue(best, yAxis) ?? 0
+      return value > bestValue ? row : best
+    })
+    const x = xOf(top.cost)
+    const anchor = x + 10 + widthOf(model) > VB_W - pad.r ? "end" : "start"
+    labels.push({
+      key: model,
+      text: model,
+      x: x + (anchor === "end" ? -10 : 10),
+      y: yOf(yValue(top, yAxis) ?? 0) - 8,
+      color: colorOf(top.model, top.provider),
+      anchor,
+    })
+  }
+  const hits = (a: Label, b: Label) => {
+    const aLeft = a.anchor === "end" ? a.x - widthOf(a.text) : a.x
+    const bLeft = b.anchor === "end" ? b.x - widthOf(b.text) : b.x
+    const xOverlap = aLeft < bLeft + widthOf(b.text) + 8 && bLeft < aLeft + widthOf(a.text) + 8
+    return xOverlap && Math.abs(a.y - b.y) < 22
+  }
+  for (let pass = 0; pass < 14; pass += 1) {
+    labels.sort((a, b) => a.y - b.y || a.x - b.x)
+    let moved = false
+    for (let index = 1; index < labels.length; index += 1) {
+      for (let earlier = 0; earlier < index; earlier += 1) {
+        if (hits(labels[index], labels[earlier])) {
+          labels[index].y = labels[earlier].y + 22
+          moved = true
         }
       }
-      if (!moved) break
     }
-    const top = pad.t + 12
-    const bottom = pad.t + plotH - 6
-    for (const label of labels) {
-      if (label.y > bottom) label.y = bottom
-      if (label.y < top) label.y = top
-    }
+    if (!moved) break
+  }
+  const top = pad.t + 12
+  const bottom = pad.t + plotH - 6
+  for (const label of labels) {
+    if (label.y > bottom) label.y = bottom
+    if (label.y < top) label.y = top
   }
 
   const focus = rows.find((row) => row.label === active) ?? null
@@ -246,7 +234,7 @@ export default function Chart({ t, source, rows: visibleRows, previous, unit, sc
           />
           <text
             x={xOf(tick)}
-            y={pad.t + plotH + 22}
+            y={pad.t + plotH + 24}
             textAnchor="middle"
             className="tick"
             opacity={focusX !== null && Math.abs(xOf(tick) - focusX) < 36 ? 0 : 1}
@@ -255,10 +243,10 @@ export default function Chart({ t, source, rows: visibleRows, previous, unit, sc
           </text>
         </g>
       ))}
-      <text x={pad.l} y={16} className="axis-name">
+      <text x={pad.l} y={18} className="axis-name">
         {yAxis === "score" ? scoreLabel : axisLabel}
       </text>
-      <text x={pad.l + plotW / 2} y={pad.t + plotH + 40} textAnchor="middle" className="axis-name">
+      <text x={pad.l + plotW / 2} y={pad.t + plotH + 48} textAnchor="middle" className="axis-name">
         {t("cost_per_task")}
       </text>
       {yAxis === "score" && threshold !== null && yMin <= threshold && threshold <= yMax ? (
@@ -437,7 +425,7 @@ export default function Chart({ t, source, rows: visibleRows, previous, unit, sc
           </text>
           <text
             x={focusX}
-            y={pad.t + plotH + 22}
+            y={pad.t + plotH + 24}
             textAnchor="middle"
             fill={focusColor}
             className="cross-value"
@@ -455,7 +443,7 @@ export default function Chart({ t, source, rows: visibleRows, previous, unit, sc
               {focus.model}
             </tspan>
             {focus.effort ? (
-              <tspan x={focusX > pad.l + 120 ? focusX - 14 : focusX + 14} dy="16">
+              <tspan x={focusX > pad.l + 120 ? focusX - 14 : focusX + 14} dy="20">
                 ({focus.effort.toLowerCase()})
               </tspan>
             ) : null}

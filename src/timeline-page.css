@@ -94,7 +94,7 @@
 .timeline-range-value {
   align-self: flex-end;
   color: var(--ink);
-  font-size: 13px;
+  font-size: 16px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -102,7 +102,7 @@
 .timeline-menu-missing {
   display: block;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 16px;
 }
 
 .timeline-retired .swatch,
@@ -113,7 +113,7 @@
 .timeline-notes,
 .timeline-count {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.6;
 }
 
@@ -133,7 +133,7 @@
 
 .timeline-notes-key {
   flex: none;
-  width: 84px;
+  width: 120px;
   height: 60px;
 }
 
@@ -146,7 +146,7 @@
   padding: 12px 16px;
   border: 1px solid var(--line);
   border-radius: 4px;
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .timeline-missing p {

@@ -8,32 +8,24 @@ import type { TimelineData, TimelineMetric, TimelineRow } from "./timeline-data"
 import { DEFAULT_TIMELINE_MODELS } from "./timeline-data"
 import "./timeline-page.css"
 
-const STORAGE_KEY = "ai-model-compare:timeline:v3"
-const LEGACY_KEY = "ai-model-compare:timeline:v2"
-const SPAN = 6
-type Range = [number, number] // months on the slider, SPAN = today
-const DEFAULT_RANGE: Range = [SPAN - 2, SPAN]
+const STORAGE_KEY = "ai-model-compare:timeline:v4"
+// v3 saved the period in months, so only its other filters carry over.
+const LEGACY_KEYS = ["ai-model-compare:timeline:v3", "ai-model-compare:timeline:v2"]
+const SPAN = 26 // weeks: about the last six months
+type Range = [number, number] // whole weeks on the slider, SPAN = today
+const DEFAULT_RANGE: Range = [SPAN - 9, SPAN] // about the last two months
 type Filters = { metric: TimelineMetric; range: Range; hidden: string[]; hiddenModels: string[] | null }
 
-// Use calendar months and interpolate between them for fractional drag steps.
+// Every slider position is a whole number of weeks before today.
 const dayAt = (step: number) => {
-  const whole = Math.floor(step)
   const now = new Date()
-  const year = now.getFullYear()
-  const month = now.getMonth() - (SPAN - whole)
-  const sameDay = (targetMonth: number) => {
-    const last = new Date(Date.UTC(year, targetMonth + 1, 0)).getUTCDate()
-    return Date.UTC(year, targetMonth, Math.min(now.getDate(), last))
-  }
-  const start = sameDay(month)
-  const end = sameDay(month + 1)
-  return new Date(start + (end - start) * (step - whole)).toISOString().slice(0, 10)
+  return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() - (SPAN - step) * 7)).toISOString().slice(0, 10)
 }
 // Thumb centres travel over (track − 16px thumb), so the fill uses the same span to sit under them.
 const thumbAt = (step: number) => `calc(8px + ${step / SPAN} * (100% - 16px))`
 const fillAt = (from: number, to: number) => ({ left: thumbAt(from), right: thumbAt(SPAN - to) })
 const validRange =(value: unknown): value is Range => Array.isArray(value) && value.length === 2
-  && value.every((step) => Number.isFinite(step) && step >= 0 && step <= SPAN) && value[0] < value[1]
+  && value.every((step) => Number.isInteger(step) && step >= 0 && step <= SPAN) && value[0] < value[1]
 
 const strings = (value: unknown) => Array.isArray(value) ? value.filter((item: unknown) => typeof item === "string") : []
 
@@ -58,7 +50,8 @@ function initialFilters(): Filters {
   let filters: Filters = { metric: "score", range: DEFAULT_RANGE, hidden: [], hiddenModels: null }
   try {
     const current = localStorage.getItem(STORAGE_KEY)
-    const saved = JSON.parse(current ?? localStorage.getItem(LEGACY_KEY) ?? "{}")
+    const legacy = LEGACY_KEYS.map((key) => localStorage.getItem(key)).find((value) => value !== null)
+    const saved = JSON.parse(current ?? legacy ?? "{}")
     filters = {
       metric: saved.metric === "cost" ? "cost" : "score",
       range: current && validRange(saved.range) ? saved.range : DEFAULT_RANGE,
@@ -242,12 +235,12 @@ export default function Timeline({ language, active = true }: { language: Langua
     [data, since, until])
   const creators = useMemo(() => [...new Set(inPeriod.map((row) => row.provider))].sort(compareCreators), [inPeriod])
   const setRange = (range: Range) => setFilters((current) => ({ ...current, range }))
-  // Dragging the plot moves the period like the slider's middle grip: right shows older months.
+  // Dragging the plot moves the period a week at a time, like the slider's middle grip: right shows older weeks.
   const panFrom = useRef<Range>(filters.range)
   const panChart = (fraction: number, start: boolean) => {
     if (start) { panFrom.current = [from, to]; return }
     const [a, b] = panFrom.current
-    const shift = Math.max(-a, Math.min(SPAN - b, -fraction * (b - a)))
+    const shift = Math.max(-a, Math.min(SPAN - b, Math.round(-fraction * (b - a))))
     setRange([a + shift, b + shift])
   }
   const trackRef = useRef<HTMLDivElement>(null)
@@ -370,10 +363,9 @@ export default function Timeline({ language, active = true }: { language: Langua
             <div className="timeline-range-track" ref={trackRef}>
               <span className="timeline-range-fill" style={fillAt(from, to)} />
               <span className="timeline-range-grab" onPointerDown={pan} style={fillAt(from, to)} />
-              {/* step="any": panning the plot leaves fractional months, which step={1} would snap away from the fill */}
-              <input type="range" min={0} max={SPAN} step="any" value={from} aria-label={text.from} aria-valuetext={since}
+              <input type="range" min={0} max={SPAN} step={1} value={from} aria-label={text.from} aria-valuetext={since}
                 onChange={(event) => setRange([Math.min(Number(event.target.value), to - 1), to])} />
-              <input type="range" min={0} max={SPAN} step="any" value={to} aria-label={text.to} aria-valuetext={until}
+              <input type="range" min={0} max={SPAN} step={1} value={to} aria-label={text.to} aria-valuetext={until}
                 onChange={(event) => setRange([from, Math.max(Number(event.target.value), from + 1)])} />
             </div>
             <output className="timeline-range-value">{since} – {until}</output>
@@ -381,7 +373,7 @@ export default function Timeline({ language, active = true }: { language: Langua
         </div>
 
       <section className="timeline-notes" aria-label={text.notes}>
-        {filters.metric === "cost" ? <svg className="timeline-notes-key" viewBox="0 0 84 60" aria-hidden="true">
+        {filters.metric === "cost" ? <svg className="timeline-notes-key" viewBox="0 0 120 60" aria-hidden="true">
           <line x1={8} x2={8} y1={6} y2={54} className="timeline-key-line" />
           {([[6, text.output], [30, text.mean], [54, text.input]] as const).map(([y, label]) => <g key={label}>
             <line x1={4} x2={12} y1={y} y2={y} className="timeline-key-tick" />

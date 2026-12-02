@@ -1,12 +1,15 @@
 import { textPair } from "./language"
 import type { ProviderId } from "./bench"
 import catalog from "../public/data/gemini-models.json"
+// List prices and the current model lists, refreshed by the snapshot every 8 hours.
+import prices from "../public/data/prices.json"
 // Offline fallback only; SSOT is the Notion config page (4118e936085b810891bdc1a77dd59b63), synced on deploy.
 import personal from "../public/data/personal-choices.json"
 import { comparisonRetirement } from "./model-retirements"
 
 // shortcut: typed in by hand from each vendor's own pages (no feed publishes these);
-// Re-check affected records against SOURCES when a vendor changes its model guidance or prices.
+// re-check affected records against SOURCES when a vendor changes its model guidance.
+// Prices are not typed in: they come from prices.json.
 
 export type Text = readonly [english: string, chinese: string]
 // A guidance line; `strong` marks the model each vendor points to first.
@@ -16,15 +19,24 @@ const currentGeminiModels = catalog.models.filter(({ id }) => !comparisonRetirem
 
 // Whole-dollar prices drop the cents ($4), others keep two places ($1.50), like the Claude rows.
 const usd = (amount: number) => `$${Number.isInteger(amount) ? amount : amount.toFixed(2)}`
+// gemini-4-neon -> "Gemini 4 Neon", for a new model the catalog does not describe yet.
+const geminiName = (id: string) => id.split("-").map((word) => word[0].toUpperCase() + word.slice(1)).join(" ")
 
-// Promotional rates share the same catalog as regular API prices.
-const promotion = (model: (typeof catalog.models)[number]): Text => {
-  const price = model.introductoryPricePerMillionTokens
-  if (!price) return ["", ""]
-  const rates = `${usd(price.input)} / ${usd(price.outputIncludingThinking)}`
-  const halfPrice = price.input === model.pricePerMillionTokens.input / 2
-    && price.outputIncludingThinking === model.pricePerMillionTokens.outputIncludingThinking / 2
-  return textPair(halfPrice ? "promotion_half" : "promotion_rates", { rates, date: price.through })
+type ListPrice = {
+  input: number; output: number
+  longPrompt?: { over: number; input: number; output: number }
+  introductory?: { input: number; output: number; through: string }
+}
+const listPrice = (vendor: "claude" | "codex" | "gemini", key: string): ListPrice | undefined =>
+  (prices.models[vendor] as Record<string, ListPrice | undefined>)[key]
+
+// An introductory rate Google's pricing page lists next to the list price.
+const promotion = (list: ListPrice): Text => {
+  const offer = list.introductory
+  if (!offer) return ["", ""]
+  const rates = `${usd(offer.input)} / ${usd(offer.output)}`
+  const halfPrice = offer.input === list.input / 2 && offer.output === list.output / 2
+  return textPair(halfPrice ? "promotion_half" : "promotion_rates", { rates, date: offer.through })
 }
 
 const antigravityNote = (model: (typeof catalog.models)[number]): Text => {
@@ -88,10 +100,19 @@ export const CLI_TERMS: Record<"claude" | "codex" | "gemini", { name: string; cl
   gemini: { name: "Antigravity CLI", cli: "agy", effort: "effort", permission: "Turbo", bypass: "--dangerously-skip-permissions" },
 }
 
-// Each vendor's own wording for the two levels used day to day, one row per CLI and level.
-export const EFFORT_LEVELS: readonly { provider: keyof typeof CLI_TERMS; effort: "medium" | "high"; text: Text }[] =
-  (["claude", "codex", "gemini"] as const).flatMap((provider) =>
-    (["high", "medium"] as const).map((effort) => ({ provider, effort, text: textPair(`effort_${provider}_${effort}`) })))
+// Reference models are tied to the cited guidance, independently of personal settings.
+export const EFFORT_GUIDANCE = ([
+  ["claude", "Claude Opus 5.5"],
+  ["codex", "GPT-6.2 Sol"],
+  ["gemini", "Gemini 4 Neon"],
+] as const).map(([provider, model]) => ({
+  provider,
+  model,
+  levels: (["high", "medium"] as const).map((effort) => ({
+    effort,
+    text: textPair(`effort_${provider}_${effort}`),
+  })),
+}))
 
 // shortcut: each vendor's always-on agent as its own site describes it, re-check when a vendor renames or widens one.
 export const RESIDENT_AGENTS: readonly { provider: ProviderId; company?: string; brand: string; name: string; url: string; region: Text; status: Text }[] = [
@@ -121,37 +142,56 @@ export const ESTIMATED_MEDIUM: Text = textPair("guidance_not_given_estimated_med
 // chartEffort: the effort the chart rings when the table shows text instead of an official default.
 export type Price = { provider: ProviderId; model: string; input: string; output: string; effort: string | Text; chartEffort?: string; note?: Text }
 
+// API default effort per model, typed in from each vendor's docs, in the price table's row order; a model missing here (a new
+// release) shows "not stated" until it is added. Gemini's comes from its catalog entry.
+const DEFAULT_EFFORT: Partial<Record<string, Pick<Price, "effort" | "chartEffort">>> = {
+  "Claude Fable 5.2": { effort: "high" },
+  "Claude Opus 5.5": { effort: "medium" },
+  "Claude Sonnet 5.5": { effort: "high" },
+  "Claude Haiku 5.5": { effort: "medium" },
+  "GPT-6.2 Astra": { effort: ESTIMATED_MEDIUM, chartEffort: "medium" },
+  "GPT-6 Astra": { effort: ESTIMATED_MEDIUM, chartEffort: "medium" },
+  "GPT-6.2 Sol": { effort: ESTIMATED_MEDIUM, chartEffort: "medium" },
+  "GPT-6.1 Sol": { effort: "medium" },
+  "GPT-6.1 Terra": { effort: "medium" },
+  "GPT-6 Luna": { effort: "medium" },
+}
+
+const longPromptNote = (price: ListPrice): Text | undefined => price.longPrompt
+  ? textPair("guidance_long_prompt_price", {
+      limit: `${price.longPrompt.over / 1000}K`, rates: `${usd(price.longPrompt.input)} / ${usd(price.longPrompt.output)}`,
+    })
+  : undefined
+
+// Known models keep the table's chosen order (DEFAULT_EFFORT for Claude and Codex, the catalog
+// for Gemini); a new one follows its vendor's known models, in the vendor's own order.
+const inOrder = (names: readonly string[], order: readonly string[]) => {
+  const rank = (name: string) => (order.indexOf(name) + 1 || order.length + 1)
+  return [...names].sort((a, b) => rank(a) - rank(b))
+}
+
+// Each vendor's current models that its pricing page prices; prices.json is refreshed with the
+// other snapshots, so new models appear and retired ones go.
 export const PRICES: readonly Price[] = [
-  { provider: "claude", model: "Claude Fable 5.2", input: "$8", output: "$40", effort: "high" },
-  { provider: "claude", model: "Claude Opus 5.5", input: "$4", output: "$20", effort: "medium" },
-  { provider: "claude", model: "Claude Sonnet 5.5", input: "$2", output: "$10", effort: "high" },
-  {
-    provider: "claude",
-    model: "Claude Haiku 5.5",
-    input: "$0.10",
-    output: "$0.50",
-    effort: "medium",
-    note: textPair("guidance_prompts_up_to_100k_cost_0_50_cost_2_50"),
-  },
-  { provider: "codex", model: "GPT-6.2 Astra", input: "$8", output: "$40", effort: ESTIMATED_MEDIUM, chartEffort: "medium" },
-  {
-    provider: "codex", model: "GPT-6 Astra", input: "$10", output: "$50",
-    effort: ESTIMATED_MEDIUM, chartEffort: "medium",
-  },
-  { provider: "codex", model: "GPT-6.2 Sol", input: "$2", output: "$10", effort: ESTIMATED_MEDIUM, chartEffort: "medium" },
-  { provider: "codex", model: "GPT-6.1 Sol", input: "$2", output: "$10", effort: "medium" },
-  { provider: "codex", model: "GPT-6.1 Terra", input: "$1", output: "$5", effort: "medium" },
-  { provider: "codex", model: "GPT-6 Luna", input: "$0.10", output: "$0.50", effort: "medium" },
-  ...currentGeminiModels.map((model): Price => {
-    const price = model.pricePerMillionTokens
-    const note = joinNotes(promotion(model), antigravityNote(model))
-    return {
-      provider: "gemini", model: model.model,
-      input: price ? usd(price.input) : "—",
-      output: price ? usd(price.outputIncludingThinking) : "—",
-      effort: model.defaultEffort ?? NOT_STATED,
-      note,
-    }
+  ...(["claude", "codex"] as const).flatMap((provider) => inOrder(prices.current[provider], Object.keys(DEFAULT_EFFORT)).flatMap((model): Price[] => {
+    const price = listPrice(provider, model)
+    if (!price) return []
+    return [{
+      provider, model, input: usd(price.input), output: usd(price.output),
+      ...(DEFAULT_EFFORT[model] ?? { effort: NOT_STATED }),
+      note: longPromptNote(price),
+    }]
+  })),
+  ...inOrder(prices.current.gemini, catalog.models.map(({ id }) => id)).flatMap((id): Price[] => {
+    const price = listPrice("gemini", id)
+    if (!price) return []
+    const model = catalog.models.find((entry) => entry.id === id)
+    return [{
+      provider: "gemini", model: model?.model ?? geminiName(id),
+      input: usd(price.input), output: usd(price.output),
+      effort: model?.defaultEffort ?? NOT_STATED,
+      note: joinNotes(promotion(price), model ? antigravityNote(model) : ["", ""]),
+    }]
   }),
 ]
 
@@ -181,6 +221,7 @@ export const SOURCES: readonly { name: Text; url: string }[] = [
   { name: textPair("guidance_claude_pricing"), url: "https://platform.claude.com/docs/en/about-claude/pricing" },
   { name: textPair("guidance_claude_effort"), url: "https://platform.claude.com/docs/en/build-with-claude/effort" },
   { name: textPair("guidance_openai_reasoning_effort"), url: "https://developers.openai.com/api/docs/guides/reasoning" },
+  { name: textPair("guidance_openai_model_selection"), url: "https://developers.openai.com/api/docs/guides/model-selection#how-to-think-about-models-and-reasoning-effort" },
   { name: textPair("guidance_antigravity_effort"), url: "https://antigravity.google/docs/cli/commands/effort/" },
   { name: textPair("resident_source_claude"), url: "https://support.claude.com/en/articles/17631495-get-started-with-claude-duet" },
   { name: textPair("resident_source_codex"), url: "https://help.openai.com/en/articles/20001530" },
