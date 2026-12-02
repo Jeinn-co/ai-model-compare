@@ -2,7 +2,7 @@ import { useState } from "react"
 import { providerById, type ProviderId, type Row } from "./bench"
 import type { Translate } from "./language"
 
-import { GUIDANCE, OPUS_LEVELS, EFFORT, PROMOS, ESTIMATED_MEDIUM, PRICES, SOURCES, SELECTION_POLICY, type Text, type Line, type Price } from "./guidance-data"
+import { DAILY_CHOICES, GUIDANCE, OPUS_LEVELS, EFFORT, PROMOS, ESTIMATED_MEDIUM, PRICES, SOURCES, SELECTION_POLICY, type Text, type Line, type Price } from "./guidance-data"
 
 function Swatch({ provider }: { provider: ProviderId }) {
   return <span className="swatch" style={{ background: providerById(provider).color }} />
@@ -158,7 +158,7 @@ export default function Guidance({ t, aaRows }: { t: Translate; aaRows: readonly
           </thead>
           <tbody>
             {shown.map((row) => (
-              <tr key={row.model}>
+              <tr key={row.model} className={DAILY_CHOICES.some((choice) => choice.model === aaName(row.model)) ? "on" : undefined}>
                 <td>
                   <span className="arena-model">
                     <Swatch provider={row.provider} />
