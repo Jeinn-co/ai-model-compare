@@ -85,7 +85,7 @@ export default function Legend({ t, rows, previous, hiddenProviders, hiddenModel
         const shownPoints = shown.reduce((sum, item) => sum + item.points, 0)
         const off = hiddenProviders.has(provider.id)
         const isOpen = open === provider.id
-        const mark = provider.id === "muse" ? undefined : AGENT_MARKS[provider.id]
+        const mark = AGENT_MARKS[provider.id]
         const groups = groupsOf(models)
         return (
           <div key={provider.id} className={isOpen ? "chip-group open" : "chip-group"}>
@@ -95,9 +95,11 @@ export default function Legend({ t, rows, previous, hiddenProviders, hiddenModel
               aria-pressed={!off}
               onClick={() => onToggleProvider(provider.id)}
             >
-              {mark && (
+              {"src" in mark ? (
+                <img className={mark.adaptive ? "logo logo-adaptive" : "logo"} src={mark.src} alt="" />
+              ) : (
                 <svg className="logo" viewBox={mark.viewBox ?? "0 0 24 24"} aria-hidden="true">
-                  <path d={mark.d} fill={provider.id === "claude" ? provider.color : "currentColor"} fillRule="evenodd" clipRule="evenodd" />
+                  <path d={mark.d} fill="currentColor" fillRule="evenodd" clipRule="evenodd" />
                 </svg>
               )}
               {provider.name}

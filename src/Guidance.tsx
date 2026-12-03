@@ -15,11 +15,11 @@ import openaiMark from "./assets/marks/openai.svg"
 import { DAILY_CHOICES, GUIDANCE, CLI_TERMS, EFFORT_GUIDANCE, RESIDENT_AGENTS, PROMOS, ESTIMATED_MEDIUM, PRICES, SOURCES, type Text, type Line, type Price } from "./guidance-data"
 
 // A 24x24 mark: a full-colour image, or a single path (monochrome marks follow the text colour).
-type MarkProps = { src: string; adaptive?: boolean } | { d: string; color?: string; viewBox?: string; width?: number }
+type MarkProps = { src: string; adaptive?: boolean } | { d: string; color?: string; viewBox?: string; width?: number; adaptive?: boolean }
 function Mark(props: MarkProps) {
   if ("src" in props) return <img className={props.adaptive ? "logo logo-adaptive" : "logo"} src={props.src} alt="" />
   return (
-    <svg className="logo" viewBox={props.viewBox ?? "0 0 24 24"} style={{ width: props.width }} aria-hidden="true">
+    <svg className={props.adaptive ? "logo logo-adaptive" : "logo"} viewBox={props.viewBox ?? "0 0 24 24"} style={{ width: props.width }} aria-hidden="true">
       <path d={props.d} fill={props.color ?? "currentColor"} fillRule="evenodd" clipRule="evenodd" />
     </svg>
   )
@@ -43,6 +43,8 @@ const BRAND_MARK: Partial<Record<ProviderId, MarkProps>> = {
 }
 const ASSISTANT_MARK: Partial<Record<ProviderId, MarkProps>> = {
   claude: { src: claudeDuet },
+  codex: { d: MARK_PATHS.dots, color: "#94a3b8", adaptive: true },
+  gemini: BRAND_MARK.gemini,
   grok: { d: MARK_PATHS.grokbot },
   muse: BRAND_MARK.muse,
 }
