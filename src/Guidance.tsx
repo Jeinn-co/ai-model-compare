@@ -180,22 +180,23 @@ export default function Guidance({ t, aaRows }: { t: Translate; aaRows: readonly
           })}
         </table>
       </div>
-      <dl className="guidance-permissions">
-        <dt>permission</dt>
-        {EFFORT_GUIDANCE.map(({ provider }) => {
-          const cli = CLI_TERMS[provider]
-          return (
-            <dd key={provider}>
-              <span className="arena-model guidance-cli">
-                <Mark {...AGENT_MARKS[provider]} />
-                {cli.name}
-              </span>
-              <span>{cli.permission}</span>
-              <code>{cli.bypass}</code>
-            </dd>
-          )
-        })}
-      </dl>
+      <div className="guidance-permissions">
+        <p className="guidance-permissions-title">Permission</p>
+        <ul>
+          {EFFORT_GUIDANCE.map(({ provider }) => {
+            const cli = CLI_TERMS[provider]
+            return (
+              <li key={provider}>
+                <span className="guidance-permissions-row">
+                  <strong>{cli.name}</strong>
+                  <span>{cli.permission}</span>
+                  <code>{`${cli.cli} ${cli.bypass}`}</code>
+                </span>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
 
       <div className="table-wrap">
         <table className="guidance-table">

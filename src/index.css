@@ -1123,21 +1123,32 @@ h2 {
 
 .guidance-permissions {
   margin: -4px 0 18px;
-  display: grid;
-  gap: 6px;
 }
 
-.guidance-permissions dt {
+.guidance-permissions-title {
+  margin: 0 0 6px;
   font-weight: 600;
   color: var(--muted);
 }
 
-.guidance-permissions dd {
+.guidance-permissions ul {
   margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 10px;
+  padding-left: 20px;
+  display: grid;
+  gap: 4px;
+}
+
+.guidance-permissions-row {
+  display: grid;
+  grid-template-columns: minmax(8.5rem, 10rem) minmax(9rem, 12rem) minmax(0, 1fr);
+  gap: 4px 16px;
+  align-items: baseline;
+}
+
+@media (max-width: 720px) {
+  .guidance-permissions-row {
+    grid-template-columns: 1fr;
+  }
 }
 
 .guidance-permissions code {
