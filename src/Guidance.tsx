@@ -13,7 +13,7 @@ import metaAiColor from "./assets/marks/metaai-color.svg"
 import museColor from "./assets/marks/muse-color.svg"
 import openaiMark from "./assets/marks/openai.svg"
 
-import { DAILY_CHOICES, GUIDANCE, CLI_TERMS, EFFORT_GUIDANCE, RESIDENT_AGENTS, PROMOS, ESTIMATED_MEDIUM, PRICES, SOURCES, type Text, type Line, type Price } from "./guidance-data"
+import { DAILY_CHOICES, GUIDANCE, CLI_TERMS, EFFORT_GUIDANCE, RESIDENT_AGENTS, PLAN_LINKS, ESTIMATED_MEDIUM, PRICES, SOURCES, type Text, type Line, type Price } from "./guidance-data"
 
 // A 24x24 mark: a full-colour image, or a single path (monochrome marks follow the text colour).
 type MarkProps = { src: string; adaptive?: boolean } | { d: string; color?: string; viewBox?: string; width?: number; adaptive?: boolean }
@@ -272,10 +272,12 @@ export default function Guidance({ t, aaRows }: { t: Translate; aaRows: readonly
         </table>
       </div>
 
-      <div className="guidance-card" style={{ marginTop: "1rem" }}>
-        <h3 className="guidance-label">{t("promotions_and_black_friday")}</h3>
-        <Rows lines={PROMOS} t={t} />
-      </div>
+      <p className="readout">
+        <span>{t("subscription_plans")}</span>
+        {PLAN_LINKS.map((plan) => (
+          <a key={plan.url} href={plan.url} target="_blank" rel="noreferrer">{plan.name}</a>
+        ))}
+      </p>
 
       <p className="readout">
         <span>{t("standard_api_prices_in_us_dollars_not_subscription_quota")}</span>

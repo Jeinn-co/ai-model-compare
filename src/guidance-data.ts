@@ -123,10 +123,10 @@ export const RESIDENT_AGENTS: readonly { provider: ProviderId; company?: string;
   { provider: "muse", brand: "Muse", region: textPair("resident_region_muse"), name: "Muse", url: "https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/", status: textPair("resident_muse") },
 ]
 
-export const PROMOS: readonly Line[] = [
-  textPair("promo_google_student"),
-  textPair("promo_claude_black_friday"),
-  textPair("promo_openai_black_friday"),
+export const PLAN_LINKS: readonly { name: string; url: string }[] = [
+  { name: "Claude", url: "https://claude.com/pricing" },
+  { name: "ChatGPT", url: "https://chatgpt.com/pricing" },
+  { name: "Google AI", url: "https://one.google.com/about/google-ai-plans/" },
 ]
 
 export const KEY_SHARE: readonly Line[] = [
@@ -213,39 +213,12 @@ export function isApiDefaultEffort(model: string, effort: string | null): boolea
 }
 
 export const SOURCES: readonly { name: Text; url: string }[] = [
-  { name: textPair("guidance_gemini_api_pricing"), url: "https://aistudio.google.com/docs/pricing" },
-  { name: textPair("guidance_gemini_4_carbon"), url: "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-carbon/" },
-  { name: textPair("guidance_gemini_4_hydrogen"), url: "https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen" },
-  { name: textPair("guidance_hydrogen_in_antigravity"), url: "https://antigravity.google/blog/gemini-4-hydrogen-in-google-antigravity/" },
-  { name: textPair("guidance_anthropic_model_selection"), url: "https://www.anthropic.com/claude-fable-and-mythos-5-2" },
   { name: textPair("guidance_claude_pricing"), url: "https://platform.claude.com/docs/en/about-claude/pricing" },
   { name: textPair("guidance_claude_effort"), url: "https://platform.claude.com/docs/en/build-with-claude/effort" },
-  { name: textPair("guidance_openai_reasoning_effort"), url: "https://developers.openai.com/api/docs/guides/reasoning" },
   { name: textPair("guidance_openai_model_selection"), url: "https://developers.openai.com/api/docs/guides/model-selection#how-to-think-about-models-and-reasoning-effort" },
+  { name: textPair("guidance_openai_reasoning_effort"), url: "https://developers.openai.com/api/docs/guides/reasoning" },
+  { name: textPair("guidance_gemini_api_pricing"), url: "https://aistudio.google.com/docs/pricing" },
   { name: textPair("guidance_antigravity_effort"), url: "https://antigravity.google/docs/cli/commands/effort/" },
-  { name: textPair("resident_source_claude"), url: "https://support.claude.com/en/articles/17631495-get-started-with-claude-duet" },
-  { name: textPair("resident_source_codex"), url: "https://help.openai.com/en/articles/20001530" },
-  { name: textPair("resident_source_gemini"), url: "https://support.google.com/gemini/answer/17171264" },
-  { name: textPair("resident_source_grok"), url: "https://docs.grok.com/grok-bot/tag-on-x" },
-  { name: textPair("guidance_openai_responses_api"), url: "https://developers.openai.com/api/reference/resources/responses/methods/create" },
-  { name: textPair("guidance_codex_models"), url: "https://learn.chatgpt.com/docs/models" },
-  { name: textPair("guidance_gpt_6_2_astra"), url: "https://developers.openai.com/api/docs/models/gpt-6.2-astra" },
-  { name: textPair("guidance_gpt_6_astra"), url: "https://developers.openai.com/api/docs/models/gpt-6-astra" },
-  { name: textPair("guidance_gpt_6_2_sol"), url: "https://developers.openai.com/api/docs/models/gpt-6.2-sol" },
-  { name: textPair("guidance_gpt_6_1_sol"), url: "https://developers.openai.com/api/docs/models/gpt-6.1-sol" },
-  { name: textPair("guidance_gpt_6_1_terra"), url: "https://developers.openai.com/api/docs/models/gpt-6.1-terra" },
-  { name: textPair("guidance_gpt_6_luna"), url: "https://developers.openai.com/api/docs/models/gpt-6-luna" },
-  { name: textPair("guidance_gemini_models"), url: "https://aistudio.google.com/docs/latest-model" },
-  {
-    name: textPair("guidance_gemini_4_carbon_available"),
-    url: "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-carbon-now-available/",
-  },
-  { name: textPair("guidance_antigravity_settings"), url: "https://antigravity.google/docs/settings/" },
-  { name: textPair("guidance_carbon_access_in_antigravity"), url: "https://antigravity.google/blog/gemini-4-carbon-in-google-antigravity/" },
   { name: textPair("guidance_antigravity_model_availability"), url: "https://antigravity.google/docs/models" },
   { name: textPair("guidance_antigravity_plans"), url: "https://antigravity.google/docs/plans" },
-  { name: textPair("key_share_source_reset"), url: "https://x.com/_mohansolo/status/2127648858826223888" },
-  { name: textPair("key_share_source_neon"), url: "https://x.com/_mohansolo/status/2125641696377712968" },
-  { name: textPair("key_share_source_cache_report"), url: "https://github.com/google-antigravity/antigravity-cli/issues/1665" },
-  { name: textPair("key_share_source_context"), url: "https://antigravity.google/docs/learn/context-and-tokens" },
 ]
