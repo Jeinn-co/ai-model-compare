@@ -119,7 +119,7 @@
   "resident_agents": "Major US always-on AI personal assistants",
   "resident_vendor": "Vendor",
   "resident_agent": "AI personal assistant",
-  "resident_brand": "Brand",
+  "resident_brand": "AI name",
   "resident_status": "Status (checked 2026-12-02)",
   "resident_claude": "Research preview by waitlist since 2026-10-21, for Pro, Max and Ultra; not yet on Team or Enterprise.",
   "resident_codex": "For Pro and selected Plus users aged 18+, in ChatGPT on web, mobile and desktop (launched 2026-09-29).",

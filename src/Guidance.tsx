@@ -9,6 +9,7 @@ import chatgptMark from "./assets/marks/chatgpt.svg"
 import deepmindColor from "./assets/marks/deepmind-color.svg"
 import geminiColor from "./assets/marks/gemini-color.svg"
 import metaColor from "./assets/marks/meta-color.svg"
+import metaAiColor from "./assets/marks/metaai-color.svg"
 import museColor from "./assets/marks/muse-color.svg"
 import openaiMark from "./assets/marks/openai.svg"
 
@@ -39,14 +40,14 @@ const BRAND_MARK: Partial<Record<ProviderId, MarkProps>> = {
   codex: { src: chatgptMark, adaptive: true },
   gemini: { src: geminiColor },
   grok: { d: MARK_PATHS.grok, color: providerById("grok").color },
-  muse: { src: museColor, adaptive: true },
+  muse: { src: metaAiColor },
 }
 const ASSISTANT_MARK: Partial<Record<ProviderId, MarkProps>> = {
   claude: { src: claudeDuet },
   codex: { d: MARK_PATHS.dots, color: "#94a3b8", adaptive: true },
   gemini: BRAND_MARK.gemini,
   grok: { d: MARK_PATHS.grokbot },
-  muse: BRAND_MARK.muse,
+  muse: { src: museColor, adaptive: true },
 }
 
 function Swatch({ provider }: { provider: ProviderId }) {
