@@ -1121,6 +1121,30 @@ h2 {
   font-family: "IBM Plex Mono", ui-monospace, monospace;
 }
 
+.guidance-permissions {
+  margin: -4px 0 18px;
+  display: grid;
+  gap: 6px;
+}
+
+.guidance-permissions dt {
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.guidance-permissions dd {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.guidance-permissions code {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  color: var(--muted);
+}
+
 /* Long price headers wrap so the table fits the desktop column without scrolling. */
 .guidance-prices thead th {
   white-space: normal;

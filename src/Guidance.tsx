@@ -149,7 +149,6 @@ export default function Guidance({ t, aaRows }: { t: Translate; aaRows: readonly
               <th>CLI</th>
               <th>effort</th>
               <th>{t("official_guidance")}</th>
-              <th>permission</th>
             </tr>
           </thead>
           {EFFORT_GUIDANCE.map(({ provider, model, levels }) => {
@@ -174,12 +173,6 @@ export default function Guidance({ t, aaRows }: { t: Translate; aaRows: readonly
                     )}
                     <td>{effort}</td>
                     <td className="minor">{say(text)}</td>
-                    {index === 0 && (
-                      <th rowSpan={levels.length}>
-                        {cli.permission}
-                        <code className="effort-term">{cli.bypass}</code>
-                      </th>
-                    )}
                   </tr>
                 ))}
               </tbody>
@@ -187,6 +180,22 @@ export default function Guidance({ t, aaRows }: { t: Translate; aaRows: readonly
           })}
         </table>
       </div>
+      <dl className="guidance-permissions">
+        <dt>permission</dt>
+        {EFFORT_GUIDANCE.map(({ provider }) => {
+          const cli = CLI_TERMS[provider]
+          return (
+            <dd key={provider}>
+              <span className="arena-model guidance-cli">
+                <Mark {...AGENT_MARKS[provider]} />
+                {cli.name}
+              </span>
+              <span>{cli.permission}</span>
+              <code>{cli.bypass}</code>
+            </dd>
+          )
+        })}
+      </dl>
 
       <div className="table-wrap">
         <table className="guidance-table">
