@@ -115,12 +115,12 @@ export const EFFORT_GUIDANCE = ([
 }))
 
 // shortcut: each vendor's always-on agent as its own site describes it, re-check when a vendor renames or widens one.
-export const RESIDENT_AGENTS: readonly { provider: ProviderId; company?: string; brand: string; name: string; url: string; region: Text; status: Text }[] = [
-  { provider: "claude", brand: "Claude", region: textPair("resident_region_claude"), name: "Claude Duet", url: "https://claude.com/resources/articles/claude-duet", status: textPair("resident_claude") },
-  { provider: "codex", brand: "ChatGPT", region: textPair("resident_region_codex"), name: "dots", url: "https://chatgpt.com/features/dots", status: textPair("resident_codex") },
-  { provider: "gemini", brand: "Gemini", region: textPair("resident_region_gemini"), name: "Gemini Spark", url: "https://blog.google/innovation-and-ai/products/gemini-app/next-evolution-gemini-app/", status: textPair("resident_gemini") },
-  { provider: "grok", company: "SpaceXSI", brand: "Grok", region: textPair("resident_region_grok"), name: "Grok Bot", url: "https://x.ai/news/introducing-grok-bot", status: textPair("resident_grok") },
-  { provider: "muse", brand: "Muse", region: textPair("resident_region_muse"), name: "Muse", url: "https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/", status: textPair("resident_muse") },
+export const RESIDENT_AGENTS: readonly { provider: ProviderId; company?: string; brand: string; name: string; url: string; taiwan: boolean; region: Text; status: Text }[] = [
+  { provider: "claude", brand: "Claude", taiwan: false, region: textPair("resident_region_claude"), name: "Claude Duet", url: "https://claude.com/resources/articles/claude-duet", status: textPair("resident_claude") },
+  { provider: "codex", brand: "ChatGPT", taiwan: true, region: textPair("resident_region_codex"), name: "dots", url: "https://chatgpt.com/features/dots", status: textPair("resident_codex") },
+  { provider: "gemini", brand: "Gemini", taiwan: true, region: textPair("resident_region_gemini"), name: "Gemini Spark", url: "https://blog.google/innovation-and-ai/products/gemini-app/next-evolution-gemini-app/", status: textPair("resident_gemini") },
+  { provider: "grok", company: "SpaceXSI", brand: "Grok", taiwan: true, region: textPair("resident_region_grok"), name: "Grok Bot", url: "https://x.ai/news/introducing-grok-bot", status: textPair("resident_grok") },
+  { provider: "muse", brand: "Muse", taiwan: false, region: textPair("resident_region_muse"), name: "Muse", url: "https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/", status: textPair("resident_muse") },
 ]
 
 export const PLAN_LINKS: readonly { name: string; url: string }[] = [

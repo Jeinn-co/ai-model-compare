@@ -313,6 +313,7 @@ export function ResidentAgents({ t }: { t: Translate }) {
               <th>{t("resident_vendor")}</th>
               <th>{t("resident_brand")}</th>
               <th>{t("resident_agent")}</th>
+              <th>{t("resident_taiwan")}</th>
               <th>{t("resident_region")}</th>
               <th>{t("resident_status")}</th>
             </tr>
@@ -336,6 +337,11 @@ export function ResidentAgents({ t }: { t: Translate }) {
                   <span className="arena-model">
                     {ASSISTANT_MARK[row.provider] && <Mark {...ASSISTANT_MARK[row.provider]!} />}
                     <a href={row.url}>{row.name}</a>
+                  </span>
+                </td>
+                <td>
+                  <span className={`resident-avail ${row.taiwan ? "yes" : "no"}`}>
+                    {t(row.taiwan ? "resident_avail_yes" : "resident_avail_no")}
                   </span>
                 </td>
                 <td className="wrap">{say(row.region)}</td>
