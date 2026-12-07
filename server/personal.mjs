@@ -8,7 +8,34 @@ const API = "https://api.notion.com/v1"
 const BRANDS = { claude: "anth", codex: "oai", gemini: "gemini" }
 
 const isText = (value) => typeof value === "string" && value.trim() !== ""
+const isBilingual = (value) => isText(value?.en) && isText(value?.zh)
+const isHttpsUrl = (value) => {
+  if (!isText(value)) return false
+  try { return new URL(value).protocol === "https:" } catch { return false }
+}
 const title = (word) => word[0].toUpperCase() + word.slice(1)
+
+function validateKeyShare(share) {
+  if (!isBilingual(share?.tag)) throw new Error("keyShare needs bilingual tag")
+  if (!Array.isArray(share.items) || !share.items.length || !share.items.every((item) => isBilingual(item?.lead) && isBilingual(item?.body))) {
+    throw new Error("keyShare items need bilingual lead and body")
+  }
+  const sources = share.sources ?? []
+  if (!Array.isArray(sources) || !sources.every((source) => isBilingual(source?.label) && isHttpsUrl(source?.url))) {
+    throw new Error("keyShare sources need bilingual label and https url")
+  }
+  return {
+    tag: { en: share.tag.en, zh: share.tag.zh },
+    items: share.items.map(({ lead, body }) => ({
+      lead: { en: lead.en, zh: lead.zh },
+      body: { en: body.en, zh: body.zh },
+    })),
+    sources: sources.map(({ label, url }) => ({
+      label: { en: label.en, zh: label.zh },
+      url,
+    })),
+  }
+}
 
 // claude-opus-5-5 -> "Opus 5.5", gpt-6.2-sol -> "GPT-6.2-Sol", gemini-4-argon -> "Gemini 4 Argon"
 export function displayModel(id) {
@@ -25,6 +52,7 @@ export function displayModel(id) {
 export function buildPersonal(blocks, previous) {
   const agent = blocks.find((block) => block?.roles)
   const usage = blocks.find((block) => block?.daily)
+  const shareBlock = blocks.find((block) => block && "keyShare" in block)
   if (!agent || !usage) throw new Error("Notion page needs both the S-Agent and My usage JSON blocks")
   if (!Array.isArray(usage.daily) || !usage.daily.every((c) => isText(c?.provider) && isText(c.model) && isText(c.effort))) {
     throw new Error("every daily entry needs provider, model and effort")
@@ -41,10 +69,12 @@ export function buildPersonal(blocks, previous) {
   if (!Array.isArray(usage.excludedGeminiPicks) || !usage.excludedGeminiPicks.every(isText)) {
     throw new Error("excludedGeminiPicks must be a list of model IDs")
   }
+  const keyShare = shareBlock ? validateKeyShare(shareBlock.keyShare) : previous.keyShare
   return {
     daily: usage.daily.map(({ provider, model, label, effort }) => ({ provider, model, ...(isText(label) ? { label } : {}), effort })),
     roles,
     excludedGeminiPicks: usage.excludedGeminiPicks,
+    ...(keyShare ? { keyShare } : {}),
   }
 }
 

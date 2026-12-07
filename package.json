@@ -2,7 +2,7 @@
   "name": "ai-model-compare",
   "private": true,
   "license": "MIT",
-  "version": "1.18.10",
+  "version": "1.19.0",
   "type": "module",
   "scripts": {
     "dev": "vite",

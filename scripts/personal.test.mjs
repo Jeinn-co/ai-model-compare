@@ -34,7 +34,23 @@ test("roles come only from the s-agent block and keep their names", () => {
   assert.deepEqual(next.roles.security.models.gemini, ["Gemini 4 Carbon", "high"])
   assert.deepEqual(Object.keys(next.roles), ["reviewer", "security"])
   assert.deepEqual(next.daily, usage.daily)
-  assert.deepEqual(Object.keys(next), ["daily", "roles", "excludedGeminiPicks"])
+  assert.deepEqual(Object.keys(next), ["daily", "roles", "excludedGeminiPicks", "keyShare"])
+  assert.deepEqual(next.keyShare, previous.keyShare)
+})
+
+test("keyShare block replaces the previous Important Note and rejects malformed entries", () => {
+  const share = {
+    schema_version: 1,
+    keyShare: {
+      tag: { en: "2026-12-08 · Update", zh: "2026-12-08 · 更新" },
+      items: [{ lead: { en: "CLI", zh: "CLI" }, body: { en: "Use `/compact`.", zh: "用 `/compact`。" } }],
+      sources: [{ label: { en: "Docs", zh: "文件" }, url: "https://example.com/docs" }],
+    },
+  }
+  const next = buildPersonal([agent, usage, share], previous)
+  assert.deepEqual(next.keyShare, share.keyShare)
+  assert.throws(() => buildPersonal([agent, usage, { keyShare: { ...share.keyShare, sources: [{ label: { en: "Bad", zh: "壞" }, url: "javascript:alert(1)" }] } }], previous), /https/)
+  assert.throws(() => buildPersonal([agent, usage, { keyShare: { ...share.keyShare, items: [] } }], previous), /items/)
 })
 
 test("a Gemini role shows its configured effort with no optional range", () => {

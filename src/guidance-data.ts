@@ -129,11 +129,19 @@ export const PLAN_LINKS: readonly { name: string; url: string }[] = [
   { name: "Google AI", url: "https://one.google.com/about/google-ai-plans/" },
 ]
 
-export const KEY_SHARE: readonly Line[] = [
-  textPair("key_share_what"),
-  textPair("key_share_why"),
-  textPair("key_share_tip"),
-]
+export type KeyShare = {
+  readonly tag: { readonly en: string; readonly zh: string }
+  readonly items: readonly {
+    readonly lead: { readonly en: string; readonly zh: string }
+    readonly body: { readonly en: string; readonly zh: string }
+  }[]
+  readonly sources: readonly {
+    readonly label: { readonly en: string; readonly zh: string }
+    readonly url: string
+  }[]
+}
+
+export const KEY_SHARE: KeyShare = personal.keyShare
 
 const NOT_STATED: Text = textPair("guidance_not_stated")
 // OpenAI gives no default for these; GPT-6.1 Sol, GPT-6 Sol and GPT-6 Luna default to medium.

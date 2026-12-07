@@ -56,5 +56,104 @@
   },
   "excludedGeminiPicks": [
     "gemini-4-argon"
-  ]
+  ],
+  "keyShare": {
+    "tag": {
+      "en": "2026-12-07 · AI CLI quota & caching",
+      "zh": "2026-12-07 · AI CLI 額度與快取"
+    },
+    "items": [
+      {
+        "lead": {
+          "en": "Antigravity",
+          "zh": "Antigravity"
+        },
+        "body": {
+          "en": "On Dec 6 at 06:05 Taiwan time, Antigravity announced a Gemini quota reset for all users. Users also reported intermittent cache misses in Hydrogen and Neon sessions with roughly 300K–400K tokens and rapid 5-hour quota drain.",
+          "zh": "12/06 06:05（台灣時間），Antigravity 宣布為所有使用者重置 Gemini 額度。也有使用者回報，Hydrogen／Neon 在約 30～40 萬 tokens 的對話中間歇性未命中快取，5 小時額度快速下降。"
+        }
+      },
+      {
+        "lead": {
+          "en": "Codex",
+          "zh": "Codex"
+        },
+        "body": {
+          "en": "A GPT-6.2 Sol report describes inconsistent cache accounting for the `instructions` field. A separate report describes rapid 5-hour quota drain during a long task. The cause of that drain remains unconfirmed.",
+          "zh": "有使用者回報 GPT-6.2 Sol 的 `instructions` 欄位快取計數不一致。另一則回報指出，長任務的 5 小時額度快速下降，原因尚未確認。"
+        }
+      },
+      {
+        "lead": {
+          "en": "Claude Code",
+          "zh": "Claude Code"
+        },
+        "body": {
+          "en": "A maintainer explained that resuming a long session after more than an hour of inactivity can cause a full cache miss. A separate Opus 5.5 report describes rapid 5-hour quota drain with no confirmed cause.",
+          "zh": "維護者說明，長對話閒置超過一小時後繼續，可能整段未命中快取。另有 Opus 5.5 使用者回報 5 小時額度快速下降，原因尚未確認。"
+        }
+      },
+      {
+        "lead": {
+          "en": "Managing long conversations",
+          "zh": "管理長對話"
+        },
+        "body": {
+          "en": "In Antigravity, use `/context` to check context size. Use `/compact` to summarize older turns in any of the three CLIs. Start a new conversation when switching to an unrelated task.",
+          "zh": "Antigravity 可用 `/context` 查看上下文大小。三個 CLI 都可用 `/compact` 摘要較早的對話。換到無關任務時另開新對話。"
+        }
+      }
+    ],
+    "sources": [
+      {
+        "label": {
+          "en": "Gemini quota reset announcement",
+          "zh": "Gemini 額度重置公告"
+        },
+        "url": "https://x.com/_mohansolo/status/2129336314948681895"
+      },
+      {
+        "label": {
+          "en": "Antigravity cache report",
+          "zh": "Antigravity 快取回報"
+        },
+        "url": "https://github.com/google-antigravity/antigravity-cli/issues/2306"
+      },
+      {
+        "label": {
+          "en": "Codex cache report",
+          "zh": "Codex 快取回報"
+        },
+        "url": "https://github.com/openai/codex/issues/62312"
+      },
+      {
+        "label": {
+          "en": "Codex quota report",
+          "zh": "Codex 額度回報"
+        },
+        "url": "https://github.com/openai/codex/issues/64133"
+      },
+      {
+        "label": {
+          "en": "Claude Code maintainer response",
+          "zh": "Claude Code 維護者說明"
+        },
+        "url": "https://github.com/anthropics/claude-code/issues/45756"
+      },
+      {
+        "label": {
+          "en": "Claude Code quota report",
+          "zh": "Claude Code 額度回報"
+        },
+        "url": "https://github.com/anthropics/claude-code/issues/112477"
+      },
+      {
+        "label": {
+          "en": "Antigravity context guide",
+          "zh": "Antigravity 上下文管理指南"
+        },
+        "url": "https://antigravity.google/docs/learn/context-and-tokens"
+      }
+    ]
+  }
 }

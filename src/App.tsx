@@ -438,19 +438,29 @@ export default function App() {
       <section className="key-share" aria-labelledby="key-share-title">
         <div className="key-share-head">
           <h2 id="key-share-title">{t("key_share_title")}</h2>
-          <span className="key-share-tag">{t("key_share_tag")}</span>
+          <span className="key-share-tag">{KEY_SHARE.tag[language]}</span>
         </div>
         <ul className="key-share-list">
-          {KEY_SHARE.map((line) => {
-            const text = line[language === "zh" ? 1 : 0]
-            const cut = text.search(/[:：]/) + 1
-            return (
-              <li key={line[0]}>
-                {cut ? <><strong>{text.slice(0, cut)}</strong>{text.slice(cut)}</> : text}
-              </li>
-            )
-          })}
+          {KEY_SHARE.items.map((item) => (
+            <li key={item.lead.en}>
+              <strong>{item.lead[language]}</strong>
+              {" · "}
+              {item.body[language].split(/`([^`]+)`/).map((part, index) => (
+                index % 2 ? <code key={index}>{part}</code> : part
+              ))}
+            </li>
+          ))}
         </ul>
+        {KEY_SHARE.sources.length > 0 && (
+          <p className="key-share-sources">
+            {KEY_SHARE.sources.map((source, index) => (
+              <span key={source.url}>
+                {index > 0 && " · "}
+                <a href={source.url} target="_blank" rel="noopener noreferrer">{source.label[language]}</a>
+              </span>
+            ))}
+          </p>
+        )}
       </section>
 
       <div className="controls">
