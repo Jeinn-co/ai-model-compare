@@ -556,7 +556,6 @@ export function LlmFamilies({ t }: { t: Translate }) {
             <tr>
               <th>{t("harness_maker")}</th>
               <th>{t("llm_models")}</th>
-              <th className="num">{t("llm_aa")}</th>
               <th>{t("llm_hosts")}</th>
               <th>{t("harness_note")}</th>
               <th>{t("llm_chips")}</th>
@@ -569,7 +568,7 @@ export function LlmFamilies({ t }: { t: Translate }) {
                 data-flag={group.flag}
                 style={{ "--brand": group.open ? "#16a34a" : "#64748b" } as CSSProperties}
               >
-                <th colSpan={6} scope="colgroup">
+                <th colSpan={5} scope="colgroup">
                   <span className="arena-model">
                     <Flag code={group.flag} />
                     {say(group.country)} · {t(group.open ? "llm_open" : "llm_closed")}
@@ -584,11 +583,10 @@ export function LlmFamilies({ t }: { t: Translate }) {
                   <td>
                     <span className={row.major ? "model-tag major" : "model-tag"}>{row.model}</span>
                   </td>
-                  <td className="num">{row.aa}</td>
                   <td className="tags-cell">
                     <span className="model-tags">
                       {CLOUD_PLATFORMS.filter((cloud) => cloud.models.some((model) => model.name === row.model)).map((cloud) => (
-                        <span key={cloud.platform} className="model-tag">{cloud.owner}</span>
+                        <span key={cloud.platform} className="model-tag">{cloud.cloud}</span>
                       ))}
                     </span>
                   </td>

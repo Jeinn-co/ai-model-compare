@@ -114,31 +114,32 @@ export const EFFORT_GUIDANCE = ([
   })),
 }))
 
+// cloud is the provider's own cloud brand (Google Cloud, Microsoft Azure, Oracle Cloud Infrastructure), used for the LLM table's hosting tags.
 // Generative LLM families each cloud platform's own catalog lists (read 2026-12-08); media models such as Wan are out of scope. major marks the five families this site compares.
-export const CLOUD_PLATFORMS: readonly { owner: string; color: string; platform: string; url: string; note?: Text; models: readonly { name: string; major?: true; preview?: true }[] }[] = [
-  { owner: "AWS", color: "#FF9900", platform: "Amazon Bedrock", url: "https://docs.aws.amazon.com/bedrock/latest/userguide/model-cards.html",
+export const CLOUD_PLATFORMS: readonly { owner: string; cloud: string; color: string; platform: string; url: string; note?: Text; models: readonly { name: string; major?: true; preview?: true }[] }[] = [
+  { owner: "AWS", cloud: "AWS", color: "#FF9900", platform: "Amazon Bedrock", url: "https://docs.aws.amazon.com/bedrock/latest/userguide/model-cards.html",
     note: ["Titan now offers embedding models only, so it is left out", "Titan 現僅剩 embedding 模型，未列入"], models: [
     { name: "Claude", major: true }, { name: "GPT", major: true }, { name: "Grok", major: true },
     { name: "gpt-oss" }, { name: "Gemma" }, { name: "Llama" }, { name: "Mistral" }, { name: "DeepSeek" }, { name: "Qwen" },
     { name: "Command" }, { name: "Kimi" }, { name: "GLM" }, { name: "MiniMax" }, { name: "Nova" }, { name: "Nemotron" }, { name: "Palmyra" },
   ] },
-  { owner: "Google", color: "#4285F4", platform: "Vertex AI", url: "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/partner-models/use-partner-models",
+  { owner: "Google", cloud: "Google Cloud", color: "#4285F4", platform: "Vertex AI", url: "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/partner-models/use-partner-models",
     note: ["Official docs now call it the Gemini platform", "官方文件現稱 Gemini platform"], models: [
     { name: "Gemini", major: true }, { name: "Claude", major: true }, { name: "GPT", major: true, preview: true },
     { name: "Grok", major: true }, { name: "Muse", major: true, preview: true },
     { name: "Mistral" }, { name: "Jamba", preview: true },
   ] },
-  { owner: "Microsoft", color: "#0078D4", platform: "Microsoft Foundry", url: "https://learn.microsoft.com/en-us/azure/ai-foundry/foundry-models/concepts/models-from-partners",
+  { owner: "Microsoft", cloud: "Azure", color: "#0078D4", platform: "Microsoft Foundry", url: "https://learn.microsoft.com/en-us/azure/ai-foundry/foundry-models/concepts/models-from-partners",
     note: ["Formerly Azure AI Foundry", "原 Azure AI Foundry"], models: [
     { name: "GPT", major: true }, { name: "Claude", major: true }, { name: "Grok", major: true },
     { name: "gpt-oss" }, { name: "Llama" }, { name: "Mistral" }, { name: "DeepSeek" }, { name: "Command" }, { name: "Kimi" },
     { name: "MAI" }, { name: "Phi" },
   ] },
-  { owner: "Oracle", color: "#C74634", platform: "OCI Generative AI", url: "https://docs.oracle.com/en-us/iaas/Content/generative-ai/pretrained-models.htm", models: [
+  { owner: "Oracle", cloud: "OCI", color: "#C74634", platform: "OCI Generative AI", url: "https://docs.oracle.com/en-us/iaas/Content/generative-ai/pretrained-models.htm", models: [
     { name: "Gemini", major: true }, { name: "Grok", major: true },
     { name: "gpt-oss" }, { name: "Llama" }, { name: "Command" },
   ] },
-  { owner: "Alibaba", color: "#FF6A00", platform: "Model Studio", url: "https://www.alibabacloud.com/help/en/model-studio/models", models: [
+  { owner: "Alibaba", cloud: "Alibaba Cloud", color: "#FF6A00", platform: "Model Studio", url: "https://www.alibabacloud.com/help/en/model-studio/models", models: [
     { name: "Qwen" }, { name: "DeepSeek" }, { name: "Kimi" }, { name: "GLM" }, { name: "MiniMax" },
   ] },
 ]

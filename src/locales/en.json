@@ -132,7 +132,6 @@
   "llm_models": "Models",
   "llm_hosts": "Hosted on",
   "harness_basis": "Basis",
-  "llm_aa": "AA index",
   "llm_closed": "Closed",
   "llm_open": "Open weights",
   "llm_chips": "Chips",

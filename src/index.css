@@ -1119,6 +1119,7 @@ h2 {
 .cloud-vendor-name {
   color: var(--ink);
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .guidance-efforts tr.harness-group[data-flag="us"] {
@@ -1164,27 +1165,64 @@ h2 {
   background: transparent;
 }
 
+/* Size reference-table columns to their content: short identifier columns shrink to fit,
+   while wrapping prose and tag lists take the remaining width without horizontal scroll at >= 1100px. */
+.reference-table table {
+  table-layout: auto;
+}
+
 .reference-table th,
 .reference-table td {
-  padding: 12px 16px;
+  padding: 12px;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.reference-table thead th {
+  vertical-align: bottom;
+  word-break: keep-all;
 }
 
 .reference-table td {
   vertical-align: top;
 }
 
-.reference-table td.tags-cell {
-  white-space: normal;
+:is(.reference-cloud, .reference-harnesses, .reference-llms) thead th:first-child {
+  width: 1%;
+  padding-left: 16px;
 }
 
 .reference-table td.cloud-vendor {
-  min-width: 10.5rem;
-  width: 11.5rem;
-  padding-left: 18px;
+  width: 1%;
+  padding-left: 16px;
+}
+
+.reference-table thead th.num {
+  width: 1%;
+}
+
+.reference-table tbody td.num {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.reference-resident thead th:nth-child(-n + 4),
+.reference-cloud thead th:nth-child(2),
+.reference-harnesses thead th:nth-child(2),
+.reference-llms thead th:nth-child(2) {
+  width: 1%;
+}
+
+.reference-resident tbody td:nth-child(-n + 4),
+.reference-cloud tbody td:nth-child(-n + 2),
+.reference-harnesses tbody td:nth-child(2),
+.reference-llms tbody td:nth-child(2) {
+  width: 1%;
+  white-space: nowrap;
 }
 
 .reference-resident td.minor {
-  min-width: 16rem;
+  min-width: 15rem;
 }
 
 .reference-cloud td.tags-cell {
@@ -1192,67 +1230,31 @@ h2 {
 }
 
 .reference-cloud td.minor {
-  min-width: 15rem;
+  min-width: 12rem;
 }
 
-/* Fit dense 5–6 column reference tables inside desktop widths (>= 1100px) without horizontal scroll;
-   below min-width, .table-wrap scrolls horizontally instead of cramping columns. */
-:is(.reference-harnesses, .reference-llms) table {
-  table-layout: fixed;
-  min-width: 58rem;
+.reference-harnesses td.tags-cell {
+  min-width: 12.5rem;
 }
 
-:is(.reference-harnesses, .reference-llms) th,
-:is(.reference-harnesses, .reference-llms) td {
-  padding: 12px;
-  white-space: normal;
-  overflow-wrap: break-word;
+.reference-harnesses tbody td:nth-child(4) {
+  min-width: 10.5rem;
 }
 
-:is(.reference-harnesses, .reference-llms) thead th {
-  word-break: keep-all;
+.reference-harnesses tbody td:nth-child(5) {
+  min-width: 11rem;
 }
 
-:is(.reference-harnesses, .reference-llms) thead th:first-child {
-  padding-left: 16px;
+.reference-llms td.tags-cell {
+  min-width: 17rem;
 }
 
-:is(.reference-harnesses, .reference-llms) td.cloud-vendor {
-  min-width: 0;
-  width: auto;
-  padding-left: 16px;
+.reference-llms tbody td:nth-child(4) {
+  min-width: 10rem;
 }
 
-:is(.reference-harnesses, .reference-llms) td.num {
-  white-space: nowrap;
-}
-
-.reference-harnesses thead th:nth-child(1) {
-  width: 9rem;
-}
-
-.reference-harnesses thead th:nth-child(2) {
-  width: 9rem;
-}
-
-.reference-harnesses thead th:nth-child(3) {
-  width: 13.5rem;
-}
-
-.reference-llms thead th:nth-child(1) {
-  width: 8.25rem;
-}
-
-.reference-llms thead th:nth-child(2) {
-  width: 8rem;
-}
-
-.reference-llms thead th:nth-child(3) {
-  width: 5.75rem;
-}
-
-.reference-llms thead th:nth-child(4) {
-  width: 11.25rem;
+.reference-llms tbody td:nth-child(5) {
+  min-width: 10.5rem;
 }
 
 .model-tags {
