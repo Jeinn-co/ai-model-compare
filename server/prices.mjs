@@ -112,7 +112,8 @@ export function geminiCurrent(markdown) {
   const ids = []
   for (const line of markdown.split("\n")) {
     const row = cells(line)
-    const name = row[0]?.match(/^\[(Gemini [^\]]+)\]/)?.[1]
+    // Rows may start with a provider icon: ![](/assets/.../gemini.png)[Gemini 4 Neon](...)
+    const name = row[0]?.replace(/^!\[[^\]]*\]\([^)]*\)/, "").match(/^\[(Gemini [^\]]+)\]/)?.[1]
     if (!name || !row.slice(1, 4).some((cell) => cell.includes("✅"))) continue
     ids.push(name.toLowerCase().replace(/\s+/g, "-"))
   }
