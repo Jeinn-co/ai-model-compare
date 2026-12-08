@@ -28,7 +28,6 @@ import { createTranslator, initialLanguage, LANGUAGE_KEY, type Language } from "
 import { applyTheme, initialTheme, THEME_KEY, THEMES, type Theme } from "./theme"
 import Arena from "./Arena"
 import Guidance, { ResidentAgents } from "./Guidance"
-import { KEY_SHARE } from "./guidance-data"
 import { comparisonRetirement } from "./model-retirements"
 import Chart from "./Chart"
 import Legend from "./Legend"
@@ -435,33 +434,6 @@ export default function App() {
       </div>
 
       {compareStarted ? <div hidden={view !== "compare"}>
-      <section className="key-share" aria-labelledby="key-share-title">
-        <div className="key-share-head">
-          <h2 id="key-share-title">{t("key_share_title")}</h2>
-          <span className="key-share-tag">{KEY_SHARE.tag[language]}</span>
-        </div>
-        <ul className="key-share-list">
-          {KEY_SHARE.items.map((item) => (
-            <li key={item.lead.en}>
-              <strong>{item.lead[language]}</strong>
-              {" · "}
-              {item.body[language].split(/`([^`]+)`/).map((part, index) => (
-                index % 2 ? <code key={index}>{part}</code> : part
-              ))}
-            </li>
-          ))}
-        </ul>
-        {KEY_SHARE.sources.length > 0 && (
-          <p className="key-share-sources">
-            {KEY_SHARE.sources.map((source, index) => (
-              <span key={source.url}>
-                {index > 0 && " · "}
-                <a href={source.url} target="_blank" rel="noopener noreferrer">{source.label[language]}</a>
-              </span>
-            ))}
-          </p>
-        )}
-      </section>
 
       <div className="controls">
         <div className="control">

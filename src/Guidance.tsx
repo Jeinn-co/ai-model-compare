@@ -13,7 +13,7 @@ import metaAiColor from "./assets/marks/metaai-color.svg"
 import museColor from "./assets/marks/muse-color.svg"
 import openaiMark from "./assets/marks/openai.svg"
 
-import { DAILY_CHOICES, GUIDANCE, CLI_TERMS, EFFORT_GUIDANCE, RESIDENT_AGENTS, PLAN_LINKS, ESTIMATED_MEDIUM, PRICES, SOURCES, type Text, type Line, type Price } from "./guidance-data"
+import { DAILY_CHOICES, GUIDANCE, KEY_SHARE, CLI_TERMS, EFFORT_GUIDANCE, RESIDENT_AGENTS, PLAN_LINKS, ESTIMATED_MEDIUM, PRICES, SOURCES, type Text, type Line, type Price } from "./guidance-data"
 
 // A 24x24 mark: a full-colour image, or a single path (monochrome marks follow the text colour).
 type MarkProps = { src: string; adaptive?: boolean } | { d: string; color?: string; viewBox?: string; width?: number; adaptive?: boolean }
@@ -101,6 +101,7 @@ const PRICE_ALERT = 10
 
 export default function Guidance({ t, aaRows }: { t: Translate; aaRows: readonly Row[] }) {
   const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
+  const shareLang = t.language === "zh" ? "zh" : "en"
   const [sort, setSort] = useState<Sort>(null)
   // Third-party score at effort high, the level used day to day; null until AA has loaded.
   const scoreOf = (model: string) =>
@@ -139,6 +140,29 @@ export default function Guidance({ t, aaRows }: { t: Translate; aaRows: readonly
           <h2 id="guidance-title">{t("official_guidance")}</h2>
         </div>
       </div>
+
+      <h3 className="guidance-label">{t("key_share_title")}</h3>
+      <ul className="key-share-list">
+        {KEY_SHARE.items.map((item) => (
+          <li key={item.lead.en}>
+            {item.lead[shareLang]}
+            {" · "}
+            {item.body[shareLang].split(/`([^`]+)`/).map((part, index) => (
+              index % 2 ? <code key={index}>{part}</code> : part
+            ))}
+          </li>
+        ))}
+      </ul>
+      {KEY_SHARE.sources.length > 0 && (
+        <p className="key-share-sources">
+          {KEY_SHARE.sources.map((source, index) => (
+            <span key={source.url}>
+              {index > 0 && " · "}
+              <a href={source.url} target="_blank" rel="noopener noreferrer">{source.label[shareLang]}</a>
+            </span>
+          ))}
+        </p>
+      )}
 
       <h3 className="guidance-label">{t("effort_vendor_wording")}</h3>
       <p className="arena-note">{t("effort_vendor_wording_note")}</p>
