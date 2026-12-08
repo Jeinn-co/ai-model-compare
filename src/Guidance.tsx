@@ -70,7 +70,7 @@ function Rich({ text }: { text: string }) {
   )
 }
 
-// One list row per line; a `strong` line keeps its bold and gets the highlighted row.
+// One list row per line; a picked line gets the highlighted row.
 function Rows({ lines, t }: { lines: readonly Line[]; t: Translate }) {
   return (
     <ul className="guidance-rows">
@@ -78,7 +78,7 @@ function Rows({ lines, t }: { lines: readonly Line[]; t: Translate }) {
         const text = <Rich text={line[t.language === "zh" ? 1 : 0]} />
         return (
           <li key={line[0]} className={line[2] ? "guidance-pick" : undefined}>
-            {line[2] ? <strong>{text}</strong> : text}
+            {text}
           </li>
         )
       })}
@@ -172,7 +172,7 @@ export default function Guidance({ t, aaRows }: { t: Translate; aaRows: readonly
             <tr>
               <th>CLI</th>
               <th>effort</th>
-              <th>{t("official_guidance")}</th>
+              <th>{t("effort_use")}</th>
             </tr>
           </thead>
           {EFFORT_GUIDANCE.map(({ provider, model, levels }) => {
@@ -192,7 +192,7 @@ export default function Guidance({ t, aaRows }: { t: Translate; aaRows: readonly
                         </span>
                         <code className="effort-term">{cli.cli}</code>
                         <span className="effort-term">{cli.effort}</span>
-                        <strong className="effort-term">{model}</strong>
+                        <span className="effort-term">{model}</span>
                       </th>
                     )}
                     <td>{effort}</td>
@@ -212,7 +212,7 @@ export default function Guidance({ t, aaRows }: { t: Translate; aaRows: readonly
             return (
               <li key={provider}>
                 <span className="guidance-permissions-row">
-                  <strong>{cli.name}</strong>
+                  <span>{cli.name}</span>
                   <span>{cli.permission}</span>
                   <code>{`${cli.cli} ${cli.bypass}`}</code>
                 </span>
@@ -227,7 +227,7 @@ export default function Guidance({ t, aaRows }: { t: Translate; aaRows: readonly
           <thead>
             <tr>
               <th>CLI</th>
-              <th>{t("official_guidance")}</th>
+              <th>{t("model_choice")}</th>
             </tr>
           </thead>
           <tbody>
@@ -249,7 +249,7 @@ export default function Guidance({ t, aaRows }: { t: Translate; aaRows: readonly
       </div>
 
       <p className="readout">
-        <strong>{t("native_subagent_dispatch")}</strong>
+        <span>{t("native_subagent_dispatch")}</span>
         <a href="https://code.claude.com/docs/en/sub-agents">Claude Code <code>Agent</code></a>
         <a href="https://learn.chatgpt.com/docs/agent-configuration/subagents">Codex <code>spawn_agent</code></a>
         <a href="https://antigravity.google/docs/subagents">Antigravity <code>invoke_subagent</code></a>

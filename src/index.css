@@ -988,11 +988,6 @@ h2 {
   color: var(--ink);
 }
 
-.guidance-rows strong,
-.guidance-rows strong .guidance-lead {
-  font-weight: 600;
-}
-
 .guidance-lead {
   color: var(--ink);
 }
@@ -1016,7 +1011,6 @@ h2 {
 .guidance-table td.guidance-cli {
   width: 1%;
   padding-top: 19px;
-  font-weight: 600;
   color: var(--ink);
 }
 
@@ -1117,7 +1111,6 @@ h2 {
 
 .guidance-permissions-title {
   margin: 0 0 6px;
-  font-weight: 600;
   color: var(--muted);
 }
 
@@ -1175,7 +1168,6 @@ h2 {
 :is(.guidance-prices, .guidance-efforts) tr.on td {
   background: var(--accent-soft);
   border-bottom-color: transparent;
-  font-weight: 600;  /* same weight as the highlighted guidance lines */
 }
 
 :is(.guidance-prices, .guidance-efforts) tr.on:hover td {
