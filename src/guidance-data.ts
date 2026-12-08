@@ -114,12 +114,101 @@ export const EFFORT_GUIDANCE = ([
   })),
 }))
 
+// Generative LLM families each cloud platform's own catalog lists (read 2026-12-08); media models such as Wan are out of scope. major marks the five families this site compares.
+export const CLOUD_PLATFORMS: readonly { owner: string; color: string; platform: string; url: string; note?: Text; models: readonly { name: string; major?: true; preview?: true }[] }[] = [
+  { owner: "AWS", color: "#FF9900", platform: "Amazon Bedrock", url: "https://docs.aws.amazon.com/bedrock/latest/userguide/model-cards.html",
+    note: ["Titan now offers embedding models only, so it is left out", "Titan 現僅剩 embedding 模型，未列入"], models: [
+    { name: "Claude", major: true }, { name: "GPT", major: true }, { name: "Grok", major: true },
+    { name: "gpt-oss" }, { name: "Gemma" }, { name: "Llama" }, { name: "Mistral" }, { name: "DeepSeek" }, { name: "Qwen" },
+    { name: "Command" }, { name: "Kimi" }, { name: "GLM" }, { name: "MiniMax" }, { name: "Nova" }, { name: "Nemotron" }, { name: "Palmyra" },
+  ] },
+  { owner: "Google", color: "#4285F4", platform: "Vertex AI", url: "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/partner-models/use-partner-models",
+    note: ["Official docs now call it the Gemini platform", "官方文件現稱 Gemini platform"], models: [
+    { name: "Gemini", major: true }, { name: "Claude", major: true }, { name: "GPT", major: true, preview: true },
+    { name: "Grok", major: true }, { name: "Muse", major: true, preview: true },
+    { name: "Mistral" }, { name: "Jamba", preview: true },
+  ] },
+  { owner: "Microsoft", color: "#0078D4", platform: "Microsoft Foundry", url: "https://learn.microsoft.com/en-us/azure/ai-foundry/foundry-models/concepts/models-from-partners",
+    note: ["Formerly Azure AI Foundry", "原 Azure AI Foundry"], models: [
+    { name: "GPT", major: true }, { name: "Claude", major: true }, { name: "Grok", major: true },
+    { name: "gpt-oss" }, { name: "Llama" }, { name: "Mistral" }, { name: "DeepSeek" }, { name: "Command" }, { name: "Kimi" },
+    { name: "MAI" }, { name: "Phi" },
+  ] },
+  { owner: "Oracle", color: "#C74634", platform: "OCI Generative AI", url: "https://docs.oracle.com/en-us/iaas/Content/generative-ai/pretrained-models.htm", models: [
+    { name: "Gemini", major: true }, { name: "Grok", major: true },
+    { name: "gpt-oss" }, { name: "Llama" }, { name: "Command" },
+  ] },
+  { owner: "Alibaba", color: "#FF6A00", platform: "Model Studio", url: "https://www.alibabacloud.com/help/en/model-studio/models", models: [
+    { name: "Qwen" }, { name: "DeepSeek" }, { name: "Kimi" }, { name: "GLM" }, { name: "MiniMax" },
+  ] },
+]
+
+// Model families with a model scoring 25 or more on the Artificial Analysis Intelligence Index v5 (read 2026-12-08), grouped by country and by whether weights are downloadable.
+// aa is the family's best score; names match the CLOUD_PLATFORMS tags so the hosting column is derived. note flags partial openness; chips are what each owner says or is reported to use.
+// SpaceX owns Grok since it merged with xAI in February 2026; Z.ai is Zhipu AI's name since 2025; InclusionAI is Ant Group's model lab.
+export const LLM_GROUPS: readonly { id: string; flag: "us" | "cn" | "fr"; country: Text; open: boolean; rows: readonly { owner: string; color: string; model: string; aa: number; major?: true; note?: Text; chips: Text }[] }[] = [
+  { id: "us-closed", flag: "us", country: ["United States", "美國"], open: false, rows: [
+    { owner: "Anthropic", color: "#d97757", model: "Claude", aa: 65, major: true, chips: ["Google TPU, AWS Trainium, NVIDIA GPU", "Google TPU、AWS Trainium、NVIDIA GPU"] },
+    { owner: "OpenAI", color: "#10a37f", model: "GPT", aa: 62, major: true, chips: ["NVIDIA, AMD; own chip with Broadcom from 2H 2026", "NVIDIA、AMD；與 Broadcom 合作的自研晶片 2026 下半年起部署"] },
+    { owner: "Google", color: "#3186ff", model: "Gemini", aa: 62, major: true, chips: ["Own TPU", "自家 TPU"] },
+    { owner: "Meta", color: "#9553ff", model: "Muse", aa: 50, major: true, note: ["Muse Spark Open has open weights under the Muse Model License", "另有開放權重的 Muse Spark Open（Muse Model License）"], chips: ["NVIDIA; own MTIA mainly for inference", "NVIDIA；自研 MTIA 主要用於推論"] },
+    { owner: "SpaceX", color: "var(--brand-grok)", model: "Grok", aa: 35, major: true, note: ["Older Grok-1 and Grok-2 have open weights", "舊版 Grok-1、Grok-2 有開放權重"], chips: ["NVIDIA (Colossus)", "NVIDIA（Colossus）"] },
+  ] },
+  { id: "us-open", flag: "us", country: ["United States", "美國"], open: true, rows: [
+    { owner: "Amazon", color: "#FF9900", model: "Ergo", aa: 38, note: ["Partly open: custom license", "部分開源：採自訂授權"], chips: ["Not disclosed", "未公開"] },
+    { owner: "Thinking Machines", color: "#64748b", model: "Inkling", aa: 31, note: ["Apache 2.0", "Apache 2.0"], chips: ["Not disclosed", "未公開"] },
+  ] },
+  { id: "cn-open", flag: "cn", country: ["China", "中國"], open: true, rows: [
+    { owner: "Moonshot AI", color: "#64748b", model: "Kimi", aa: 47, note: ["Partly open: custom Kimi K3 License", "部分開源：Kimi K3 採自訂授權"], chips: ["Not disclosed", "未公開"] },
+    { owner: "MiniMax", color: "#64748b", model: "MiniMax", aa: 47, note: ["Partly open: custom community license", "部分開源：採自訂社群授權"], chips: ["Not disclosed", "未公開"] },
+    { owner: "Alibaba", color: "#FF6A00", model: "Qwen", aa: 43, note: ["Partly open: open models are Apache 2.0; flagship Max has no open weights", "部分開源：開放型號為 Apache 2.0，旗艦 Max 未開放權重"], chips: ["Not disclosed", "未公開"] },
+    { owner: "Z.ai", color: "#64748b", model: "GLM", aa: 42, note: ["Partly open: GLM-5.3 moved to a custom license; 5.2 and earlier are MIT", "部分開源：GLM-5.3 改採自訂授權，5.2 以前為 MIT"], chips: ["Huawei Ascend", "華為昇騰"] },
+    { owner: "StepFun", color: "#64748b", model: "Step", aa: 40, note: ["Partly open: custom license", "部分開源：採自訂授權"], chips: ["Not disclosed", "未公開"] },
+    { owner: "Tencent", color: "#64748b", model: "Hunyuan", aa: 35, note: ["Partly open: Hy4 uses the custom Tencent Hy License", "部分開源：Hy4 採自訂 Tencent Hy License"], chips: ["Not disclosed", "未公開"] },
+    { owner: "Ant Group", color: "#64748b", model: "Ling", aa: 33, note: ["MIT (by InclusionAI)", "MIT（InclusionAI 發布）"], chips: ["Not disclosed", "未公開"] },
+    { owner: "DeepSeek", color: "#4d6bfe", model: "DeepSeek", aa: 32, note: ["MIT", "MIT"], chips: ["NVIDIA, Huawei Ascend (part of V4 training)", "NVIDIA、華為昇騰（V4 部分訓練）"] },
+    { owner: "Baidu", color: "#64748b", model: "ERNIE", aa: 31, note: ["Partly open: ERNIE 5.5 Flash Preview is Apache 2.0, its Base model has a custom license; ERNIE 5.0 openness unconfirmed", "部分開源：ERNIE 5.5 Flash Preview 為 Apache 2.0，Base 版採自訂授權；ERNIE 5.0 是否開放未確認"], chips: ["Not disclosed", "未公開"] },
+    { owner: "Xiaomi", color: "#64748b", model: "MiMo", aa: 30, note: ["MIT", "MIT"], chips: ["Not disclosed", "未公開"] },
+  ] },
+  { id: "fr-open", flag: "fr", country: ["France", "法國"], open: true, rows: [
+    { owner: "Mistral AI", color: "#fa520f", model: "Mistral", aa: 26, note: ["Partly open: Small 4 is Apache 2.0; Large 4 uses Mistral's own license, which needs a separate one for model-as-a-service", "部分開源：Small 4 為 Apache 2.0；Large 4 採 Mistral 自訂授權，經營 MaaS 需另購授權"], chips: ["NVIDIA", "NVIDIA"] },
+  ] },
+]
+
+// color tints the owner cell: the site's own agent colors for model vendors, AWS orange as in CLOUD_PLATFORMS, else the group color.
+// Agent harnesses that pass the criterion: Stack Overflow Developer Survey 2026 coding-agent usage of 2% or more, 50k+ GitHub stars for open source, or a model vendor's own tool (checked 2026-12-08).
+// Surfaces follow each official page; basis shows the figure each row qualifies on; author is the repo's lead person where one leads it.
+export type HarnessSurface = "cli" | "ide" | "desktop" | "cloud"
+export const HARNESS_GROUPS: readonly { id: "vendor" | "open" | "platform"; color: string; harnesses: readonly { name: string; maker: string; author?: string; color?: string; url: string; surfaces: readonly HarnessSurface[]; basis: Text; note?: Text }[] }[] = [
+  { id: "vendor", color: "#64748b", harnesses: [
+    { name: "Claude Code", color: "#d97757", maker: "Anthropic", url: "https://code.claude.com/docs", surfaces: ["cli", "ide", "desktop", "cloud"], basis: ["SO 2026: 65.5%", "SO 2026：65.5%"] },
+    { name: "Codex", color: "#10a37f", maker: "OpenAI", url: "https://openai.com/codex", surfaces: ["cli", "ide", "desktop", "cloud"], basis: ["SO 2026: 29.5%", "SO 2026：29.5%"] },
+    { name: "Grok Build", color: "var(--brand-grok)", maker: "SpaceX", url: "https://cursor.com", surfaces: ["cli", "desktop", "cloud"], basis: ["SO 2026: 25.5% (as Cursor)", "SO 2026：25.5%（Cursor 名義）"], note: ["Formerly Cursor", "原 Cursor"] },
+    { name: "Antigravity", color: "#3186ff", maker: "Google", url: "https://antigravity.google", surfaces: ["cli", "ide", "desktop"], basis: ["SO 2026: 16.0%", "SO 2026：16.0%"], note: ["CLI took over from Gemini CLI for individual users on 2026-06-18", "CLI 於 2026-06-18 起接替個人用戶的 Gemini CLI"] },
+    { name: "Muse Code", color: "#9553ff", maker: "Meta", url: "https://dev.meta.ai/products/muse-code/", surfaces: ["cli"], basis: ["Model vendor's own tool", "模型廠商自家工具"] },
+  ] },
+  { id: "open", color: "#16a34a", harnesses: [
+    { name: "OpenCode", maker: "Anomaly", url: "https://opencode.ai", surfaces: ["cli", "ide", "desktop"], basis: ["SO 2026: 13.6%; 232k stars", "SO 2026：13.6%；23.2 萬星"] },
+    { name: "Pi", maker: "Earendil", author: "Mario Zechner", url: "https://pi.dev", surfaces: ["cli"], basis: ["126k stars", "12.6 萬星"] },
+    { name: "OpenHands", maker: "OpenHands", url: "https://openhands.dev", surfaces: ["cli", "cloud"], basis: ["95k stars", "9.5 萬星"] },
+    { name: "Cline", maker: "Cline", url: "https://cline.bot", surfaces: ["cli", "ide", "desktop"], basis: ["SO 2026: 4.5%; 72k stars", "SO 2026：4.5%；7.2 萬星"] },
+    { name: "Goose", maker: "Agentic AI Foundation", author: "Linux Foundation", url: "https://github.com/aaif-goose/goose", surfaces: ["cli", "desktop"], basis: ["57k stars", "5.7 萬星"] },
+  ] },
+  { id: "platform", color: "#64748b", harnesses: [
+    { name: "GitHub Copilot", maker: "GitHub", url: "https://github.com/features/copilot", surfaces: ["cli", "ide", "desktop", "cloud"], basis: ["SO 2026: 58.7%", "SO 2026：58.7%"] },
+    { name: "Junie", maker: "JetBrains", url: "https://junie.jetbrains.com", surfaces: ["cli", "ide"], basis: ["SO 2026: 12.8% (JetBrains AI)", "SO 2026：12.8%（JetBrains AI）"], note: ["The IDE plugin retired on 2026-12-03; Junie now runs inside Air", "IDE 外掛已於 2026-12-03 退場，改在 Air 內提供"] },
+    { name: "Devin", maker: "Cognition", url: "https://devin.ai", surfaces: ["cli", "desktop", "cloud"], basis: ["SO 2026: 6.5% (as Windsurf)", "SO 2026：6.5%（Windsurf 名義）"], note: ["Devin Desktop is the former Windsurf", "Devin Desktop 即原 Windsurf"] },
+    { name: "Warp", maker: "Warp", url: "https://www.warp.dev", surfaces: ["cli", "desktop", "cloud"], basis: ["SO 2026: 5.2%", "SO 2026：5.2%"] },
+    { name: "Kiro", color: "#FF9900", maker: "AWS", url: "https://kiro.dev", surfaces: ["cli", "desktop", "cloud"], basis: ["SO 2026: 3.9% (as Amazon Q Developer)", "SO 2026：3.9%（Amazon Q Developer 名義）"] },
+  ] },
+]
+
 // shortcut: each vendor's always-on agent as its own site describes it, re-check when a vendor renames or widens one.
 export const RESIDENT_AGENTS: readonly { provider: ProviderId; company?: string; brand: string; name: string; url: string; taiwan: boolean; region: Text; status: Text }[] = [
   { provider: "claude", brand: "Claude", taiwan: false, region: textPair("resident_region_claude"), name: "Claude Duet", url: "https://claude.com/resources/articles/claude-duet", status: textPair("resident_claude") },
   { provider: "codex", brand: "ChatGPT", taiwan: true, region: textPair("resident_region_codex"), name: "dots", url: "https://chatgpt.com/features/dots", status: textPair("resident_codex") },
-  { provider: "gemini", brand: "Gemini", taiwan: true, region: textPair("resident_region_gemini"), name: "Gemini Spark", url: "https://blog.google/innovation-and-ai/products/gemini-app/next-evolution-gemini-app/", status: textPair("resident_gemini") },
-  { provider: "grok", company: "SpaceXSI", brand: "Grok", taiwan: true, region: textPair("resident_region_grok"), name: "Grok Bot", url: "https://x.ai/news/introducing-grok-bot", status: textPair("resident_grok") },
+  { provider: "gemini", company: "Google", brand: "Gemini", taiwan: true, region: textPair("resident_region_gemini"), name: "Gemini Spark", url: "https://blog.google/innovation-and-ai/products/gemini-app/next-evolution-gemini-app/", status: textPair("resident_gemini") },
+  { provider: "grok", company: "SpaceX", brand: "Grok", taiwan: true, region: textPair("resident_region_grok"), name: "Grok Bot", url: "https://x.ai/news/introducing-grok-bot", status: textPair("resident_grok") },
   { provider: "muse", brand: "Muse", taiwan: false, region: textPair("resident_region_muse"), name: "Muse", url: "https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/", status: textPair("resident_muse") },
 ]
 

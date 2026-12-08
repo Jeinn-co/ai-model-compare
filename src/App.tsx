@@ -27,7 +27,7 @@ import {
 import { createTranslator, initialLanguage, LANGUAGE_KEY, type Language } from "./language"
 import { applyTheme, initialTheme, THEME_KEY, THEMES, type Theme } from "./theme"
 import Arena from "./Arena"
-import Guidance, { ResidentAgents } from "./Guidance"
+import Guidance, { CloudPlatforms, Harnesses, LlmFamilies, ResidentAgents } from "./Guidance"
 import { comparisonRetirement } from "./model-retirements"
 import Chart from "./Chart"
 import Legend from "./Legend"
@@ -575,6 +575,12 @@ export default function App() {
       <Arena t={t} />
 
       <ResidentAgents t={t} />
+
+      <CloudPlatforms t={t} />
+
+      <Harnesses t={t} />
+
+      <LlmFamilies t={t} />
 
       <footer className="foot">
         <span>

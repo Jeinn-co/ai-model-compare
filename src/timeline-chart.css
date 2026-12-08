@@ -243,4 +243,5 @@
 .timeline-popover small {
   grid-column: 2;
   color: var(--muted);
+  font-size: 16px;
 }
