@@ -144,35 +144,72 @@ export const CLOUD_PLATFORMS: readonly { owner: string; cloud: string; color: st
   ] },
 ]
 
+// Well-known AI gateways and model routers (checked 2026-12-09).
+// Criterion: major hosted/cloud AI gateway, or open-source repo with 10k+ GitHub stars, not archived, and updated within 90 days.
+export const AI_GATEWAY_GROUPS: readonly { id: "hosted" | "selfhosted" | "localproxy"; color: string; gateways: readonly { name: string; maker: string; url: string; basis: Text; note: Text }[] }[] = [
+  { id: "hosted", color: "#3186ff", gateways: [
+    { name: "OpenRouter", maker: "OpenRouter", url: "https://openrouter.ai", basis: ["Hosted router (~5.5% fee)", "託管路由（約 5.5% 手續費）"], note: ["600+ models, unified billing & automatic failover", "模型最全（600+）、單一帳單與自動備援"] },
+    { name: "Vercel AI Gateway", maker: "Vercel", url: "https://vercel.com/ai-gateway", basis: ["Hosted (0% markup)", "託管路由（零加價）"], note: ["Native Next.js / Vercel AI SDK integration", "與 Next.js／Vercel AI SDK 原生整合"] },
+    { name: "Cloudflare AI Gateway", maker: "Cloudflare", url: "https://developers.cloudflare.com/ai-gateway", basis: ["Cloud edge (BYOK free tier)", "雲端邊緣（BYOK 基本免費）"], note: ["Edge caching, rate limiting & analytics", "邊緣低延遲快取、限流與用量監控"] },
+    { name: "Portkey", maker: "Portkey", url: "https://github.com/Portkey-AI/gateway", basis: ["13.5k stars; BYOK platform", "1.35 萬星；BYOK 治理平台"], note: ["Enterprise guardrails, semantic cache & audit logs", "企業治理、guardrails、語意快取與稽核"] },
+    { name: "HF Inference Providers", maker: "Hugging Face", url: "https://huggingface.co/docs/inference-providers", basis: ["Hosted open-weight router", "開源模型託管路由"], note: ["Backs Hugging Face Harness Leaderboard", "HF Harness Leaderboard 底層路由"] },
+  ] },
+  { id: "selfhosted", color: "#16a34a", gateways: [
+    { name: "LiteLLM", maker: "BerriAI", url: "https://github.com/BerriAI/litellm", basis: ["64.8k stars (MIT)", "6.48 萬星（MIT）"], note: ["Python proxy for 100+ providers, virtual keys & budgets", "生態最廣（Python），接 100+ 供應商、虛擬 Key 與預算控管"] },
+    { name: "New API", maker: "QuantumNous", url: "https://github.com/QuantumNous/new-api", basis: ["53.2k stars", "5.32 萬星"], note: ["Active successor to One API (37.5k, stale); multi-channel UI", "承接已停更的 One API；後台直覺、多渠道與額度分發"] },
+    { name: "Kong AI Gateway", maker: "Kong", url: "https://github.com/Kong/kong", basis: ["44.5k stars (Apache 2.0)", "4.45 萬星（Apache 2.0）"], note: ["Extends Kong API Gateway with LLM plugins & policies", "既有 Kong API Gateway 延伸，適合企業既有架構"] },
+    { name: "Bifrost", maker: "Maxim AI", url: "https://github.com/maximhq/bifrost", basis: ["10.3k stars (Apache 2.0)", "1.03 萬星（Apache 2.0）"], note: ["Low-latency Go binary with routing, budgets & MCP", "Go 單一二進位檔、極低延遲，整合路由與 MCP"] },
+  ] },
+  { id: "localproxy", color: "#d97757", gateways: [
+    { name: "CLIProxyAPI", maker: "router-for-me", url: "https://github.com/router-for-me/CLIProxyAPI", basis: ["60.3k stars", "6.03 萬星"], note: ["Local proxy turning CLI subscriptions into OpenAI/Claude APIs (ToS gray area)", "把 CLI 訂閱轉成本機 API（屬部分廠商 ToS 灰區）"] },
+    { name: "Magpie", maker: "yetone", url: "https://github.com/yetone/magpie", basis: ["46.9k stars", "4.69 萬星"], note: ["Pools Claude/Codex/Copilot/Gemini subscriptions with quota-aware failover (ToS gray area)", "集中管理多家訂閱額度並自動切換（屬部分廠商 ToS 灰區）"] },
+    { name: "Claude Code Router (ccr)", maker: "musistudio", url: "https://github.com/musistudio/claude-code-router", basis: ["38.5k stars (MIT)", "3.85 萬星（MIT）"], note: ["Routes Claude Code requests to third-party or local models", "把 Claude Code 請求路由到第三方或地端模型"] },
+  ] },
+]
+
 // Model families with a model scoring 25 or more on the Artificial Analysis Intelligence Index v5 (read 2026-12-08), grouped by country and by whether weights are downloadable.
 // aa is the family's best score; names match the CLOUD_PLATFORMS tags so the hosting column is derived. note flags partial openness; chips are what each owner says or is reported to use.
 // SpaceX owns Grok since it merged with xAI in February 2026; Z.ai is Zhipu AI's name since 2025; InclusionAI is Ant Group's model lab.
-export const LLM_GROUPS: readonly { id: string; flag: "us" | "cn" | "fr"; country: Text; open: boolean; rows: readonly { owner: string; color: string; model: string; aa: number; major?: true; note?: Text; chips: Text }[] }[] = [
+export const LLM_GROUPS: readonly { id: string; flag?: "us" | "cn" | "fr"; country: Text; open: boolean; label?: Text; rows: readonly { owner: string; color: string; model?: string; aa?: number; major?: true; harness?: { name: string; url: string }; note?: Text; chips?: Text }[] }[] = [
   { id: "us-closed", flag: "us", country: ["United States", "美國"], open: false, rows: [
-    { owner: "Anthropic", color: "#d97757", model: "Claude", aa: 65, major: true, chips: ["Google TPU, AWS Trainium, NVIDIA GPU", "Google TPU、AWS Trainium、NVIDIA GPU"] },
-    { owner: "OpenAI", color: "#10a37f", model: "GPT", aa: 62, major: true, chips: ["NVIDIA, AMD; own chip with Broadcom from 2H 2026", "NVIDIA、AMD；與 Broadcom 合作的自研晶片 2026 下半年起部署"] },
-    { owner: "Google", color: "#3186ff", model: "Gemini", aa: 62, major: true, chips: ["Own TPU", "自家 TPU"] },
-    { owner: "Meta", color: "#9553ff", model: "Muse", aa: 50, major: true, note: ["Muse Spark Open has open weights under the Muse Model License", "另有開放權重的 Muse Spark Open（Muse Model License）"], chips: ["NVIDIA; own MTIA mainly for inference", "NVIDIA；自研 MTIA 主要用於推論"] },
-    { owner: "SpaceX", color: "var(--brand-grok)", model: "Grok", aa: 35, major: true, note: ["Older Grok-1 and Grok-2 have open weights", "舊版 Grok-1、Grok-2 有開放權重"], chips: ["NVIDIA (Colossus)", "NVIDIA（Colossus）"] },
+    { owner: "Anthropic", color: "#d97757", model: "Claude", aa: 65, major: true, harness: { name: "Claude Code", url: "https://code.claude.com/docs" }, chips: ["Google TPU, AWS Trainium, NVIDIA GPU", "Google TPU、AWS Trainium、NVIDIA GPU"] },
+    { owner: "OpenAI", color: "#10a37f", model: "GPT", aa: 62, major: true, harness: { name: "Codex", url: "https://openai.com/codex" }, chips: ["NVIDIA, AMD; own chip with Broadcom from 2H 2026", "NVIDIA、AMD；與 Broadcom 合作的自研晶片 2026 下半年起部署"] },
+    { owner: "Google", color: "#3186ff", model: "Gemini", aa: 62, major: true, harness: { name: "Antigravity", url: "https://antigravity.google" }, chips: ["Own TPU", "自家 TPU"] },
+    { owner: "Meta", color: "#9553ff", model: "Muse", aa: 50, major: true, harness: { name: "Muse Code", url: "https://dev.meta.ai/products/muse-code/" }, note: ["Muse Spark Open has open weights under the Muse Model License", "另有開放權重的 Muse Spark Open（Muse Model License）"], chips: ["NVIDIA; own MTIA mainly for inference", "NVIDIA；自研 MTIA 主要用於推論"] },
+    { owner: "SpaceX", color: "var(--brand-grok)", model: "Grok", aa: 35, major: true, harness: { name: "Grok Build", url: "https://cursor.com" }, note: ["Older Grok-1 and Grok-2 have open weights", "舊版 Grok-1、Grok-2 有開放權重"], chips: ["NVIDIA (Colossus)", "NVIDIA（Colossus）"] },
   ] },
   { id: "us-open", flag: "us", country: ["United States", "美國"], open: true, rows: [
-    { owner: "Amazon", color: "#FF9900", model: "Ergo", aa: 38, note: ["Partly open: custom license", "部分開源：採自訂授權"], chips: ["Not disclosed", "未公開"] },
+    { owner: "Amazon", color: "#FF9900", model: "Ergo", aa: 38, harness: { name: "Kiro", url: "https://kiro.dev" }, note: ["Partly open: custom license", "部分開源：採自訂授權"], chips: ["Not disclosed", "未公開"] },
     { owner: "Thinking Machines", color: "#64748b", model: "Inkling", aa: 31, note: ["Apache 2.0", "Apache 2.0"], chips: ["Not disclosed", "未公開"] },
   ] },
   { id: "cn-open", flag: "cn", country: ["China", "中國"], open: true, rows: [
-    { owner: "Moonshot AI", color: "#64748b", model: "Kimi", aa: 47, note: ["Partly open: custom Kimi K3 License", "部分開源：Kimi K3 採自訂授權"], chips: ["Not disclosed", "未公開"] },
+    { owner: "Moonshot AI", color: "#64748b", model: "Kimi", aa: 47, harness: { name: "Kimi Code", url: "https://github.com/MoonshotAI/kimi-code" }, note: ["Partly open: custom Kimi K3 License", "部分開源：Kimi K3 採自訂授權"], chips: ["Not disclosed", "未公開"] },
     { owner: "MiniMax", color: "#64748b", model: "MiniMax", aa: 47, note: ["Partly open: custom community license", "部分開源：採自訂社群授權"], chips: ["Not disclosed", "未公開"] },
-    { owner: "Alibaba", color: "#FF6A00", model: "Qwen", aa: 43, note: ["Partly open: open models are Apache 2.0; flagship Max has no open weights", "部分開源：開放型號為 Apache 2.0，旗艦 Max 未開放權重"], chips: ["Not disclosed", "未公開"] },
-    { owner: "Z.ai", color: "#64748b", model: "GLM", aa: 42, note: ["Partly open: GLM-5.3 moved to a custom license; 5.2 and earlier are MIT", "部分開源：GLM-5.3 改採自訂授權，5.2 以前為 MIT"], chips: ["Huawei Ascend", "華為昇騰"] },
+    { owner: "Alibaba", color: "#FF6A00", model: "Qwen", aa: 43, harness: { name: "Qwen Code", url: "https://github.com/QwenLM/qwen-code" }, note: ["Partly open: open models are Apache 2.0; flagship Max has no open weights", "部分開源：開放型號為 Apache 2.0，旗艦 Max 未開放權重"], chips: ["Not disclosed", "未公開"] },
+    { owner: "Z.ai", color: "#64748b", model: "GLM", aa: 42, harness: { name: "ZCode", url: "https://github.com/zai-org/ZCode" }, note: ["Partly open: GLM-5.3 moved to a custom license; 5.2 and earlier are MIT", "部分開源：GLM-5.3 改採自訂授權，5.2 以前為 MIT"], chips: ["Huawei Ascend", "華為昇騰"] },
     { owner: "StepFun", color: "#64748b", model: "Step", aa: 40, note: ["Partly open: custom license", "部分開源：採自訂授權"], chips: ["Not disclosed", "未公開"] },
     { owner: "Tencent", color: "#64748b", model: "Hunyuan", aa: 35, note: ["Partly open: Hy4 uses the custom Tencent Hy License", "部分開源：Hy4 採自訂 Tencent Hy License"], chips: ["Not disclosed", "未公開"] },
     { owner: "Ant Group", color: "#64748b", model: "Ling", aa: 33, note: ["MIT (by InclusionAI)", "MIT（InclusionAI 發布）"], chips: ["Not disclosed", "未公開"] },
-    { owner: "DeepSeek", color: "#4d6bfe", model: "DeepSeek", aa: 32, note: ["MIT", "MIT"], chips: ["NVIDIA, Huawei Ascend (part of V4 training)", "NVIDIA、華為昇騰（V4 部分訓練）"] },
+    { owner: "DeepSeek", color: "#4d6bfe", model: "DeepSeek", aa: 32, harness: { name: "DeepSeek Harness (dsh)", url: "https://github.com/deepseek-ai/deepseek-harness" }, note: ["MIT", "MIT"], chips: ["NVIDIA, Huawei Ascend (part of V4 training)", "NVIDIA、華為昇騰（V4 部分訓練）"] },
     { owner: "Baidu", color: "#64748b", model: "ERNIE", aa: 31, note: ["Partly open: ERNIE 5.5 Flash Preview is Apache 2.0, its Base model has a custom license; ERNIE 5.0 openness unconfirmed", "部分開源：ERNIE 5.5 Flash Preview 為 Apache 2.0，Base 版採自訂授權；ERNIE 5.0 是否開放未確認"], chips: ["Not disclosed", "未公開"] },
     { owner: "Xiaomi", color: "#64748b", model: "MiMo", aa: 30, note: ["MIT", "MIT"], chips: ["Not disclosed", "未公開"] },
   ] },
   { id: "fr-open", flag: "fr", country: ["France", "法國"], open: true, rows: [
-    { owner: "Mistral AI", color: "#fa520f", model: "Mistral", aa: 26, note: ["Partly open: Small 4 is Apache 2.0; Large 4 uses Mistral's own license, which needs a separate one for model-as-a-service", "部分開源：Small 4 為 Apache 2.0；Large 4 採 Mistral 自訂授權，經營 MaaS 需另購授權"], chips: ["NVIDIA", "NVIDIA"] },
+    { owner: "Mistral AI", color: "#fa520f", model: "Mistral", aa: 26, harness: { name: "Mistral Vibe", url: "https://github.com/mistralai/mistral-vibe" }, note: ["Partly open: Small 4 is Apache 2.0; Large 4 uses Mistral's own license, which needs a separate one for model-as-a-service", "部分開源：Small 4 為 Apache 2.0；Large 4 採 Mistral 自訂授權，經營 MaaS 需另購授權"], chips: ["NVIDIA", "NVIDIA"] },
+  ] },
+  { id: "no-llm", country: ["No own LLM", "無自有 LLM"], open: true, label: ["Independent harnesses", "獨立 Harness（自帶模型 / BYOK）"], rows: [
+    { owner: "GitHub", color: "#64748b", harness: { name: "GitHub Copilot", url: "https://github.com/features/copilot" }, note: ["CLI / IDE / Desktop / Cloud; HF #1 resolve rate (53.2%)", "CLI／IDE／桌面／雲端；HF 榜解題率並列 #1（53.2%）"] },
+    { owner: "Anomaly", color: "#16a34a", harness: { name: "OpenCode", url: "https://opencode.ai" }, note: ["Open source (232k stars); HF #1 resolve rate & CP", "開源（23.2 萬星）；HF 榜解題率與 CP 雙前段"] },
+    { owner: "Cline", color: "#16a34a", harness: { name: "Cline", url: "https://cline.bot" }, note: ["Open source (72k stars); CLI / IDE / Desktop", "開源（7.2 萬星）；CLI／IDE／桌面"] },
+    { owner: "OpenHands", color: "#16a34a", harness: { name: "OpenHands", url: "https://openhands.dev" }, note: ["Open source (95k stars); HF #1 CP index", "開源（9.5 萬星）；HF 榜 CP 值 #1"] },
+    { owner: "Earendil", color: "#16a34a", harness: { name: "Pi", url: "https://pi.dev" }, note: ["Open source (126k stars); minimal CLI", "開源（12.6 萬星）；極簡 CLI"] },
+    { owner: "OpenClaw", color: "#16a34a", harness: { name: "OpenClaw", url: "https://harness-hub-harness-leaderboard.hf.space" }, note: ["Open source; HF #1 CP index ($0.26/trial)", "開源；HF 榜 CP 值並列 #1（單次 $0.26）"] },
+    { owner: "Agentic AI Foundation", color: "#16a34a", harness: { name: "Goose", url: "https://github.com/aaif-goose/goose" }, note: ["Open source (57k stars); Linux Foundation", "開源（5.7 萬星）；Linux Foundation"] },
+    { owner: "Cognition", color: "#64748b", harness: { name: "Devin", url: "https://devin.ai" }, note: ["CLI / Desktop (formerly Windsurf) / Cloud", "CLI／桌面（原 Windsurf）／雲端"] },
+    { owner: "JetBrains", color: "#64748b", harness: { name: "Junie (Air)", url: "https://junie.jetbrains.com" }, note: ["Moved into JetBrains Air after 2026-12-03", "2026-12-03 後移入 JetBrains Air"] },
+    { owner: "Warp", color: "#64748b", harness: { name: "Warp", url: "https://www.warp.dev" }, note: ["AI terminal; CLI / Desktop / Cloud", "AI 終端機；CLI／桌面／雲端"] },
+    { owner: "Kilo", color: "#16a34a", harness: { name: "Kilo Code", url: "https://kilo.ai" }, note: ["Open source; CLI / IDE / Desktop", "開源；CLI／IDE／桌面"] },
+    { owner: "Zoo Code", color: "#16a34a", harness: { name: "Zoo Code", url: "https://github.com/Zoo-Code-Org/Zoo-Code" }, note: ["Open source; community fork after Roo Code archived (May 2026)", "開源；Roo Code 2026-05 封存後的社群接續版"] },
   ] },
 ]
 
@@ -180,27 +217,27 @@ export const LLM_GROUPS: readonly { id: string; flag: "us" | "cn" | "fr"; countr
 // Agent harnesses that pass the criterion: Stack Overflow Developer Survey 2026 coding-agent usage of 2% or more, 50k+ GitHub stars for open source, or a model vendor's own tool (checked 2026-12-08).
 // Surfaces follow each official page; basis shows the figure each row qualifies on; author is the repo's lead person where one leads it.
 export type HarnessSurface = "cli" | "ide" | "desktop" | "cloud"
-export const HARNESS_GROUPS: readonly { id: "vendor" | "open" | "platform"; color: string; harnesses: readonly { name: string; maker: string; author?: string; color?: string; url: string; surfaces: readonly HarnessSurface[]; basis: Text; note?: Text }[] }[] = [
+export const HARNESS_GROUPS: readonly { id: "vendor" | "open" | "platform"; color: string; harnesses: readonly { name: string; maker: string; author?: string; color?: string; url: string; surfaces: readonly HarnessSurface[]; multiModel?: true; basis: Text; note?: Text }[] }[] = [
   { id: "vendor", color: "#64748b", harnesses: [
     { name: "Claude Code", color: "#d97757", maker: "Anthropic", url: "https://code.claude.com/docs", surfaces: ["cli", "ide", "desktop", "cloud"], basis: ["SO 2026: 65.5%", "SO 2026：65.5%"] },
     { name: "Codex", color: "#10a37f", maker: "OpenAI", url: "https://openai.com/codex", surfaces: ["cli", "ide", "desktop", "cloud"], basis: ["SO 2026: 29.5%", "SO 2026：29.5%"] },
-    { name: "Grok Build", color: "var(--brand-grok)", maker: "SpaceX", url: "https://cursor.com", surfaces: ["cli", "desktop", "cloud"], basis: ["SO 2026: 25.5% (as Cursor)", "SO 2026：25.5%（Cursor 名義）"], note: ["Formerly Cursor", "原 Cursor"] },
-    { name: "Antigravity", color: "#3186ff", maker: "Google", url: "https://antigravity.google", surfaces: ["cli", "ide", "desktop"], basis: ["SO 2026: 16.0%", "SO 2026：16.0%"], note: ["CLI took over from Gemini CLI for individual users on 2026-06-18", "CLI 於 2026-06-18 起接替個人用戶的 Gemini CLI"] },
+    { name: "Grok Build", color: "var(--brand-grok)", maker: "SpaceX", url: "https://cursor.com", surfaces: ["cli", "desktop", "cloud"], multiModel: true, basis: ["SO 2026: 25.5% (as Cursor)", "SO 2026：25.5%（Cursor 名義）"], note: ["Formerly Cursor", "原 Cursor"] },
+    { name: "Antigravity", color: "#3186ff", maker: "Google", url: "https://antigravity.google", surfaces: ["cli", "ide", "desktop"], multiModel: true, basis: ["SO 2026: 16.0%", "SO 2026：16.0%"], note: ["CLI took over from Gemini CLI for individual users on 2026-06-18", "CLI 於 2026-06-18 起接替個人用戶的 Gemini CLI"] },
     { name: "Muse Code", color: "#9553ff", maker: "Meta", url: "https://dev.meta.ai/products/muse-code/", surfaces: ["cli"], basis: ["Model vendor's own tool", "模型廠商自家工具"] },
   ] },
   { id: "open", color: "#16a34a", harnesses: [
-    { name: "OpenCode", maker: "Anomaly", url: "https://opencode.ai", surfaces: ["cli", "ide", "desktop"], basis: ["SO 2026: 13.6%; 232k stars", "SO 2026：13.6%；23.2 萬星"] },
-    { name: "Pi", maker: "Earendil", author: "Mario Zechner", url: "https://pi.dev", surfaces: ["cli"], basis: ["126k stars", "12.6 萬星"] },
-    { name: "OpenHands", maker: "OpenHands", url: "https://openhands.dev", surfaces: ["cli", "cloud"], basis: ["95k stars", "9.5 萬星"] },
-    { name: "Cline", maker: "Cline", url: "https://cline.bot", surfaces: ["cli", "ide", "desktop"], basis: ["SO 2026: 4.5%; 72k stars", "SO 2026：4.5%；7.2 萬星"] },
-    { name: "Goose", maker: "Agentic AI Foundation", author: "Linux Foundation", url: "https://github.com/aaif-goose/goose", surfaces: ["cli", "desktop"], basis: ["57k stars", "5.7 萬星"] },
+    { name: "OpenCode", maker: "Anomaly", url: "https://opencode.ai", surfaces: ["cli", "ide", "desktop"], multiModel: true, basis: ["SO 2026: 13.6%; 232k stars", "SO 2026：13.6%；23.2 萬星"] },
+    { name: "Pi", maker: "Earendil", author: "Mario Zechner", url: "https://pi.dev", surfaces: ["cli"], multiModel: true, basis: ["126k stars", "12.6 萬星"] },
+    { name: "OpenHands", maker: "OpenHands", url: "https://openhands.dev", surfaces: ["cli", "cloud"], multiModel: true, basis: ["95k stars", "9.5 萬星"] },
+    { name: "Cline", maker: "Cline", url: "https://cline.bot", surfaces: ["cli", "ide", "desktop"], multiModel: true, basis: ["SO 2026: 4.5%; 72k stars", "SO 2026：4.5%；7.2 萬星"] },
+    { name: "Goose", maker: "Agentic AI Foundation", author: "Linux Foundation", url: "https://github.com/aaif-goose/goose", surfaces: ["cli", "desktop"], multiModel: true, basis: ["57k stars", "5.7 萬星"] },
   ] },
   { id: "platform", color: "#64748b", harnesses: [
-    { name: "GitHub Copilot", maker: "GitHub", url: "https://github.com/features/copilot", surfaces: ["cli", "ide", "desktop", "cloud"], basis: ["SO 2026: 58.7%", "SO 2026：58.7%"] },
-    { name: "Junie", maker: "JetBrains", url: "https://junie.jetbrains.com", surfaces: ["cli", "ide"], basis: ["SO 2026: 12.8% (JetBrains AI)", "SO 2026：12.8%（JetBrains AI）"], note: ["The IDE plugin retired on 2026-12-03; Junie now runs inside Air", "IDE 外掛已於 2026-12-03 退場，改在 Air 內提供"] },
-    { name: "Devin", maker: "Cognition", url: "https://devin.ai", surfaces: ["cli", "desktop", "cloud"], basis: ["SO 2026: 6.5% (as Windsurf)", "SO 2026：6.5%（Windsurf 名義）"], note: ["Devin Desktop is the former Windsurf", "Devin Desktop 即原 Windsurf"] },
-    { name: "Warp", maker: "Warp", url: "https://www.warp.dev", surfaces: ["cli", "desktop", "cloud"], basis: ["SO 2026: 5.2%", "SO 2026：5.2%"] },
-    { name: "Kiro", color: "#FF9900", maker: "AWS", url: "https://kiro.dev", surfaces: ["cli", "desktop", "cloud"], basis: ["SO 2026: 3.9% (as Amazon Q Developer)", "SO 2026：3.9%（Amazon Q Developer 名義）"] },
+    { name: "GitHub Copilot", maker: "GitHub", url: "https://github.com/features/copilot", surfaces: ["cli", "ide", "desktop", "cloud"], multiModel: true, basis: ["SO 2026: 58.7%", "SO 2026：58.7%"], note: ["Includes Copilot Fusion auto multi-model router (TB 4.1 #1)", "內含 Copilot Fusion 多模型動態路由（TB 4.1 #1）"] },
+    { name: "Junie", maker: "JetBrains", url: "https://junie.jetbrains.com", surfaces: ["cli", "ide"], multiModel: true, basis: ["SO 2026: 12.8% (JetBrains AI)", "SO 2026：12.8%（JetBrains AI）"], note: ["The IDE plugin retired on 2026-12-03; Junie now runs inside Air", "IDE 外掛已於 2026-12-03 退場，改在 Air 內提供"] },
+    { name: "Devin", maker: "Cognition", url: "https://devin.ai", surfaces: ["cli", "desktop", "cloud"], multiModel: true, basis: ["SO 2026: 6.5% (as Windsurf)", "SO 2026：6.5%（Windsurf 名義）"], note: ["Devin Desktop is the former Windsurf", "Devin Desktop 即原 Windsurf"] },
+    { name: "Warp", maker: "Warp", url: "https://www.warp.dev", surfaces: ["cli", "desktop", "cloud"], multiModel: true, basis: ["SO 2026: 5.2%", "SO 2026：5.2%"] },
+    { name: "Kiro", color: "#FF9900", maker: "AWS", url: "https://kiro.dev", surfaces: ["cli", "desktop", "cloud"], multiModel: true, basis: ["SO 2026: 3.9% (as Amazon Q Developer)", "SO 2026：3.9%（Amazon Q Developer 名義）"] },
   ] },
 ]
 

@@ -13,7 +13,7 @@ import metaAiColor from "./assets/marks/metaai-color.svg"
 import museColor from "./assets/marks/muse-color.svg"
 import openaiMark from "./assets/marks/openai.svg"
 
-import { CLOUD_PLATFORMS, DAILY_CHOICES, GUIDANCE, HARNESS_GROUPS, KEY_SHARE, LLM_GROUPS, CLI_TERMS, EFFORT_GUIDANCE, RESIDENT_AGENTS, PLAN_LINKS, ESTIMATED_MEDIUM, PRICES, SOURCES, type Text, type Line, type Price } from "./guidance-data"
+import { AI_GATEWAY_GROUPS, CLOUD_PLATFORMS, DAILY_CHOICES, GUIDANCE, HARNESS_GROUPS, KEY_SHARE, LLM_GROUPS, CLI_TERMS, EFFORT_GUIDANCE, RESIDENT_AGENTS, PLAN_LINKS, ESTIMATED_MEDIUM, PRICES, SOURCES, type Text, type Line, type Price } from "./guidance-data"
 
 // A 24x24 mark: a full-colour image, or a single path (monochrome marks follow the text colour).
 type MarkProps = { src: string; adaptive?: boolean } | { d: string; color?: string; viewBox?: string; width?: number; adaptive?: boolean }
@@ -430,6 +430,55 @@ export function CloudPlatforms({ t }: { t: Translate }) {
   )
 }
 
+// Well-known AI gateways and model routers, split by hosted vs self-hosted / enterprise.
+export function AiGateways({ t }: { t: Translate }) {
+  const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
+  return (
+    <section className="arena guidance" aria-labelledby="gateway-title">
+      <div className="arena-head">
+        <div>
+          <h2 id="gateway-title">{t("ai_gateways")}</h2>
+          <p className="arena-note">{t("ai_gateways_note")}</p>
+        </div>
+      </div>
+      <div className="table-wrap guidance-efforts reference-table reference-harnesses">
+        <table>
+          <thead>
+            <tr>
+              <th>{t("harness_maker")}</th>
+              <th>{t("gateway_name")}</th>
+              <th>{t("gateway_billing")}</th>
+              <th>{t("harness_note")}</th>
+            </tr>
+          </thead>
+          {AI_GATEWAY_GROUPS.map((group) => (
+            <tbody key={group.id}>
+              <tr className="harness-group" style={{ "--brand": group.color } as CSSProperties}>
+                <th colSpan={4} scope="colgroup">{t(`gateway_group_${group.id}`)}</th>
+              </tr>
+              {group.gateways.map((row) => (
+                <tr key={row.name}>
+                  <td className="cloud-vendor" style={{ "--brand": group.color } as CSSProperties}>
+                    <span className="cloud-vendor-name">{row.maker}</span>
+                  </td>
+                  <td>
+                    <a href={row.url} target="_blank" rel="noopener noreferrer">{row.name}</a>
+                  </td>
+                  <td className="minor">{say(row.basis)}</td>
+                  <td className="minor">{say(row.note)}</td>
+                </tr>
+              ))}
+            </tbody>
+          ))}
+        </table>
+      </div>
+      <p className="readout">
+        <span>{t("ai_gateways_sources")}</span>
+      </p>
+    </section>
+  )
+}
+
 // Well-known agent harnesses grouped by who makes them, with the surfaces each one ships.
 export function Harnesses({ t }: { t: Translate }) {
   const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
@@ -468,6 +517,7 @@ export function Harnesses({ t }: { t: Translate }) {
                   </td>
                   <td className="tags-cell">
                     <span className="model-tags">
+                      {row.multiModel ? <span className="model-tag major">{t("harness_multi_model")}</span> : null}
                       {row.surfaces.map((surface) => (
                         <span key={surface} className="model-tag">{t(`harness_surface_${surface}`)}</span>
                       ))}
@@ -481,11 +531,16 @@ export function Harnesses({ t }: { t: Translate }) {
           ))}
         </table>
       </div>
+      <p className="readout">
+        <span>{t("harnesses_sources")}</span>
+        <a href="https://huggingface.co/spaces/harness-hub/harness-leaderboard" target="_blank" rel="noopener noreferrer">HF Harness Leaderboard</a>
+        <a href="https://survey.stackoverflow.co/2026/" target="_blank" rel="noopener noreferrer">Stack Overflow 2026</a>
+      </p>
     </section>
   )
 }
 
-type FlagCode = (typeof LLM_GROUPS)[number]["flag"]
+type FlagCode = NonNullable<(typeof LLM_GROUPS)[number]["flag"]>
 
 // 5-pointed star centred at (0, 0), outer radius 1, pointing up.
 const FLAG_STAR = "M0 -1 .225 -.309 .951 -.309 .363 .118 .588 .809 0 .382 -.588 .809 -.363 .118 -.951 -.309 -.225 -.309Z"
@@ -556,6 +611,7 @@ export function LlmFamilies({ t }: { t: Translate }) {
             <tr>
               <th>{t("harness_maker")}</th>
               <th>{t("llm_models")}</th>
+              <th>{t("llm_harness")}</th>
               <th>{t("llm_hosts")}</th>
               <th>{t("harness_note")}</th>
               <th>{t("llm_chips")}</th>
@@ -568,30 +624,45 @@ export function LlmFamilies({ t }: { t: Translate }) {
                 data-flag={group.flag}
                 style={{ "--brand": group.open ? "#16a34a" : "#64748b" } as CSSProperties}
               >
-                <th colSpan={5} scope="colgroup">
+                <th colSpan={6} scope="colgroup">
                   <span className="arena-model">
-                    <Flag code={group.flag} />
-                    {say(group.country)} · {t(group.open ? "llm_open" : "llm_closed")}
+                    {group.flag ? <Flag code={group.flag} /> : null}
+                    {say(group.country)} · {group.label ? say(group.label) : t(group.open ? "llm_open" : "llm_closed")}
                   </span>
                 </th>
               </tr>
               {group.rows.map((row) => (
-                <tr key={row.model}>
+                <tr key={row.model ?? row.harness?.name ?? row.owner}>
                   <td className="cloud-vendor" style={{ "--brand": row.color } as CSSProperties}>
                     <span className="cloud-vendor-name">{row.owner}</span>
                   </td>
                   <td>
-                    <span className={row.major ? "model-tag major" : "model-tag"}>{row.model}</span>
+                    {row.model ? (
+                      <span className={row.major ? "model-tag major" : "model-tag"}>{row.model}</span>
+                    ) : (
+                      <span className="minor">—</span>
+                    )}
+                  </td>
+                  <td>
+                    {row.harness ? (
+                      <a href={row.harness.url} target="_blank" rel="noopener noreferrer">{row.harness.name}</a>
+                    ) : (
+                      <span className="minor">—</span>
+                    )}
                   </td>
                   <td className="tags-cell">
-                    <span className="model-tags">
-                      {CLOUD_PLATFORMS.filter((cloud) => cloud.models.some((model) => model.name === row.model)).map((cloud) => (
-                        <span key={cloud.platform} className="model-tag">{cloud.cloud}</span>
-                      ))}
-                    </span>
+                    {row.model ? (
+                      <span className="model-tags">
+                        {CLOUD_PLATFORMS.filter((cloud) => cloud.models.some((model) => model.name === row.model)).map((cloud) => (
+                          <span key={cloud.platform} className="model-tag">{cloud.cloud}</span>
+                        ))}
+                      </span>
+                    ) : (
+                      <span className="minor">—</span>
+                    )}
                   </td>
                   <td className="minor">{row.note && say(row.note)}</td>
-                  <td className="minor">{say(row.chips)}</td>
+                  <td className="minor">{row.chips ? say(row.chips) : "—"}</td>
                 </tr>
               ))}
             </tbody>

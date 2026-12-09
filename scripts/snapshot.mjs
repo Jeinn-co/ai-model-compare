@@ -13,6 +13,7 @@ import { isDeepStrictEqual } from "node:util"
 import { loadAa, loadAaCoding } from "../server/aa.mjs"
 import { loadArena } from "../server/arena.mjs"
 import { loadBench } from "../server/bench.mjs"
+import { loadHarness } from "../server/harness.mjs"
 import { keepOfficial, loadOfficial } from "../server/official.mjs"
 import { loadPersonal } from "../server/personal.mjs"
 import { loadPrices } from "../server/prices.mjs"
@@ -20,7 +21,7 @@ import { loadTbench } from "../server/tbench.mjs"
 import { loadTimeline } from "../server/timeline.mjs"
 
 const OUT = new URL("../public/data/", import.meta.url)
-const SOURCES = { aa: loadAa, aacoding: loadAaCoding, cursorbench: loadBench, tbench: loadTbench, arena: loadArena, timeline: loadTimeline }
+const SOURCES = { aa: loadAa, aacoding: loadAaCoding, cursorbench: loadBench, tbench: loadTbench, arena: loadArena, harness: loadHarness, timeline: loadTimeline }
 // My usage and role choices come from Notion only when the workflow provides a token.
 const PERSONAL = process.env.NOTION_TOKEN ? (previous) => loadPersonal(previous, process.env.NOTION_TOKEN) : null
 
@@ -81,10 +82,11 @@ export async function runSnapshot({ out = OUT, sources = SOURCES, official = loa
     const file = new URL(`${id}.json`, out)
     const previous = await readSnapshot(file)
     try {
-      if (current instanceof Error && id !== "timeline") throw new Error(`official model check failed (${current.message})`)
+      const modelFiltered = id !== "timeline" && id !== "harness"
+      if (current instanceof Error && modelFiltered) throw new Error(`official model check failed (${current.message})`)
       const loaded = await load()
       const { fetchedAt, source, version, models, scoreSource, priceSource } = loaded
-      const rows = Array.isArray(loaded.rows) && id !== "timeline" ? keepOfficial(loaded.rows, current) : loaded.rows
+      const rows = Array.isArray(loaded.rows) && modelFiltered ? keepOfficial(loaded.rows, current) : loaded.rows
       if (!fetchedAt || !source || !Array.isArray(rows) || !rows.length) throw new Error("invalid or empty snapshot")
       const next = { fetchedAt, source, ...(version ? { version } : {}), ...(models ? { models } : {}),
         ...(scoreSource ? { scoreSource } : {}), ...(priceSource ? { priceSource } : {}), rows }
