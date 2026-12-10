@@ -381,7 +381,11 @@ export function ResidentAgents({ t }: { t: Translate }) {
   )
 }
 
-// Which model families each major cloud platform resells; the five compared families are set in bold.
+// Reference tables list multiple values as plain text, not tags.
+const listText = (t: Translate, items: readonly string[]) => items.join(t.language === "zh" ? "、" : ", ")
+const noteText = (t: Translate, parts: readonly (string | undefined)[]) => parts.filter(Boolean).join(t.language === "zh" ? "；" : "; ")
+
+// Which model families each major cloud platform resells, listed as plain text.
 // The top CLOUD_TOP platforms show by default; the rest open below them like an accordion.
 export function CloudPlatforms({ t }: { t: Translate }) {
   const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
@@ -399,15 +403,7 @@ export function CloudPlatforms({ t }: { t: Translate }) {
           {cell(<span className="owner-name">{cloud.owner}</span>)}
         </td>
         <td className="tags-cell">
-          {cell(
-            <span className="model-tags">
-              {cloud.models.map((model) => (
-                <span key={model.name} className={model.major ? "model-tag major" : "model-tag"}>
-                  {model.name}{model.preview && ` (${t("cloud_preview")})`}
-                </span>
-              ))}
-            </span>,
-          )}
+          {cell(listText(t, cloud.models.map((model) => (model.preview ? `${model.name} (${t("cloud_preview")})` : model.name))))}
         </td>
         <td className="minor">{cell(cloud.note && say(cloud.note))}</td>
       </tr>
@@ -535,15 +531,10 @@ export function Harnesses({ t }: { t: Translate }) {
                     {row.author && <span className="effort-term">{row.author}</span>}
                   </td>
                   <td className="tags-cell">
-                    <span className="model-tags">
-                      {row.multiModel ? <span className="model-tag major">{t("harness_multi_model")}</span> : null}
-                      {row.surfaces.map((surface) => (
-                        <span key={surface} className="model-tag">{t(`harness_surface_${surface}`)}</span>
-                      ))}
-                    </span>
+                    {listText(t, row.surfaces.map((surface) => t(`harness_surface_${surface}`)))}
                   </td>
                   <td className="minor">{say(row.basis)}</td>
-                  <td className="minor">{row.note && say(row.note)}</td>
+                  <td className="minor">{noteText(t, [row.multiModel ? t("harness_multi_model_note") : undefined, row.note && say(row.note)])}</td>
                 </tr>
               ))}
             </tbody>
@@ -654,7 +645,7 @@ export function LlmFamilies({ t }: { t: Translate }) {
                 <tr key={row.model ?? row.harness?.name ?? row.owner}>
                   <td className="cloud-vendor" style={{ "--brand": row.color } as CSSProperties}>
                     {row.model ? (
-                      <span className={row.major ? "model-tag major" : "model-tag"}>{row.model}</span>
+                      <span>{row.model}</span>
                     ) : (
                       <span className="minor">—</span>
                     )}
@@ -671,11 +662,7 @@ export function LlmFamilies({ t }: { t: Translate }) {
                   </td>
                   <td className="tags-cell">
                     {row.model ? (
-                      <span className="model-tags">
-                        {CLOUD_PLATFORMS.filter((cloud) => cloud.models.some((model) => model.name === row.model)).map((cloud) => (
-                          <span key={cloud.platform} className="model-tag">{cloud.cloud}</span>
-                        ))}
-                      </span>
+                      listText(t, CLOUD_PLATFORMS.filter((cloud) => cloud.models.some((model) => model.name === row.model)).map((cloud) => cloud.cloud))
                     ) : (
                       <span className="minor">—</span>
                     )}

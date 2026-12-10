@@ -137,7 +137,7 @@
   "harness_surface_ide": "IDE 擴充",
   "harness_surface_desktop": "桌面 App",
   "harness_surface_cloud": "雲端",
-  "harness_multi_model": "多模型",
+  "harness_multi_model_note": "除自家 LLM 外，也可選用其他廠商的模型",
   "harnesses_sources": "參考來源：",
   "harness_leaderboard": "CLI Harness 跑分榜（開源模型基準）",
   "harness_leaderboard_note": "固定 6 顆開源模型與相同思考強度，只替換 CLI Harness 跑 Terminal-Bench 2.1 與 DeepSWE；預設依解題率排，可切換 HF 綜合 CP 值（70% 解題率 + 30% 成本）。",
