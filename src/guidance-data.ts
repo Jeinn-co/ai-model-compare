@@ -178,7 +178,7 @@ export const AI_GATEWAY_GROUPS: readonly { id: "hosted" | "selfhosted" | "localp
   ] },
 ]
 
-// Model families with a model scoring 25 or more on the Artificial Analysis Intelligence Index v5 (read 2026-12-08), grouped by country and by whether weights are downloadable.
+// Model families with a model scoring 25 or more on the Artificial Analysis Intelligence Index v5 (v5.0.2, read 2026-12-10), grouped by country and by whether the family's best model has downloadable weights.
 // aa is the family's best score; names match the CLOUD_PLATFORMS tags so the hosting column is derived. note flags partial openness; chips are what each owner says or is reported to use.
 // SpaceX owns Grok since it merged with xAI in February 2026; Z.ai is Zhipu AI's name since 2025; InclusionAI is Ant Group's model lab.
 export const LLM_GROUPS: readonly { id: string; flag?: "us" | "cn" | "fr"; country: Text; open: boolean; label?: Text; rows: readonly { owner: string; color: string; model?: string; aa?: number; major?: true; harness?: { name: string; url: string }; note?: Text; chips?: Text }[] }[] = [
@@ -193,12 +193,14 @@ export const LLM_GROUPS: readonly { id: string; flag?: "us" | "cn" | "fr"; count
     { owner: "Amazon", color: "#FF9900", model: "Ergo", aa: 38, harness: { name: "Kiro", url: "https://kiro.dev" }, note: ["Partly open: custom license", "部分開源：採自訂授權"], chips: ["Not disclosed", "未公開"] },
     { owner: "Thinking Machines", color: "#64748b", model: "Inkling", aa: 31, note: ["Apache 2.0", "Apache 2.0"], chips: ["Not disclosed", "未公開"] },
   ] },
+  { id: "cn-closed", flag: "cn", country: ["China", "中國"], open: false, rows: [
+    { owner: "MiniMax", color: "#64748b", model: "MiniMax", aa: 47, note: ["Flagship M4 has no open weights; M3 and M3.1 Flash are open under a custom community license", "旗艦 M4 未開放權重；M3、M3.1 Flash 開放權重（自訂社群授權）"], chips: ["Not disclosed", "未公開"] },
+    { owner: "Alibaba", color: "#FF6A00", model: "Qwen", aa: 43, harness: { name: "Qwen Code", url: "https://github.com/QwenLM/qwen-code" }, note: ["Flagship Qwen4 Max has no open weights; Qwen4 35B A3B and the Qwen3.8 line are open under Apache 2.0", "旗艦 Qwen4 Max 未開放權重；Qwen4 35B A3B 與 Qwen3.8 系列開放權重（Apache 2.0）"], chips: ["Not disclosed", "未公開"] },
+    { owner: "Z.ai", color: "#64748b", model: "GLM", aa: 42, harness: { name: "ZCode", url: "https://github.com/zai-org/ZCode" }, note: ["Flagship GLM-5.4 has no open weights yet; GLM-5.3 is open under a custom license, 5.2 and earlier are MIT", "旗艦 GLM-5.4 尚未開放權重；GLM-5.3 開放權重（自訂授權），5.2 以前為 MIT"], chips: ["Huawei Ascend", "華為昇騰"] },
+    { owner: "StepFun", color: "#64748b", model: "Step", aa: 40, note: ["Flagship Step 5 has no open weights; Step 5 Preview and Step 3.7 Flash are open", "旗艦 Step 5 未開放權重；Step 5 Preview、Step 3.7 Flash 開放權重"], chips: ["Not disclosed", "未公開"] },
+  ] },
   { id: "cn-open", flag: "cn", country: ["China", "中國"], open: true, rows: [
     { owner: "Moonshot AI", color: "#64748b", model: "Kimi", aa: 47, harness: { name: "Kimi Code", url: "https://github.com/MoonshotAI/kimi-code" }, note: ["Partly open: custom Kimi K3 License", "部分開源：Kimi K3 採自訂授權"], chips: ["Not disclosed", "未公開"] },
-    { owner: "MiniMax", color: "#64748b", model: "MiniMax", aa: 47, note: ["Partly open: custom community license", "部分開源：採自訂社群授權"], chips: ["Not disclosed", "未公開"] },
-    { owner: "Alibaba", color: "#FF6A00", model: "Qwen", aa: 43, harness: { name: "Qwen Code", url: "https://github.com/QwenLM/qwen-code" }, note: ["Partly open: open models are Apache 2.0; flagship Max has no open weights", "部分開源：開放型號為 Apache 2.0，旗艦 Max 未開放權重"], chips: ["Not disclosed", "未公開"] },
-    { owner: "Z.ai", color: "#64748b", model: "GLM", aa: 42, harness: { name: "ZCode", url: "https://github.com/zai-org/ZCode" }, note: ["Partly open: GLM-5.3 moved to a custom license; 5.2 and earlier are MIT", "部分開源：GLM-5.3 改採自訂授權，5.2 以前為 MIT"], chips: ["Huawei Ascend", "華為昇騰"] },
-    { owner: "StepFun", color: "#64748b", model: "Step", aa: 40, note: ["Partly open: custom license", "部分開源：採自訂授權"], chips: ["Not disclosed", "未公開"] },
     { owner: "Tencent", color: "#64748b", model: "Hunyuan", aa: 35, note: ["Partly open: Hy4 uses the custom Tencent Hy License", "部分開源：Hy4 採自訂 Tencent Hy License"], chips: ["Not disclosed", "未公開"] },
     { owner: "Ant Group", color: "#64748b", model: "Ling", aa: 33, note: ["MIT (by InclusionAI)", "MIT（InclusionAI 發布）"], chips: ["Not disclosed", "未公開"] },
     { owner: "DeepSeek", color: "#4d6bfe", model: "DeepSeek", aa: 32, harness: { name: "DeepSeek Harness (dsh)", url: "https://github.com/deepseek-ai/deepseek-harness" }, note: ["MIT", "MIT"], chips: ["NVIDIA, Huawei Ascend (part of V4 training)", "NVIDIA、華為昇騰（V4 部分訓練）"] },
