@@ -1195,7 +1195,16 @@ h2 {
   vertical-align: top;
 }
 
-:is(.reference-cloud, .reference-harnesses, .reference-llms) thead th:first-child {
+.reference-independent thead th:nth-child(2) {
+  width: 1%;
+}
+
+.reference-independent tbody td:nth-child(2) {
+  width: 1%;
+  white-space: nowrap;
+}
+
+:is(.reference-cloud, .reference-harnesses, .reference-llms, .reference-independent) thead th:first-child {
   width: 1%;
   padding-left: 16px;
 }

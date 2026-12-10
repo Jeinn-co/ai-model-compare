@@ -13,7 +13,7 @@ import metaAiColor from "./assets/marks/metaai-color.svg"
 import museColor from "./assets/marks/muse-color.svg"
 import openaiMark from "./assets/marks/openai.svg"
 
-import { AI_GATEWAY_GROUPS, CLOUD_PLATFORMS, CLOUD_TOP, DAILY_CHOICES, GUIDANCE, HARNESS_GROUPS, KEY_SHARE, LLM_GROUPS, CLI_TERMS, EFFORT_GUIDANCE, RESIDENT_AGENTS, PLAN_LINKS, ESTIMATED_MEDIUM, PRICES, SOURCES, type Text, type Line, type Price } from "./guidance-data"
+import { AI_GATEWAY_GROUPS, CLOUD_PLATFORMS, CLOUD_TOP, INDEPENDENT_HARNESSES, DAILY_CHOICES, GUIDANCE, HARNESS_GROUPS, KEY_SHARE, LLM_GROUPS, CLI_TERMS, EFFORT_GUIDANCE, RESIDENT_AGENTS, PLAN_LINKS, ESTIMATED_MEDIUM, PRICES, SOURCES, type Text, type Line, type Price } from "./guidance-data"
 
 // A 24x24 mark: a full-colour image, or a single path (monochrome marks follow the text colour).
 type MarkProps = { src: string; adaptive?: boolean } | { d: string; color?: string; viewBox?: string; width?: number; adaptive?: boolean }
@@ -686,6 +686,45 @@ export function LlmFamilies({ t }: { t: Translate }) {
               ))}
             </tbody>
           ))}
+        </table>
+      </div>
+    </section>
+  )
+}
+
+// Coding agents without an LLM of their own, kept out of the LLM table because they have no model, hosting or chips to show.
+export function IndependentHarnesses({ t }: { t: Translate }) {
+  const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
+  return (
+    <section className="arena guidance" aria-labelledby="independent-title">
+      <div className="arena-head">
+        <div>
+          <h2 id="independent-title">{t("independent_harnesses")}</h2>
+          <p className="arena-note">{t("independent_harnesses_note")}</p>
+        </div>
+      </div>
+      <div className="table-wrap guidance-efforts reference-table reference-independent">
+        <table>
+          <thead>
+            <tr>
+              <th>{t("harness_name")}</th>
+              <th>{t("harness_maker")}</th>
+              <th>{t("harness_note")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {INDEPENDENT_HARNESSES.map((row) => (
+              <tr key={row.name}>
+                <td className="cloud-vendor" style={{ "--brand": row.color } as CSSProperties}>
+                  <a href={row.url} target="_blank" rel="noopener noreferrer">{row.name}</a>
+                </td>
+                <td>
+                  <span className="owner-name">{row.owner}</span>
+                </td>
+                <td className="minor">{say(row.note)}</td>
+              </tr>
+            ))}
+          </tbody>
         </table>
       </div>
     </section>

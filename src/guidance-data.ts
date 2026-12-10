@@ -208,20 +208,22 @@ export const LLM_GROUPS: readonly { id: string; flag?: "us" | "cn" | "fr"; count
   { id: "fr-open", flag: "fr", country: ["France", "法國"], open: true, rows: [
     { owner: "Mistral AI", color: "#fa520f", model: "Mistral", aa: 26, harness: { name: "Mistral Vibe", url: "https://github.com/mistralai/mistral-vibe" }, note: ["Partly open: Small 4 is Apache 2.0; Large 4 uses Mistral's own license, which needs a separate one for model-as-a-service", "部分開源：Small 4 為 Apache 2.0；Large 4 採 Mistral 自訂授權，經營 MaaS 需另購授權"], chips: ["NVIDIA", "NVIDIA"] },
   ] },
-  { id: "no-llm", country: ["No own LLM", "無自有 LLM"], open: true, label: ["Independent harnesses", "獨立 Harness（自帶模型 / BYOK）"], rows: [
-    { owner: "GitHub", color: "#64748b", harness: { name: "GitHub Copilot", url: "https://github.com/features/copilot" }, note: ["CLI / IDE / Desktop / Cloud; HF #1 resolve rate (53.2%)", "CLI／IDE／桌面／雲端；HF 榜解題率並列 #1（53.2%）"] },
-    { owner: "Anomaly", color: "#16a34a", harness: { name: "OpenCode", url: "https://opencode.ai" }, note: ["Open source (232k stars); HF #1 resolve rate & CP", "開源（23.2 萬星）；HF 榜解題率與 CP 雙前段"] },
-    { owner: "Cline", color: "#16a34a", harness: { name: "Cline", url: "https://cline.bot" }, note: ["Open source (72k stars); CLI / IDE / Desktop", "開源（7.2 萬星）；CLI／IDE／桌面"] },
-    { owner: "OpenHands", color: "#16a34a", harness: { name: "OpenHands", url: "https://openhands.dev" }, note: ["Open source (95k stars); HF #1 CP index", "開源（9.5 萬星）；HF 榜 CP 值 #1"] },
-    { owner: "Earendil", color: "#16a34a", harness: { name: "Pi", url: "https://pi.dev" }, note: ["Open source (126k stars); minimal CLI", "開源（12.6 萬星）；極簡 CLI"] },
-    { owner: "OpenClaw", color: "#16a34a", harness: { name: "OpenClaw", url: "https://harness-hub-harness-leaderboard.hf.space" }, note: ["Open source; HF #1 CP index ($0.26/trial)", "開源；HF 榜 CP 值並列 #1（單次 $0.26）"] },
-    { owner: "Agentic AI Foundation", color: "#16a34a", harness: { name: "Goose", url: "https://github.com/aaif-goose/goose" }, note: ["Open source (57k stars); Linux Foundation", "開源（5.7 萬星）；Linux Foundation"] },
-    { owner: "Cognition", color: "#64748b", harness: { name: "Devin", url: "https://devin.ai" }, note: ["CLI / Desktop (formerly Windsurf) / Cloud", "CLI／桌面（原 Windsurf）／雲端"] },
-    { owner: "JetBrains", color: "#64748b", harness: { name: "Junie (Air)", url: "https://junie.jetbrains.com" }, note: ["Moved into JetBrains Air after 2026-12-03", "2026-12-03 後移入 JetBrains Air"] },
-    { owner: "Warp", color: "#64748b", harness: { name: "Warp", url: "https://www.warp.dev" }, note: ["AI terminal; CLI / Desktop / Cloud", "AI 終端機；CLI／桌面／雲端"] },
-    { owner: "Kilo", color: "#16a34a", harness: { name: "Kilo Code", url: "https://kilo.ai" }, note: ["Open source; CLI / IDE / Desktop", "開源；CLI／IDE／桌面"] },
-    { owner: "Zoo Code", color: "#16a34a", harness: { name: "Zoo Code", url: "https://github.com/Zoo-Code-Org/Zoo-Code" }, note: ["Open source; community fork after Roo Code archived (May 2026)", "開源；Roo Code 2026-05 封存後的社群接續版"] },
-  ] },
+]
+
+// Coding agents without an LLM of their own (bring your own model or key), shown as their own table under the LLM families.
+export const INDEPENDENT_HARNESSES: readonly { name: string; owner: string; color: string; url: string; note: Text }[] = [
+  { name: "GitHub Copilot", owner: "GitHub", color: "#64748b", url: "https://github.com/features/copilot", note: ["CLI / IDE / Desktop / Cloud; HF #1 resolve rate (53.2%)", "CLI／IDE／桌面／雲端；HF 榜解題率並列 #1（53.2%）"] },
+  { name: "OpenCode", owner: "Anomaly", color: "#16a34a", url: "https://opencode.ai", note: ["Open source (232k stars); HF #1 resolve rate & CP", "開源（23.2 萬星）；HF 榜解題率與 CP 雙前段"] },
+  { name: "Cline", owner: "Cline", color: "#16a34a", url: "https://cline.bot", note: ["Open source (72k stars); CLI / IDE / Desktop", "開源（7.2 萬星）；CLI／IDE／桌面"] },
+  { name: "OpenHands", owner: "OpenHands", color: "#16a34a", url: "https://openhands.dev", note: ["Open source (95k stars); HF #1 CP index", "開源（9.5 萬星）；HF 榜 CP 值 #1"] },
+  { name: "Pi", owner: "Earendil", color: "#16a34a", url: "https://pi.dev", note: ["Open source (126k stars); minimal CLI", "開源（12.6 萬星）；極簡 CLI"] },
+  { name: "OpenClaw", owner: "OpenClaw", color: "#16a34a", url: "https://harness-hub-harness-leaderboard.hf.space", note: ["Open source; HF #1 CP index ($0.26/trial)", "開源；HF 榜 CP 值並列 #1（單次 $0.26）"] },
+  { name: "Goose", owner: "Agentic AI Foundation", color: "#16a34a", url: "https://github.com/aaif-goose/goose", note: ["Open source (57k stars); Linux Foundation", "開源（5.7 萬星）；Linux Foundation"] },
+  { name: "Devin", owner: "Cognition", color: "#64748b", url: "https://devin.ai", note: ["CLI / Desktop (formerly Windsurf) / Cloud", "CLI／桌面（原 Windsurf）／雲端"] },
+  { name: "Junie (Air)", owner: "JetBrains", color: "#64748b", url: "https://junie.jetbrains.com", note: ["Moved into JetBrains Air after 2026-12-03", "2026-12-03 後移入 JetBrains Air"] },
+  { name: "Warp", owner: "Warp", color: "#64748b", url: "https://www.warp.dev", note: ["AI terminal; CLI / Desktop / Cloud", "AI 終端機；CLI／桌面／雲端"] },
+  { name: "Kilo Code", owner: "Kilo", color: "#16a34a", url: "https://kilo.ai", note: ["Open source; CLI / IDE / Desktop", "開源；CLI／IDE／桌面"] },
+  { name: "Zoo Code", owner: "Zoo Code", color: "#16a34a", url: "https://github.com/Zoo-Code-Org/Zoo-Code", note: ["Open source; community fork after Roo Code archived (May 2026)", "開源；Roo Code 2026-05 封存後的社群接續版"] },
 ]
 
 // color tints the owner cell: the site's own agent colors for model vendors, AWS orange as in CLOUD_PLATFORMS, else the group color.

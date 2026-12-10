@@ -153,6 +153,8 @@
   "harness_lb_version": "Version",
   "llm_families": "Major LLMs: country, openness and chips",
   "llm_families_note": "Criterion: a score of 25 or more on the Artificial Analysis Intelligence Index v5 (2026-12-08). Grouped by country and openness; open means downloadable weights, and restricted licenses are marked partly open. Hosting follows the cloud table above; chips follow each owner's statements or press reports.",
+  "independent_harnesses": "Independent harnesses (no LLM of their own)",
+  "independent_harnesses_note": "Coding agents from companies without their own model family: bring your own model or API key (BYOK). Split out of the LLM table above, which lists model families only.",
   "llm_models": "Models",
   "llm_harness": "Own harness",
   "llm_hosts": "Hosted on",

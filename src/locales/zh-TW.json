@@ -153,6 +153,8 @@
   "harness_lb_version": "版本",
   "llm_families": "主要 LLM：國家、開閉源與晶片",
   "llm_families_note": "入選標準：Artificial Analysis Intelligence Index v5 分數 25 以上（2026-12-08）。依國家與開閉源分組；開源指可下載權重，授權有限制者標「部分開源」。上架平台取自上方雲端平台表；晶片依各家公告或媒體報導。",
+  "independent_harnesses": "獨立 Harness（無自有 LLM）",
+  "independent_harnesses_note": "沒有自家模型的公司所做的程式代理，自帶模型或 API key（BYOK）使用。上方 LLM 表只列模型家族，這些另外列在這裡。",
   "llm_models": "模型",
   "llm_harness": "自家 Harness",
   "llm_hosts": "上架雲端平台",
