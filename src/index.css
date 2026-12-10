@@ -1257,6 +1257,71 @@ h2 {
   min-width: 10.5rem;
 }
 
+/* Cloud rows past the top five: collapsed to zero height, opened like an accordion. */
+.reference-cloud .cloud-more td {
+  transition: padding-block 240ms ease, border-bottom-width 240ms ease;
+}
+
+.reference-cloud .cloud-more:not(.open) td {
+  padding-block: 0;
+  border-bottom-width: 0;
+}
+
+.reference-cloud tbody:has(+ .cloud-more:not(.open)) tr:last-child td {
+  border-bottom-color: transparent;
+}
+
+.collapse-cell {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 240ms ease, opacity 240ms ease;
+}
+
+/* Clip only vertically: a horizontal clip would let the auto-sized columns shrink below the content. */
+.collapse-cell > div {
+  min-height: 0;
+  overflow-x: visible;
+  overflow-y: clip;
+}
+
+.cloud-more:not(.open) .collapse-cell {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.see-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: -6px 2px 8px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  color: var(--muted);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  transition: color 140ms ease;
+}
+
+.see-more:hover {
+  color: var(--ink);
+}
+
+.see-more:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.see-more-chev {
+  width: 16px;
+  height: 16px;
+  transition: transform 240ms ease;
+}
+
+.see-more[aria-expanded="true"] .see-more-chev {
+  transform: rotate(180deg);
+}
+
 .model-tags {
   display: flex;
   flex-wrap: wrap;
@@ -1576,7 +1641,11 @@ h2 {
   .foot a,
   .table-wrap a,
   .key-share-sources a,
-  .guidance-sources summary {
+  .guidance-sources summary,
+  .reference-cloud .cloud-more td,
+  .collapse-cell,
+  .see-more,
+  .see-more-chev {
     transition: none;
   }
 }

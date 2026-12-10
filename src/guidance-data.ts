@@ -115,19 +115,17 @@ export const EFFORT_GUIDANCE = ([
 }))
 
 // cloud is the provider's own cloud brand (Google Cloud, Microsoft Azure, Oracle Cloud Infrastructure), used for the LLM table's hosting tags.
-// Generative LLM families each cloud platform's own catalog lists (read 2026-12-08); media models such as Wan are out of scope. major marks the five families this site compares.
-export const CLOUD_PLATFORMS: readonly { owner: string; cloud: string; color: string; platform: string; url: string; note?: Text; models: readonly { name: string; major?: true; preview?: true }[] }[] = [
+// Generative LLM families each cloud platform's own catalog lists (read 2026-12-08; CoreWeave, Anthropic, OpenAI read 2026-12-10); media models such as Wan are out of scope. major marks the five families this site compares.
+// Rows follow the Synergy Research Q3 2026 cloud market-share order: AWS 26%, Microsoft 19%, Google 16% from Synergy's own release; Alibaba and Oracle (about 4% each)
+// and CoreWeave and Anthropic (about 2% each) from secondary reports of Synergy's chart; SpaceX/SI and OpenAI are named by Synergy without a share.
+// The first CLOUD_TOP rows show by default; firstParty platforms serve only their owner's own family, so the LLM table's hosting column skips them.
+export const CLOUD_TOP = 5
+export const CLOUD_PLATFORMS: readonly { owner: string; cloud: string; color: string; platform: string; url: string; firstParty?: true; note?: Text; models: readonly { name: string; major?: true; preview?: true }[] }[] = [
   { owner: "AWS", cloud: "AWS", color: "#FF9900", platform: "Amazon Bedrock", url: "https://docs.aws.amazon.com/bedrock/latest/userguide/model-cards.html",
     note: ["Titan now offers embedding models only, so it is left out", "Titan 現僅剩 embedding 模型，未列入"], models: [
     { name: "Claude", major: true }, { name: "GPT", major: true }, { name: "Grok", major: true },
     { name: "gpt-oss" }, { name: "Gemma" }, { name: "Llama" }, { name: "Mistral" }, { name: "DeepSeek" }, { name: "Qwen" },
     { name: "Command" }, { name: "Kimi" }, { name: "GLM" }, { name: "MiniMax" }, { name: "Nova" }, { name: "Nemotron" }, { name: "Palmyra" },
-  ] },
-  { owner: "Google", cloud: "Google Cloud", color: "#4285F4", platform: "Vertex AI", url: "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/partner-models/use-partner-models",
-    note: ["Official docs now call it the Gemini platform", "官方文件現稱 Gemini platform"], models: [
-    { name: "Gemini", major: true }, { name: "Claude", major: true }, { name: "GPT", major: true, preview: true },
-    { name: "Grok", major: true }, { name: "Muse", major: true, preview: true },
-    { name: "Mistral" }, { name: "Jamba", preview: true },
   ] },
   { owner: "Microsoft", cloud: "Azure", color: "#0078D4", platform: "Microsoft Foundry", url: "https://learn.microsoft.com/en-us/azure/ai-foundry/foundry-models/concepts/models-from-partners",
     note: ["Formerly Azure AI Foundry", "原 Azure AI Foundry"], models: [
@@ -135,12 +133,35 @@ export const CLOUD_PLATFORMS: readonly { owner: string; cloud: string; color: st
     { name: "gpt-oss" }, { name: "Llama" }, { name: "Mistral" }, { name: "DeepSeek" }, { name: "Command" }, { name: "Kimi" },
     { name: "MAI" }, { name: "Phi" },
   ] },
+  { owner: "Google", cloud: "Google Cloud", color: "#4285F4", platform: "Vertex AI", url: "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/partner-models/use-partner-models",
+    note: ["Official docs now call it the Gemini platform", "官方文件現稱 Gemini platform"], models: [
+    { name: "Gemini", major: true }, { name: "Claude", major: true }, { name: "GPT", major: true, preview: true },
+    { name: "Grok", major: true }, { name: "Muse", major: true, preview: true },
+    { name: "Mistral" }, { name: "Jamba", preview: true },
+  ] },
+  { owner: "Alibaba", cloud: "Alibaba Cloud", color: "#FF6A00", platform: "Model Studio", url: "https://www.alibabacloud.com/help/en/model-studio/models", models: [
+    { name: "Qwen" }, { name: "DeepSeek" }, { name: "Kimi" }, { name: "GLM" }, { name: "MiniMax" },
+  ] },
   { owner: "Oracle", cloud: "OCI", color: "#C74634", platform: "OCI Generative AI", url: "https://docs.oracle.com/en-us/iaas/Content/generative-ai/pretrained-models.htm", models: [
     { name: "Gemini", major: true }, { name: "Grok", major: true },
     { name: "gpt-oss" }, { name: "Llama" }, { name: "Command" },
   ] },
-  { owner: "Alibaba", cloud: "Alibaba Cloud", color: "#FF6A00", platform: "Model Studio", url: "https://www.alibabacloud.com/help/en/model-studio/models", models: [
-    { name: "Qwen" }, { name: "DeepSeek" }, { name: "Kimi" }, { name: "GLM" }, { name: "MiniMax" },
+  { owner: "CoreWeave", cloud: "CoreWeave", color: "#64748b", platform: "Serverless Inference", url: "https://docs.coreweave.com/guides/inference/models/",
+    note: ["Mainly a GPU cloud; Serverless Inference serves open-weight models only", "以 GPU 雲為主；Serverless Inference 只提供開放權重模型"], models: [
+    { name: "gpt-oss" }, { name: "Gemma" }, { name: "Llama" }, { name: "DeepSeek" }, { name: "Qwen" }, { name: "Kimi" },
+    { name: "GLM" }, { name: "MiniMax" }, { name: "Nemotron" }, { name: "Granite" },
+  ] },
+  { owner: "Anthropic", cloud: "Anthropic", color: "#d97757", platform: "Claude API", url: "https://platform.claude.com/docs/en/about-claude/models/overview", firstParty: true,
+    note: ["First-party platform: Claude only", "自家平台，只提供 Claude"], models: [
+    { name: "Claude", major: true },
+  ] },
+  { owner: "SpaceX", cloud: "SpaceX", color: "var(--brand-grok)", platform: "xAI API", url: "https://docs.x.ai/docs/models", firstParty: true,
+    note: ["Its cloud revenue is mainly Colossus compute rental; the model API serves Grok only", "雲端營收主要是 Colossus 算力出租；模型 API 只提供自家 Grok"], models: [
+    { name: "Grok", major: true },
+  ] },
+  { owner: "OpenAI", cloud: "OpenAI", color: "#10a37f", platform: "OpenAI API", url: "https://developers.openai.com/api/docs/models", firstParty: true,
+    note: ["First-party platform: GPT only; gpt-oss is listed as downloadable open weights", "自家平台，只提供 GPT；gpt-oss 列為可下載的開放權重"], models: [
+    { name: "GPT", major: true },
   ] },
 ]
 
@@ -161,6 +182,8 @@ export const AI_GATEWAY_GROUPS: readonly { id: "hosted" | "selfhosted" | "localp
     { name: "Bifrost", maker: "Maxim AI", url: "https://github.com/maximhq/bifrost", basis: ["10.3k stars (Apache 2.0)", "1.03 萬星（Apache 2.0）"], note: ["Low-latency Go binary with routing, budgets & MCP", "Go 單一二進位檔、極低延遲，整合路由與 MCP"] },
   ] },
   { id: "localproxy", color: "#d97757", gateways: [
+    // CC Switch added 2026-12-10: a desktop config manager rather than a proxy, the same local layer between coding agents and providers.
+    { name: "CC Switch", maker: "farion1231", url: "https://github.com/farion1231/cc-switch", basis: ["160.2k stars (MIT)", "16.02 萬星（MIT）"], note: ["Desktop app managing providers, MCP servers and skills for Claude Code, Codex, OpenCode and more", "桌面 App，集中管理 Claude Code、Codex、OpenCode 等的供應商、MCP 與 skills"] },
     { name: "CLIProxyAPI", maker: "router-for-me", url: "https://github.com/router-for-me/CLIProxyAPI", basis: ["60.3k stars", "6.03 萬星"], note: ["Local proxy turning CLI subscriptions into OpenAI/Claude APIs (ToS gray area)", "把 CLI 訂閱轉成本機 API（屬部分廠商 ToS 灰區）"] },
     { name: "Magpie", maker: "yetone", url: "https://github.com/yetone/magpie", basis: ["46.9k stars", "4.69 萬星"], note: ["Pools Claude/Codex/Copilot/Gemini subscriptions with quota-aware failover (ToS gray area)", "集中管理多家訂閱額度並自動切換（屬部分廠商 ToS 灰區）"] },
     { name: "Claude Code Router (ccr)", maker: "musistudio", url: "https://github.com/musistudio/claude-code-router", basis: ["38.5k stars (MIT)", "3.85 萬星（MIT）"], note: ["Routes Claude Code requests to third-party or local models", "把 Claude Code 請求路由到第三方或地端模型"] },

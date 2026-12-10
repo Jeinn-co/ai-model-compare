@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react"
+import { useState, type CSSProperties, type ReactNode } from "react"
 import { providerById, type ProviderId, type Row } from "./bench"
 import type { Translate } from "./language"
 import { AGENT_MARKS, MARK_PATHS } from "./logos"
@@ -13,7 +13,7 @@ import metaAiColor from "./assets/marks/metaai-color.svg"
 import museColor from "./assets/marks/muse-color.svg"
 import openaiMark from "./assets/marks/openai.svg"
 
-import { AI_GATEWAY_GROUPS, CLOUD_PLATFORMS, DAILY_CHOICES, GUIDANCE, HARNESS_GROUPS, KEY_SHARE, LLM_GROUPS, CLI_TERMS, EFFORT_GUIDANCE, RESIDENT_AGENTS, PLAN_LINKS, ESTIMATED_MEDIUM, PRICES, SOURCES, type Text, type Line, type Price } from "./guidance-data"
+import { AI_GATEWAY_GROUPS, CLOUD_PLATFORMS, CLOUD_TOP, DAILY_CHOICES, GUIDANCE, HARNESS_GROUPS, KEY_SHARE, LLM_GROUPS, CLI_TERMS, EFFORT_GUIDANCE, RESIDENT_AGENTS, PLAN_LINKS, ESTIMATED_MEDIUM, PRICES, SOURCES, type Text, type Line, type Price } from "./guidance-data"
 
 // A 24x24 mark: a full-colour image, or a single path (monochrome marks follow the text colour).
 type MarkProps = { src: string; adaptive?: boolean } | { d: string; color?: string; viewBox?: string; width?: number; adaptive?: boolean }
@@ -382,8 +382,37 @@ export function ResidentAgents({ t }: { t: Translate }) {
 }
 
 // Which model families each major cloud platform resells; the five compared families are set in bold.
+// The top CLOUD_TOP platforms show by default; the rest open below them like an accordion.
 export function CloudPlatforms({ t }: { t: Translate }) {
   const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
+  const [open, setOpen] = useState(false)
+  const extra = CLOUD_PLATFORMS.length - CLOUD_TOP
+  const row = (cloud: (typeof CLOUD_PLATFORMS)[number], collapsible: boolean) => {
+    // Collapsible rows wrap each cell's content so the height can animate from zero.
+    const cell = (content: ReactNode) => (collapsible ? <div className="collapse-cell"><div>{content}</div></div> : content)
+    return (
+      <tr key={cloud.platform}>
+        <td className="cloud-vendor" style={{ "--brand": cloud.color } as CSSProperties}>
+          {cell(<span className="cloud-vendor-name">{cloud.owner}</span>)}
+        </td>
+        <td>
+          {cell(<a href={cloud.url} target="_blank" rel="noopener noreferrer">{cloud.platform}</a>)}
+        </td>
+        <td className="tags-cell">
+          {cell(
+            <span className="model-tags">
+              {cloud.models.map((model) => (
+                <span key={model.name} className={model.major ? "model-tag major" : "model-tag"}>
+                  {model.name}{model.preview && ` (${t("cloud_preview")})`}
+                </span>
+              ))}
+            </span>,
+          )}
+        </td>
+        <td className="minor">{cell(cloud.note && say(cloud.note))}</td>
+      </tr>
+    )
+  }
   return (
     <section className="arena guidance" aria-labelledby="cloud-title">
       <div className="arena-head">
@@ -402,30 +431,20 @@ export function CloudPlatforms({ t }: { t: Translate }) {
               <th>{t("harness_note")}</th>
             </tr>
           </thead>
-          <tbody>
-            {CLOUD_PLATFORMS.map((row) => (
-              <tr key={row.platform}>
-                <td className="cloud-vendor" style={{ "--brand": row.color } as CSSProperties}>
-                  <span className="cloud-vendor-name">{row.owner}</span>
-                </td>
-                <td>
-                  <a href={row.url} target="_blank" rel="noopener noreferrer">{row.platform}</a>
-                </td>
-                <td className="tags-cell">
-                  <span className="model-tags">
-                    {row.models.map((model) => (
-                      <span key={model.name} className={model.major ? "model-tag major" : "model-tag"}>
-                        {model.name}{model.preview && ` (${t("cloud_preview")})`}
-                      </span>
-                    ))}
-                  </span>
-                </td>
-                <td className="minor">{row.note && say(row.note)}</td>
-              </tr>
-            ))}
+          <tbody>{CLOUD_PLATFORMS.slice(0, CLOUD_TOP).map((cloud) => row(cloud, false))}</tbody>
+          <tbody id="cloud-more" className={open ? "cloud-more open" : "cloud-more"} inert={!open}>
+            {CLOUD_PLATFORMS.slice(CLOUD_TOP).map((cloud) => row(cloud, true))}
           </tbody>
         </table>
       </div>
+      {extra > 0 && (
+        <button type="button" className="see-more" aria-expanded={open} aria-controls="cloud-more" onClick={() => setOpen((value) => !value)}>
+          {t(open ? "cloud_see_less" : "cloud_see_more", { n: extra })}
+          <svg className="see-more-chev" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      )}
     </section>
   )
 }
@@ -653,7 +672,7 @@ export function LlmFamilies({ t }: { t: Translate }) {
                   <td className="tags-cell">
                     {row.model ? (
                       <span className="model-tags">
-                        {CLOUD_PLATFORMS.filter((cloud) => cloud.models.some((model) => model.name === row.model)).map((cloud) => (
+                        {CLOUD_PLATFORMS.filter((cloud) => !cloud.firstParty && cloud.models.some((model) => model.name === row.model)).map((cloud) => (
                           <span key={cloud.platform} className="model-tag">{cloud.cloud}</span>
                         ))}
                       </span>
