@@ -211,7 +211,7 @@ export const LLM_GROUPS: readonly { id: string; flag?: "us" | "cn" | "fr"; count
 ]
 
 // color tints the owner cell: the site's own agent colors for model vendors, AWS orange as in CLOUD_PLATFORMS, else the group color.
-// Agent harnesses that pass the criterion: Stack Overflow Developer Survey 2026 coding-agent usage of 2% or more, 50k+ GitHub stars for open source, or a model vendor's own tool (checked 2026-12-10).
+// Agent harnesses that pass the criterion: Stack Overflow Developer Survey 2026 coding-agent usage of 2% or more, 50k+ GitHub stars for open source, or a model vendor's own tool; tools without a release in the last 90 days are dropped (checked 2026-12-10).
 // Surfaces follow each official page; basis shows the figure each row qualifies on; author is the repo's lead person where one leads it.
 export type HarnessSurface = "cli" | "ide" | "desktop" | "cloud"
 export const HARNESS_GROUPS: readonly { id: "own-llm" | "byok-open" | "byok-platform"; color: string; harnesses: readonly { name: string; maker: string; author?: string; color?: string; url: string; surfaces: readonly HarnessSurface[]; multiModel?: true; basis: Text; note?: Text }[] }[] = [
@@ -222,11 +222,12 @@ export const HARNESS_GROUPS: readonly { id: "own-llm" | "byok-open" | "byok-plat
     { name: "Antigravity", color: "#3186ff", maker: "Google", url: "https://antigravity.google", surfaces: ["cli", "ide", "desktop"], multiModel: true, basis: ["SO 2026: 16.0%", "SO 2026：16.0%"], note: ["CLI took over from Gemini CLI for individual users on 2026-06-18", "CLI 於 2026-06-18 起接替個人用戶的 Gemini CLI"] },
     { name: "Muse Code", color: "#9553ff", maker: "Meta", url: "https://dev.meta.ai/products/muse-code/", surfaces: ["cli"], basis: ["Model vendor's own tool", "模型廠商自家工具"] },
     { name: "Kiro", color: "#FF9900", maker: "AWS", url: "https://kiro.dev", surfaces: ["cli", "desktop", "cloud"], multiModel: true, basis: ["SO 2026: 3.9% (as Amazon Q Developer)", "SO 2026：3.9%（Amazon Q Developer 名義）"] },
+    { name: "Mistral Vibe", color: "#fa520f", maker: "Mistral AI", url: "https://mistral.ai/products/vibe", surfaces: ["cli", "ide", "desktop", "cloud"], basis: ["SO 2026: 3.2%", "SO 2026：3.2%"], note: ["Formerly Le Chat; the CLI is open source (Apache 2.0)", "原 Le Chat；CLI 開源（Apache 2.0）"] },
   ] },
   { id: "byok-open", color: "#16a34a", harnesses: [
     { name: "OpenClaw", maker: "OpenClaw", url: "https://openclaw.ai", surfaces: ["cli", "desktop"], multiModel: true, basis: ["396k stars", "39.6 萬星"], note: ["HF #1 CP index ($0.26/trial)", "HF 榜 CP 值並列 #1（單次 $0.26）"] },
     { name: "OpenCode", maker: "Anomaly", url: "https://opencode.ai", surfaces: ["cli", "ide", "desktop"], multiModel: true, basis: ["SO 2026: 13.6%; 232k stars", "SO 2026：13.6%；23.2 萬星"], note: ["HF #1 resolve rate & CP", "HF 榜解題率與 CP 雙前段"] },
-    { name: "Pi", maker: "Earendil", author: "Mario Zechner", url: "https://pi.dev", surfaces: ["cli"], multiModel: true, basis: ["126k stars", "12.6 萬星"] },
+    { name: "Pi", maker: "Earendil", author: "Mario Zechner", url: "https://pi.dev", surfaces: ["cli"], multiModel: true, basis: ["SO 2026: 4.4%; 126k stars", "SO 2026：4.4%；12.6 萬星"] },
     { name: "OpenHands", maker: "OpenHands", url: "https://openhands.dev", surfaces: ["cli", "cloud"], multiModel: true, basis: ["95k stars", "9.5 萬星"], note: ["HF #1 CP index", "HF 榜 CP 值 #1"] },
     { name: "Cline", maker: "Cline", url: "https://cline.bot", surfaces: ["cli", "ide", "desktop"], multiModel: true, basis: ["SO 2026: 4.5%; 72k stars", "SO 2026：4.5%；7.2 萬星"] },
     { name: "Goose", maker: "Agentic AI Foundation", author: "Linux Foundation", url: "https://github.com/aaif-goose/goose", surfaces: ["cli", "desktop"], multiModel: true, basis: ["57k stars", "5.7 萬星"] },

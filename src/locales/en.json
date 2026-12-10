@@ -125,7 +125,7 @@
   "gateway_group_selfhosted": "Open-source API gateways (10k+ stars)",
   "gateway_group_localproxy": "Local gateways and config managers (10k+ stars; mind ToS risk for subscription pools)",
   "harnesses": "Major AI coding agent harnesses",
-  "harnesses_note": "A harness is the runtime around a model that runs tool calls and manages permissions and context. Grouped by whether the maker has its own LLM. Criterion: 2% or more usage in the Stack Overflow Developer Survey 2026, 50k+ GitHub stars for open source, or a model vendor's own tool. Surfaces follow each official page (checked 2026-12-10).",
+  "harnesses_note": "A harness is the runtime around a model that runs tool calls and manages permissions and context. Grouped by whether the maker has its own LLM. Criterion: 2% or more usage in the Stack Overflow Developer Survey 2026, 50k+ GitHub stars for open source, or a model vendor's own tool; tools without a release in the last 90 days are left out. Surfaces follow each official page (checked 2026-12-10).",
   "harness_maker": "Owner",
   "harness_name": "Tool",
   "harness_surfaces": "Surfaces",
