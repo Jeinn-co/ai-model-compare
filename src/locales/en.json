@@ -162,7 +162,7 @@
   "llm_closed": "Closed",
   "llm_open": "Open weights",
   "llm_chips": "Chips",
-  "resident_vendor": "Vendor",
+  "resident_vendor": "Owner",
   "resident_agent": "AI personal assistant",
   "resident_brand": "AI name",
   "resident_status": "Status (checked 2026-12-08)",

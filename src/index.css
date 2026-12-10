@@ -1121,10 +1121,6 @@ h2 {
   white-space: nowrap;
 }
 
-.guidance-efforts td.cloud-vendor a {
-  font-weight: 600;
-}
-
 .owner-name {
   color: var(--ink);
   white-space: nowrap;
