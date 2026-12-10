@@ -210,47 +210,33 @@ export const LLM_GROUPS: readonly { id: string; flag?: "us" | "cn" | "fr"; count
   ] },
 ]
 
-// Coding agents without an LLM of their own (bring your own model or key), shown as their own table under the LLM families.
-export const INDEPENDENT_HARNESSES: readonly { name: string; owner: string; color: string; url: string; note: Text }[] = [
-  { name: "GitHub Copilot", owner: "GitHub", color: "#64748b", url: "https://github.com/features/copilot", note: ["CLI / IDE / Desktop / Cloud; HF #1 resolve rate (53.2%)", "CLI／IDE／桌面／雲端；HF 榜解題率並列 #1（53.2%）"] },
-  { name: "OpenCode", owner: "Anomaly", color: "#16a34a", url: "https://opencode.ai", note: ["Open source (232k stars); HF #1 resolve rate & CP", "開源（23.2 萬星）；HF 榜解題率與 CP 雙前段"] },
-  { name: "Cline", owner: "Cline", color: "#16a34a", url: "https://cline.bot", note: ["Open source (72k stars); CLI / IDE / Desktop", "開源（7.2 萬星）；CLI／IDE／桌面"] },
-  { name: "OpenHands", owner: "OpenHands", color: "#16a34a", url: "https://openhands.dev", note: ["Open source (95k stars); HF #1 CP index", "開源（9.5 萬星）；HF 榜 CP 值 #1"] },
-  { name: "Pi", owner: "Earendil", color: "#16a34a", url: "https://pi.dev", note: ["Open source (126k stars); minimal CLI", "開源（12.6 萬星）；極簡 CLI"] },
-  { name: "OpenClaw", owner: "OpenClaw", color: "#16a34a", url: "https://harness-hub-harness-leaderboard.hf.space", note: ["Open source; HF #1 CP index ($0.26/trial)", "開源；HF 榜 CP 值並列 #1（單次 $0.26）"] },
-  { name: "Goose", owner: "Agentic AI Foundation", color: "#16a34a", url: "https://github.com/aaif-goose/goose", note: ["Open source (57k stars); Linux Foundation", "開源（5.7 萬星）；Linux Foundation"] },
-  { name: "Devin", owner: "Cognition", color: "#64748b", url: "https://devin.ai", note: ["CLI / Desktop (formerly Windsurf) / Cloud", "CLI／桌面（原 Windsurf）／雲端"] },
-  { name: "Junie (Air)", owner: "JetBrains", color: "#64748b", url: "https://junie.jetbrains.com", note: ["Moved into JetBrains Air after 2026-12-03", "2026-12-03 後移入 JetBrains Air"] },
-  { name: "Warp", owner: "Warp", color: "#64748b", url: "https://www.warp.dev", note: ["AI terminal; CLI / Desktop / Cloud", "AI 終端機；CLI／桌面／雲端"] },
-  { name: "Kilo Code", owner: "Kilo", color: "#16a34a", url: "https://kilo.ai", note: ["Open source; CLI / IDE / Desktop", "開源；CLI／IDE／桌面"] },
-  { name: "Zoo Code", owner: "Zoo Code", color: "#16a34a", url: "https://github.com/Zoo-Code-Org/Zoo-Code", note: ["Open source; community fork after Roo Code archived (May 2026)", "開源；Roo Code 2026-05 封存後的社群接續版"] },
-]
-
 // color tints the owner cell: the site's own agent colors for model vendors, AWS orange as in CLOUD_PLATFORMS, else the group color.
-// Agent harnesses that pass the criterion: Stack Overflow Developer Survey 2026 coding-agent usage of 2% or more, 50k+ GitHub stars for open source, or a model vendor's own tool (checked 2026-12-08).
+// Agent harnesses that pass the criterion: Stack Overflow Developer Survey 2026 coding-agent usage of 2% or more, 50k+ GitHub stars for open source, or a model vendor's own tool (checked 2026-12-10).
 // Surfaces follow each official page; basis shows the figure each row qualifies on; author is the repo's lead person where one leads it.
 export type HarnessSurface = "cli" | "ide" | "desktop" | "cloud"
-export const HARNESS_GROUPS: readonly { id: "vendor" | "open" | "platform"; color: string; harnesses: readonly { name: string; maker: string; author?: string; color?: string; url: string; surfaces: readonly HarnessSurface[]; multiModel?: true; basis: Text; note?: Text }[] }[] = [
-  { id: "vendor", color: "#64748b", harnesses: [
+export const HARNESS_GROUPS: readonly { id: "own-llm" | "byok-open" | "byok-platform"; color: string; harnesses: readonly { name: string; maker: string; author?: string; color?: string; url: string; surfaces: readonly HarnessSurface[]; multiModel?: true; basis: Text; note?: Text }[] }[] = [
+  { id: "own-llm", color: "#64748b", harnesses: [
     { name: "Claude Code", color: "#d97757", maker: "Anthropic", url: "https://code.claude.com/docs", surfaces: ["cli", "ide", "desktop", "cloud"], basis: ["SO 2026: 65.5%", "SO 2026：65.5%"] },
     { name: "Codex", color: "#10a37f", maker: "OpenAI", url: "https://openai.com/codex", surfaces: ["cli", "ide", "desktop", "cloud"], basis: ["SO 2026: 29.5%", "SO 2026：29.5%"] },
     { name: "Grok Build", color: "var(--brand-grok)", maker: "SpaceX", url: "https://cursor.com", surfaces: ["cli", "desktop", "cloud"], multiModel: true, basis: ["SO 2026: 25.5% (as Cursor)", "SO 2026：25.5%（Cursor 名義）"], note: ["Formerly Cursor", "原 Cursor"] },
     { name: "Antigravity", color: "#3186ff", maker: "Google", url: "https://antigravity.google", surfaces: ["cli", "ide", "desktop"], multiModel: true, basis: ["SO 2026: 16.0%", "SO 2026：16.0%"], note: ["CLI took over from Gemini CLI for individual users on 2026-06-18", "CLI 於 2026-06-18 起接替個人用戶的 Gemini CLI"] },
     { name: "Muse Code", color: "#9553ff", maker: "Meta", url: "https://dev.meta.ai/products/muse-code/", surfaces: ["cli"], basis: ["Model vendor's own tool", "模型廠商自家工具"] },
+    { name: "Kiro", color: "#FF9900", maker: "AWS", url: "https://kiro.dev", surfaces: ["cli", "desktop", "cloud"], multiModel: true, basis: ["SO 2026: 3.9% (as Amazon Q Developer)", "SO 2026：3.9%（Amazon Q Developer 名義）"] },
   ] },
-  { id: "open", color: "#16a34a", harnesses: [
-    { name: "OpenCode", maker: "Anomaly", url: "https://opencode.ai", surfaces: ["cli", "ide", "desktop"], multiModel: true, basis: ["SO 2026: 13.6%; 232k stars", "SO 2026：13.6%；23.2 萬星"] },
+  { id: "byok-open", color: "#16a34a", harnesses: [
+    { name: "OpenClaw", maker: "OpenClaw", url: "https://openclaw.ai", surfaces: ["cli", "desktop"], multiModel: true, basis: ["396k stars", "39.6 萬星"], note: ["HF #1 CP index ($0.26/trial)", "HF 榜 CP 值並列 #1（單次 $0.26）"] },
+    { name: "OpenCode", maker: "Anomaly", url: "https://opencode.ai", surfaces: ["cli", "ide", "desktop"], multiModel: true, basis: ["SO 2026: 13.6%; 232k stars", "SO 2026：13.6%；23.2 萬星"], note: ["HF #1 resolve rate & CP", "HF 榜解題率與 CP 雙前段"] },
     { name: "Pi", maker: "Earendil", author: "Mario Zechner", url: "https://pi.dev", surfaces: ["cli"], multiModel: true, basis: ["126k stars", "12.6 萬星"] },
-    { name: "OpenHands", maker: "OpenHands", url: "https://openhands.dev", surfaces: ["cli", "cloud"], multiModel: true, basis: ["95k stars", "9.5 萬星"] },
+    { name: "OpenHands", maker: "OpenHands", url: "https://openhands.dev", surfaces: ["cli", "cloud"], multiModel: true, basis: ["95k stars", "9.5 萬星"], note: ["HF #1 CP index", "HF 榜 CP 值 #1"] },
     { name: "Cline", maker: "Cline", url: "https://cline.bot", surfaces: ["cli", "ide", "desktop"], multiModel: true, basis: ["SO 2026: 4.5%; 72k stars", "SO 2026：4.5%；7.2 萬星"] },
     { name: "Goose", maker: "Agentic AI Foundation", author: "Linux Foundation", url: "https://github.com/aaif-goose/goose", surfaces: ["cli", "desktop"], multiModel: true, basis: ["57k stars", "5.7 萬星"] },
+    { name: "Kilo Code", maker: "Kilo", url: "https://kilo.ai", surfaces: ["cli", "ide", "desktop", "cloud"], multiModel: true, basis: ["SO 2026: 3.2%", "SO 2026：3.2%"] },
   ] },
-  { id: "platform", color: "#64748b", harnesses: [
-    { name: "GitHub Copilot", maker: "GitHub", url: "https://github.com/features/copilot", surfaces: ["cli", "ide", "desktop", "cloud"], multiModel: true, basis: ["SO 2026: 58.7%", "SO 2026：58.7%"], note: ["Includes Copilot Fusion auto multi-model router (TB 4.1 #1)", "內含 Copilot Fusion 多模型動態路由（TB 4.1 #1）"] },
+  { id: "byok-platform", color: "#64748b", harnesses: [
+    { name: "GitHub Copilot", maker: "GitHub", url: "https://github.com/features/copilot", surfaces: ["cli", "ide", "desktop", "cloud"], multiModel: true, basis: ["SO 2026: 58.7%", "SO 2026：58.7%"], note: ["Includes Copilot Fusion auto multi-model router (TB 4.1 #1); HF #1 resolve rate (53.2%)", "內含 Copilot Fusion 多模型動態路由（TB 4.1 #1）；HF 榜解題率並列 #1（53.2%）"] },
     { name: "Junie", maker: "JetBrains", url: "https://junie.jetbrains.com", surfaces: ["cli", "ide"], multiModel: true, basis: ["SO 2026: 12.8% (JetBrains AI)", "SO 2026：12.8%（JetBrains AI）"], note: ["The IDE plugin retired on 2026-12-03; Junie now runs inside Air", "IDE 外掛已於 2026-12-03 退場，改在 Air 內提供"] },
     { name: "Devin", maker: "Cognition", url: "https://devin.ai", surfaces: ["cli", "desktop", "cloud"], multiModel: true, basis: ["SO 2026: 6.5% (as Windsurf)", "SO 2026：6.5%（Windsurf 名義）"], note: ["Devin Desktop is the former Windsurf", "Devin Desktop 即原 Windsurf"] },
     { name: "Warp", maker: "Warp", url: "https://www.warp.dev", surfaces: ["cli", "desktop", "cloud"], multiModel: true, basis: ["SO 2026: 5.2%", "SO 2026：5.2%"] },
-    { name: "Kiro", color: "#FF9900", maker: "AWS", url: "https://kiro.dev", surfaces: ["cli", "desktop", "cloud"], multiModel: true, basis: ["SO 2026: 3.9% (as Amazon Q Developer)", "SO 2026：3.9%（Amazon Q Developer 名義）"] },
   ] },
 ]
 
