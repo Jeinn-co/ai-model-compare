@@ -240,6 +240,8 @@ export const HARNESS_GROUPS: readonly { id: "own-llm" | "byok-open" | "byok-plat
     { name: "Junie", maker: "JetBrains", url: "https://junie.jetbrains.com", surfaces: ["cli", "ide"], basis: ["SO 2026: 12.8% (JetBrains AI)", "SO 2026：12.8%（JetBrains AI）"], note: ["The IDE plugin retired on 2026-12-03; Junie now runs inside Air", "IDE 外掛已於 2026-12-03 退場，改在 Air 內提供"] },
     { name: "Devin", maker: "Cognition", url: "https://devin.ai", surfaces: ["cli", "desktop", "cloud"], basis: ["SO 2026: 6.5% (as Windsurf)", "SO 2026：6.5%（Windsurf 名義）"], note: ["Devin Desktop is the former Windsurf", "Devin Desktop 即原 Windsurf"] },
     { name: "Warp", maker: "Warp", url: "https://www.warp.dev", surfaces: ["cli", "desktop", "cloud"], basis: ["SO 2026: 5.2%", "SO 2026：5.2%"] },
+    { name: "Replit Agent", maker: "Replit", url: "https://replit.com/products/agent", surfaces: ["cloud"], basis: ["SO 2026: 2.3%", "SO 2026：2.3%"] },
+    { name: "Tabnine", maker: "Tricentis", url: "https://docs.tabnine.com", surfaces: ["cli", "ide"], basis: ["SO 2026: 2.1%", "SO 2026：2.1%"], note: ["Acquired by Tricentis on 2026-07-30 and still shipping; the CLI is built on OpenCode", "2026-07-30 被 Tricentis 收購，仍持續發版；CLI 以 OpenCode 為基礎"] },
   ] },
 ]
 
