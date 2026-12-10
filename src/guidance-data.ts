@@ -160,7 +160,6 @@ export const AI_GATEWAY_GROUPS: readonly { id: "hosted" | "selfhosted" | "localp
     { name: "OpenRouter", maker: "OpenRouter", url: "https://openrouter.ai", basis: ["Hosted router (~5.5% fee)", "託管路由（約 5.5% 手續費）"], note: ["600+ models, unified billing & automatic failover", "模型最全（600+）、單一帳單與自動備援"] },
     { name: "Vercel AI Gateway", maker: "Vercel", url: "https://vercel.com/ai-gateway", basis: ["Hosted (0% markup)", "託管路由（零加價）"], note: ["Native Next.js / Vercel AI SDK integration", "與 Next.js／Vercel AI SDK 原生整合"] },
     { name: "Cloudflare AI Gateway", maker: "Cloudflare", url: "https://developers.cloudflare.com/ai-gateway", basis: ["Cloud edge (BYOK free tier)", "雲端邊緣（BYOK 基本免費）"], note: ["Edge caching, rate limiting & analytics", "邊緣低延遲快取、限流與用量監控"] },
-    { name: "Portkey", maker: "Portkey", url: "https://github.com/Portkey-AI/gateway", basis: ["13.5k stars; BYOK platform", "1.35 萬星；BYOK 治理平台"], note: ["Enterprise guardrails, semantic cache & audit logs", "企業治理、guardrails、語意快取與稽核"] },
     { name: "HF Inference Providers", maker: "Hugging Face", url: "https://huggingface.co/docs/inference-providers", basis: ["Hosted open-weight router", "開源模型託管路由"], note: ["Backs Hugging Face Harness Leaderboard", "HF Harness Leaderboard 底層路由"] },
   ] },
   { id: "selfhosted", color: "#16a34a", gateways: [
