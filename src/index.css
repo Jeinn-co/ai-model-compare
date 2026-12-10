@@ -1289,22 +1289,36 @@ h2 {
   opacity: 0;
 }
 
+/* Same look as the toolbar's theme trigger, including its chevron. */
 .see-more {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  margin: -6px 2px 8px;
-  padding: 4px 6px;
-  border-radius: 4px;
-  color: var(--muted);
+  gap: 8px;
+  height: 38px;
+  margin: 12px 0 0;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
   font: inherit;
   font-size: 16px;
   font-weight: 500;
-  transition: color 140ms ease;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
-.see-more:hover {
-  color: var(--ink);
+.see-more:hover,
+.see-more[aria-expanded="true"] {
+  background: var(--sheet);
+  border-color: var(--line-strong);
+}
+
+.see-more:active {
+  background: var(--line);
 }
 
 .see-more:focus-visible {
@@ -1312,13 +1326,7 @@ h2 {
   outline-offset: 2px;
 }
 
-.see-more-chev {
-  width: 16px;
-  height: 16px;
-  transition: transform 240ms ease;
-}
-
-.see-more[aria-expanded="true"] .see-more-chev {
+.see-more[aria-expanded="true"] .toolbar-chev {
   transform: rotate(180deg);
 }
 
@@ -1644,8 +1652,7 @@ h2 {
   .guidance-sources summary,
   .reference-cloud .cloud-more td,
   .collapse-cell,
-  .see-more,
-  .see-more-chev {
+  .see-more {
     transition: none;
   }
 }

@@ -440,8 +440,8 @@ export function CloudPlatforms({ t }: { t: Translate }) {
       {extra > 0 && (
         <button type="button" className="see-more" aria-expanded={open} aria-controls="cloud-more" onClick={() => setOpen((value) => !value)}>
           {t(open ? "cloud_see_less" : "cloud_see_more", { n: extra })}
-          <svg className="see-more-chev" viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          <svg className="toolbar-chev" viewBox="0 0 10 10" aria-hidden="true">
+            <path d="M2 3.75l3 3 3-3" />
           </svg>
         </button>
       )}
@@ -672,7 +672,7 @@ export function LlmFamilies({ t }: { t: Translate }) {
                   <td className="tags-cell">
                     {row.model ? (
                       <span className="model-tags">
-                        {CLOUD_PLATFORMS.filter((cloud) => !cloud.firstParty && cloud.models.some((model) => model.name === row.model)).map((cloud) => (
+                        {CLOUD_PLATFORMS.filter((cloud) => cloud.models.some((model) => model.name === row.model)).map((cloud) => (
                           <span key={cloud.platform} className="model-tag">{cloud.cloud}</span>
                         ))}
                       </span>

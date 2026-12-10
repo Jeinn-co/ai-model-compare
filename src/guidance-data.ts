@@ -115,12 +115,12 @@ export const EFFORT_GUIDANCE = ([
 }))
 
 // cloud is the provider's own cloud brand (Google Cloud, Microsoft Azure, Oracle Cloud Infrastructure), used for the LLM table's hosting tags.
-// Generative LLM families each cloud platform's own catalog lists (read 2026-12-08; CoreWeave, Anthropic, OpenAI read 2026-12-10); media models such as Wan are out of scope. major marks the five families this site compares.
+// Generative LLM families each cloud platform's own catalog lists (read 2026-12-08; CoreWeave read 2026-12-10); media models such as Wan are out of scope. major marks the five families this site compares.
 // Rows follow the Synergy Research Q3 2026 cloud market-share order: AWS 26%, Microsoft 19%, Google 16% from Synergy's own release; Alibaba and Oracle (about 4% each)
-// and CoreWeave and Anthropic (about 2% each) from secondary reports of Synergy's chart; SpaceX/SI and OpenAI are named by Synergy without a share.
-// The first CLOUD_TOP rows show by default; firstParty platforms serve only their owner's own family, so the LLM table's hosting column skips them.
+// and CoreWeave (about 2%) from secondary reports of Synergy's chart. Platforms that serve only their owner's own models (Anthropic, SpaceX, OpenAI) are left out.
+// The first CLOUD_TOP rows show by default; the rest open under See more.
 export const CLOUD_TOP = 5
-export const CLOUD_PLATFORMS: readonly { owner: string; cloud: string; color: string; platform: string; url: string; firstParty?: true; note?: Text; models: readonly { name: string; major?: true; preview?: true }[] }[] = [
+export const CLOUD_PLATFORMS: readonly { owner: string; cloud: string; color: string; platform: string; url: string; note?: Text; models: readonly { name: string; major?: true; preview?: true }[] }[] = [
   { owner: "AWS", cloud: "AWS", color: "#FF9900", platform: "Amazon Bedrock", url: "https://docs.aws.amazon.com/bedrock/latest/userguide/model-cards.html",
     note: ["Titan now offers embedding models only, so it is left out", "Titan 現僅剩 embedding 模型，未列入"], models: [
     { name: "Claude", major: true }, { name: "GPT", major: true }, { name: "Grok", major: true },
@@ -150,18 +150,6 @@ export const CLOUD_PLATFORMS: readonly { owner: string; cloud: string; color: st
     note: ["Mainly a GPU cloud; Serverless Inference serves open-weight models only", "以 GPU 雲為主；Serverless Inference 只提供開放權重模型"], models: [
     { name: "gpt-oss" }, { name: "Gemma" }, { name: "Llama" }, { name: "DeepSeek" }, { name: "Qwen" }, { name: "Kimi" },
     { name: "GLM" }, { name: "MiniMax" }, { name: "Nemotron" }, { name: "Granite" },
-  ] },
-  { owner: "Anthropic", cloud: "Anthropic", color: "#d97757", platform: "Claude API", url: "https://platform.claude.com/docs/en/about-claude/models/overview", firstParty: true,
-    note: ["First-party platform: Claude only", "自家平台，只提供 Claude"], models: [
-    { name: "Claude", major: true },
-  ] },
-  { owner: "SpaceX", cloud: "SpaceX", color: "var(--brand-grok)", platform: "xAI API", url: "https://docs.x.ai/docs/models", firstParty: true,
-    note: ["Its cloud revenue is mainly Colossus compute rental; the model API serves Grok only", "雲端營收主要是 Colossus 算力出租；模型 API 只提供自家 Grok"], models: [
-    { name: "Grok", major: true },
-  ] },
-  { owner: "OpenAI", cloud: "OpenAI", color: "#10a37f", platform: "OpenAI API", url: "https://developers.openai.com/api/docs/models", firstParty: true,
-    note: ["First-party platform: GPT only; gpt-oss is listed as downloadable open weights", "自家平台，只提供 GPT；gpt-oss 列為可下載的開放權重"], models: [
-    { name: "GPT", major: true },
   ] },
 ]
 

@@ -110,7 +110,7 @@
   "antigravity_pro_footnote": "† 需付費版 Google AI Pro 或指定裝置隨附試用；標準免費試用僅含 Hydrogen。",
   "resident_agents": "主要常駐型 AI 個人助理",
   "cloud_platforms": "主要雲端平台可接模型",
-  "cloud_platforms_note": "依 Synergy Research 2026 Q3 雲端市占排序：前三名（AWS 26%、Microsoft 19%、Google 16%）取自 Synergy 原始新聞稿，第 4 名起依二手轉述，第 6 名起名次未公布。模型依各平台官方清單（2026-12-10 查核），只列生成式 LLM；粗體為本站比較的五大模型。標示「預覽」者為 Google Cloud 正式上線前的測試階段，無 SLA，可能調整或下架，官方建議僅用於測試環境。",
+  "cloud_platforms_note": "依 Synergy Research 2026 Q3 雲端市占排序：前三名（AWS 26%、Microsoft 19%、Google 16%）取自 Synergy 原始新聞稿，第 4 名起依二手轉述，第 6 名起名次未公布；只賣自家模型的平台（Anthropic、SpaceX、OpenAI）不列。模型依各平台官方清單（2026-12-10 查核），只列生成式 LLM；粗體為本站比較的五大模型。標示「預覽」者為 Google Cloud 正式上線前的測試階段，無 SLA，可能調整或下架，官方建議僅用於測試環境。",
   "cloud_platform": "平台",
   "cloud_models": "可接模型",
   "cloud_preview": "預覽",
