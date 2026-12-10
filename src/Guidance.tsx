@@ -393,10 +393,10 @@ export function CloudPlatforms({ t }: { t: Translate }) {
     return (
       <tr key={cloud.platform}>
         <td className="cloud-vendor" style={{ "--brand": cloud.color } as CSSProperties}>
-          {cell(<span className="cloud-vendor-name">{cloud.owner}</span>)}
+          {cell(<a href={cloud.url} target="_blank" rel="noopener noreferrer">{cloud.platform}</a>)}
         </td>
         <td>
-          {cell(<a href={cloud.url} target="_blank" rel="noopener noreferrer">{cloud.platform}</a>)}
+          {cell(<span className="owner-name">{cloud.owner}</span>)}
         </td>
         <td className="tags-cell">
           {cell(
@@ -425,8 +425,8 @@ export function CloudPlatforms({ t }: { t: Translate }) {
         <table>
           <thead>
             <tr>
-              <th>{t("harness_maker")}</th>
               <th>{t("cloud_platform")}</th>
+              <th>{t("harness_maker")}</th>
               <th>{t("cloud_models")}</th>
               <th>{t("harness_note")}</th>
             </tr>
@@ -464,8 +464,8 @@ export function AiGateways({ t }: { t: Translate }) {
         <table>
           <thead>
             <tr>
-              <th>{t("harness_maker")}</th>
               <th>{t("gateway_name")}</th>
+              <th>{t("harness_maker")}</th>
               <th>{t("gateway_billing")}</th>
               <th>{t("harness_note")}</th>
             </tr>
@@ -478,10 +478,10 @@ export function AiGateways({ t }: { t: Translate }) {
               {group.gateways.map((row) => (
                 <tr key={row.name}>
                   <td className="cloud-vendor" style={{ "--brand": group.color } as CSSProperties}>
-                    <span className="cloud-vendor-name">{row.maker}</span>
+                    <a href={row.url} target="_blank" rel="noopener noreferrer">{row.name}</a>
                   </td>
                   <td>
-                    <a href={row.url} target="_blank" rel="noopener noreferrer">{row.name}</a>
+                    <span className="owner-name">{row.maker}</span>
                   </td>
                   <td className="minor">{say(row.basis)}</td>
                   <td className="minor">{say(row.note)}</td>
@@ -513,8 +513,8 @@ export function Harnesses({ t }: { t: Translate }) {
         <table>
           <thead>
             <tr>
-              <th>{t("harness_maker")}</th>
               <th>{t("harness_name")}</th>
+              <th>{t("harness_maker")}</th>
               <th>{t("harness_surfaces")}</th>
               <th>{t("harness_basis")}</th>
               <th>{t("harness_note")}</th>
@@ -528,11 +528,11 @@ export function Harnesses({ t }: { t: Translate }) {
               {group.harnesses.map((row) => (
                 <tr key={row.name}>
                   <td className="cloud-vendor" style={{ "--brand": row.color ?? group.color } as CSSProperties}>
-                    <span className="cloud-vendor-name">{row.maker}</span>
-                    {row.author && <span className="effort-term">{row.author}</span>}
+                    <a href={row.url} target="_blank" rel="noopener noreferrer">{row.name}</a>
                   </td>
                   <td>
-                    <a href={row.url} target="_blank" rel="noopener noreferrer">{row.name}</a>
+                    <span className="owner-name">{row.maker}</span>
+                    {row.author && <span className="effort-term">{row.author}</span>}
                   </td>
                   <td className="tags-cell">
                     <span className="model-tags">
@@ -628,8 +628,8 @@ export function LlmFamilies({ t }: { t: Translate }) {
         <table>
           <thead>
             <tr>
-              <th>{t("harness_maker")}</th>
               <th>{t("llm_models")}</th>
+              <th>{t("harness_maker")}</th>
               <th>{t("llm_harness")}</th>
               <th>{t("llm_hosts")}</th>
               <th>{t("harness_note")}</th>
@@ -653,14 +653,14 @@ export function LlmFamilies({ t }: { t: Translate }) {
               {group.rows.map((row) => (
                 <tr key={row.model ?? row.harness?.name ?? row.owner}>
                   <td className="cloud-vendor" style={{ "--brand": row.color } as CSSProperties}>
-                    <span className="cloud-vendor-name">{row.owner}</span>
-                  </td>
-                  <td>
                     {row.model ? (
                       <span className={row.major ? "model-tag major" : "model-tag"}>{row.model}</span>
                     ) : (
                       <span className="minor">—</span>
                     )}
+                  </td>
+                  <td>
+                    <span className="owner-name">{row.owner}</span>
                   </td>
                   <td>
                     {row.harness ? (

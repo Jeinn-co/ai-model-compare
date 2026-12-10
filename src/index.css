@@ -1116,9 +1116,17 @@ h2 {
   box-shadow: inset 3px 0 0 var(--brand);
 }
 
-.cloud-vendor-name {
-  color: var(--ink);
+/* The first column holds the item itself (platform, tool, model) on its brand bar; the owner follows in the second. */
+.guidance-efforts td.cloud-vendor {
+  white-space: nowrap;
+}
+
+.guidance-efforts td.cloud-vendor a {
   font-weight: 600;
+}
+
+.owner-name {
+  color: var(--ink);
   white-space: nowrap;
 }
 
