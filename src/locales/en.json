@@ -177,7 +177,7 @@
   "resident_region_codex": "All supported markets (incl. EEA/UK/Switzerland; excl. UAE enterprise residency)",
   "resident_region_gemini": "160+ countries worldwide (excl. EEA, UK, Switzerland, Nigeria)",
   "resident_region_grok": "Supported markets (no full list; X @bot excl. EU, UK, Australia, Iceland, Liechtenstein, Norway)",
-  "resident_region_muse": "US, Canada, Japan, Singapore, Mexico, Australia, UK, and the EU since 2026-12-07",
+  "resident_region_muse": "US, Canada, Japan, Singapore, Mexico, Australia, UK, the EU since 2026-12-07, and Taiwan since 2026-12-09",
   "subscription_plans": "Subscription plans",
   "key_share_title": "AI vendor announcements, past week",
   "axis_score": "Score",
