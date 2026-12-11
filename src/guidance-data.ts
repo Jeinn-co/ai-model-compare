@@ -179,14 +179,16 @@ export const AI_GATEWAY_GROUPS: readonly { id: "hosted" | "selfhosted" | "localp
 
 // Model families with a model scoring 25 or more on the Artificial Analysis Intelligence Index v5 (v5.0.2, read 2026-12-10), grouped by country and by whether the family's best model has downloadable weights.
 // aa is the family's best score; names match the CLOUD_PLATFORMS tags so the hosting column is derived. note flags partial openness; chips are what each owner says or is reported to use.
+// JD.com's JoyAI (27.9, closed weights) meets the bar; by the owner's choice llm_families_note mentions it instead of a row.
+// Checked 2026-12-11 and below the bar: NVIDIA Nemotron peaks at 13.6 (Nemotron 3.5 Super VL); Upstage Solar 24.5; Sapiens AI Agnes 24.1.
 // SpaceX owns Grok since it merged with xAI in February 2026; Z.ai is Zhipu AI's name since 2025; InclusionAI is Ant Group's model lab.
 export const LLM_GROUPS: readonly { id: string; flag?: "us" | "cn" | "fr"; country: Text; open: boolean; label?: Text; rows: readonly { owner: string; color: string; model?: string; aa?: number; major?: true; harness?: { name: string; url: string }; note?: Text; chips?: Text }[] }[] = [
   { id: "us-closed", flag: "us", country: ["United States", "美國"], open: false, rows: [
     { owner: "Anthropic", color: "#d97757", model: "Claude", aa: 65, major: true, harness: { name: "Claude Code", url: "https://code.claude.com/docs" }, chips: ["Google TPU, AWS Trainium, NVIDIA GPU", "Google TPU、AWS Trainium、NVIDIA GPU"] },
     { owner: "OpenAI", color: "#10a37f", model: "GPT", aa: 62, major: true, harness: { name: "Codex", url: "https://openai.com/codex" }, chips: ["NVIDIA, AMD; own chip with Broadcom from 2H 2026", "NVIDIA、AMD；與 Broadcom 合作的自研晶片 2026 下半年起部署"] },
     { owner: "Google", color: "#3186ff", model: "Gemini", aa: 62, major: true, harness: { name: "Antigravity", url: "https://antigravity.google" }, chips: ["Own TPU", "自家 TPU"] },
-    { owner: "Meta", color: "#9553ff", model: "Muse", aa: 50, major: true, harness: { name: "Muse Code", url: "https://dev.meta.ai/products/muse-code/" }, note: ["Muse Spark Open has open weights under the Muse Model License", "另有開放權重的 Muse Spark Open（Muse Model License）"], chips: ["NVIDIA; own MTIA mainly for inference", "NVIDIA；自研 MTIA 主要用於推論"] },
-    { owner: "SpaceX", color: "var(--brand-grok)", model: "Grok", aa: 35, major: true, harness: { name: "Grok Build", url: "https://cursor.com" }, note: ["Older Grok-1 and Grok-2 have open weights", "舊版 Grok-1、Grok-2 有開放權重"], chips: ["NVIDIA (Colossus)", "NVIDIA（Colossus）"] },
+    { owner: "Meta", color: "#9553ff", model: "Muse", aa: 50, major: true, harness: { name: "Muse Code", url: "https://dev.meta.ai/products/muse-code/" }, note: ["Muse Spark Open has open weights under the Muse Model License (gated: request access on Hugging Face)", "另有開放權重的 Muse Spark Open（Muse Model License；需在 Hugging Face 申請下載）"], chips: ["NVIDIA; own MTIA mainly for inference", "NVIDIA；自研 MTIA 主要用於推論"] },
+    { owner: "SpaceX", color: "var(--brand-grok)", model: "Grok", aa: 35, major: true, harness: { name: "Grok Build", url: "https://cursor.com" }, note: ["Older models have open weights: Grok-1 is Apache 2.0, Grok-2 uses the xAI Community License", "舊版有開放權重：Grok-1 為 Apache 2.0，Grok-2 採 xAI Community License"], chips: ["NVIDIA (Colossus)", "NVIDIA（Colossus）"] },
   ] },
   { id: "us-open", flag: "us", country: ["United States", "美國"], open: true, rows: [
     { owner: "Amazon", color: "#FF9900", model: "Ergo", aa: 38, harness: { name: "Kiro", url: "https://kiro.dev" }, note: ["Partly open: custom license", "部分開源：採自訂授權"], chips: ["Not disclosed", "未公開"] },
@@ -194,8 +196,8 @@ export const LLM_GROUPS: readonly { id: string; flag?: "us" | "cn" | "fr"; count
   ] },
   { id: "cn-closed", flag: "cn", country: ["China", "中國"], open: false, rows: [
     { owner: "MiniMax", color: "#64748b", model: "MiniMax", aa: 47, note: ["Flagship M4 has no open weights; M3 and M3.1 Flash are open under a custom community license", "旗艦 M4 未開放權重；M3、M3.1 Flash 開放權重（自訂社群授權）"], chips: ["Not disclosed", "未公開"] },
-    { owner: "Alibaba", color: "#FF6A00", model: "Qwen", aa: 43, harness: { name: "Qwen Code", url: "https://github.com/QwenLM/qwen-code" }, note: ["Flagship Qwen4 Max has no open weights; Qwen4 35B A3B and the Qwen3.8 line are open under Apache 2.0", "旗艦 Qwen4 Max 未開放權重；Qwen4 35B A3B 與 Qwen3.8 系列開放權重（Apache 2.0）"], chips: ["Not disclosed", "未公開"] },
-    { owner: "Z.ai", color: "#64748b", model: "GLM", aa: 42, harness: { name: "ZCode", url: "https://github.com/zai-org/ZCode" }, note: ["Flagship GLM-5.4 has no open weights yet; GLM-5.3 is open under a custom license, 5.2 and earlier are MIT", "旗艦 GLM-5.4 尚未開放權重；GLM-5.3 開放權重（自訂授權），5.2 以前為 MIT"], chips: ["Huawei Ascend", "華為昇騰"] },
+    { owner: "Alibaba", color: "#FF6A00", model: "Qwen", aa: 43, harness: { name: "Qwen Code", url: "https://github.com/QwenLM/qwen-code" }, note: ["Flagship Qwen4 Max has no open weights; Qwen4 35B A3B is open under Apache 2.0, Qwen3.8-Flash-Next under the custom Qwen Community License", "旗艦 Qwen4 Max 未開放權重；Qwen4 35B A3B 開放權重（Apache 2.0），Qwen3.8-Flash-Next 採自訂 Qwen Community License"], chips: ["Not disclosed", "未公開"] },
+    { owner: "Z.ai", color: "#64748b", model: "GLM", aa: 42, harness: { name: "ZCode", url: "https://github.com/zai-org/ZCode" }, note: ["Flagship GLM-5.4 has no open weights yet; GLM-5.3 is open under a custom license (5.3-Flash is MIT), 5.2 and earlier are MIT", "旗艦 GLM-5.4 尚未開放權重；GLM-5.3 開放權重（自訂授權，5.3-Flash 為 MIT），5.2 以前為 MIT"], chips: ["Huawei Ascend", "華為昇騰"] },
     { owner: "StepFun", color: "#64748b", model: "Step", aa: 40, note: ["Flagship Step 5 has no open weights; Step 5 Preview and Step 3.7 Flash are open", "旗艦 Step 5 未開放權重；Step 5 Preview、Step 3.7 Flash 開放權重"], chips: ["Not disclosed", "未公開"] },
   ] },
   { id: "cn-open", flag: "cn", country: ["China", "中國"], open: true, rows: [

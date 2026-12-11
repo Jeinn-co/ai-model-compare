@@ -152,7 +152,7 @@
   "harness_lb_cost": "單次成本",
   "harness_lb_version": "版本",
   "llm_families": "主要 LLM：國家、開閉源與晶片",
-  "llm_families_note": "入選標準：Artificial Analysis Intelligence Index v5 分數 25 以上（2026-12-10）。依國家與「家族最高分型號是否開放權重」分組；閉源組裡有開放權重的型號寫在備註，授權有限制者標「部分開源」。上架平台取自上方雲端平台表；晶片依各家公告或媒體報導。",
+  "llm_families_note": "入選標準：Artificial Analysis Intelligence Index v5 分數 25 以上（2026-12-10）。依國家與「家族最高分型號是否開放權重」分組；閉源組裡有開放權重的型號寫在備註，授權有限制者標「部分開源」；各家皆未公開預訓練資料。上架平台取自上方雲端平台表；晶片依各家公告或媒體報導。另有京東 JoyAI（27.9 分，閉源）達標，未列入表中。",
   "llm_models": "模型",
   "llm_harness": "自家 Harness",
   "llm_hosts": "上架雲端平台",
