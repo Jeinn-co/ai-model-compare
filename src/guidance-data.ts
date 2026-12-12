@@ -274,8 +274,7 @@ export const PLAN_LINKS: readonly { name: string; url: string }[] = [
   { name: "Google AI", url: "https://one.google.com/about/google-ai-plans/" },
 ]
 
-export type KeyShare = {
-  readonly tag: { readonly en: string; readonly zh: string }
+export type ShareNotes = {
   readonly items: readonly {
     readonly lead: { readonly en: string; readonly zh: string }
     readonly body: { readonly en: string; readonly zh: string }
@@ -284,6 +283,11 @@ export type KeyShare = {
     readonly label: { readonly en: string; readonly zh: string }
     readonly url: string
   }[]
+}
+
+export type KeyShare = ShareNotes & {
+  readonly tag: { readonly en: string; readonly zh: string }
+  readonly signals?: ShareNotes
 }
 
 export const KEY_SHARE: KeyShare = personal.keyShare

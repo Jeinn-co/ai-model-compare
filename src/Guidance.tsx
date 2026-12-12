@@ -10,7 +10,7 @@ import metaColor from "./assets/marks/meta-color.svg"
 import museColor from "./assets/marks/muse-color.svg"
 import openaiMark from "./assets/marks/openai.svg"
 
-import { AI_GATEWAY_GROUPS, CLOUD_PLATFORMS, DAILY_CHOICES, GUIDANCE, HARNESS_GROUPS, KEY_SHARE, LLM_GROUPS, LOCAL_TOOL_GROUPS, CLI_TERMS, EFFORT_LEVELS, RESIDENT_AGENTS, PLAN_LINKS, ESTIMATED_MEDIUM, PRICES, SOURCES, type Openness, type Text, type Line, type Price } from "./guidance-data"
+import { AI_GATEWAY_GROUPS, CLOUD_PLATFORMS, DAILY_CHOICES, GUIDANCE, HARNESS_GROUPS, KEY_SHARE, LLM_GROUPS, LOCAL_TOOL_GROUPS, CLI_TERMS, EFFORT_LEVELS, RESIDENT_AGENTS, PLAN_LINKS, ESTIMATED_MEDIUM, PRICES, SOURCES, type Openness, type ShareNotes, type Text, type Line, type Price } from "./guidance-data"
 
 // A 24x24 mark: a full-colour image, or a single path (monochrome marks follow the text colour).
 type MarkProps = { src: string; adaptive?: boolean } | { d: string; color?: string; viewBox?: string; width?: number; adaptive?: boolean }
@@ -89,6 +89,35 @@ const aaName = (model: string) => model.replace(/^Claude /, "")
 const SCORE_ALERT = 60
 const PRICE_ALERT = 10
 
+// Bilingual notes from the Notion page with their source links; backticks mark commands.
+function ShareList({ notes, lang }: { notes: ShareNotes; lang: "en" | "zh" }) {
+  return (
+    <>
+      <ul className="key-share-list">
+        {notes.items.map((item) => (
+          <li key={item.lead.en}>
+            {item.lead[lang]}
+            {" · "}
+            {item.body[lang].split(/`([^`]+)`/).map((part, index) => (
+              index % 2 ? <code key={index}>{part}</code> : part
+            ))}
+          </li>
+        ))}
+      </ul>
+      {notes.sources.length > 0 && (
+        <p className="key-share-sources">
+          {notes.sources.map((source, index) => (
+            <span key={source.url}>
+              {index > 0 && " · "}
+              <a href={source.url} target="_blank" rel="noopener noreferrer">{source.label[lang]}</a>
+            </span>
+          ))}
+        </p>
+      )}
+    </>
+  )
+}
+
 export default function Guidance({ t, aaRows }: { t: Translate; aaRows: readonly Row[] }) {
   const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
   const shareLang = t.language === "zh" ? "zh" : "en"
@@ -132,26 +161,12 @@ export default function Guidance({ t, aaRows }: { t: Translate; aaRows: readonly
       </div>
 
       <h3 className="guidance-label">{t("key_share_title")}</h3>
-      <ul className="key-share-list">
-        {KEY_SHARE.items.map((item) => (
-          <li key={item.lead.en}>
-            {item.lead[shareLang]}
-            {" · "}
-            {item.body[shareLang].split(/`([^`]+)`/).map((part, index) => (
-              index % 2 ? <code key={index}>{part}</code> : part
-            ))}
-          </li>
-        ))}
-      </ul>
-      {KEY_SHARE.sources.length > 0 && (
-        <p className="key-share-sources">
-          {KEY_SHARE.sources.map((source, index) => (
-            <span key={source.url}>
-              {index > 0 && " · "}
-              <a href={source.url} target="_blank" rel="noopener noreferrer">{source.label[shareLang]}</a>
-            </span>
-          ))}
-        </p>
+      <ShareList notes={KEY_SHARE} lang={shareLang} />
+      {KEY_SHARE.signals && (
+        <>
+          <h3 className="guidance-label">{t("key_share_signals_title")}</h3>
+          <ShareList notes={KEY_SHARE.signals} lang={shareLang} />
+        </>
       )}
 
       <h3 className="guidance-label" id="cli-guidance-title">{t("cli_guidance")}</h3>

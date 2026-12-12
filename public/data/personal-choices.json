@@ -59,101 +59,175 @@
   ],
   "keyShare": {
     "tag": {
-      "en": "2026-12-07 · AI CLI quota & caching",
-      "zh": "2026-12-07 · AI CLI 額度與快取"
+      "en": "2026-12-06 to 12-13",
+      "zh": "2026-12-06 ～ 12-13"
     },
     "items": [
-      {
-        "lead": {
-          "en": "Antigravity",
-          "zh": "Antigravity"
-        },
-        "body": {
-          "en": "On Dec 6 at 06:05 Taiwan time, Antigravity announced a Gemini quota reset for all users. Users also reported intermittent cache misses in Hydrogen and Neon sessions with roughly 300K–400K tokens and rapid 5-hour quota drain.",
-          "zh": "12/06 06:05（台灣時間），Antigravity 宣布為所有使用者重置 Gemini 額度。也有使用者回報，Hydrogen／Neon 在約 30～40 萬 tokens 的對話中間歇性未命中快取，5 小時額度快速下降。"
-        }
-      },
       {
         "lead": {
           "en": "Codex",
           "zh": "Codex"
         },
         "body": {
-          "en": "A GPT-6.2 Sol report describes inconsistent cache accounting for the `instructions` field. A separate report describes rapid 5-hour quota drain during a long task. The cause of that drain remains unconfirmed.",
-          "zh": "有使用者回報 GPT-6.2 Sol 的 `instructions` 欄位快取計數不一致。另一則回報指出，長任務的 5 小時額度快速下降，原因尚未確認。"
+          "en": "On Dec 12 Taiwan time, OpenAI launched GPT-6.3 Astra, rolling out to Plus, Pro, Business, Edu and Enterprise. Plus, Pro and Business get 3x the usage of GPT-6.2 Astra. At 12:09 the same day, the Codex lead announced that a usage reset had landed.",
+          "zh": "12/12（台灣時間）OpenAI 推出 GPT-6.3 Astra，陸續開放給 Plus、Pro、Business、Edu 與 Enterprise；Plus、Pro、Business 的用量是 GPT-6.2 Astra 的 3 倍。同日 12:09，Codex 負責人宣布用量重置已生效。"
         }
       },
       {
         "lead": {
-          "en": "Claude Code",
-          "zh": "Claude Code"
+          "en": "Claude",
+          "zh": "Claude"
         },
         "body": {
-          "en": "A maintainer explained that resuming a long session after more than an hour of inactivity can cause a full cache miss. A separate Opus 5.5 report describes rapid 5-hour quota drain with no confirmed cause.",
-          "zh": "維護者說明，長對話閒置超過一小時後繼續，可能整段未命中快取。另有 Opus 5.5 使用者回報 5 小時額度快速下降，原因尚未確認。"
+          "en": "On Dec 10, Claude Duet left research preview and opened to Pro, Max, Ultra and Team with no waitlist (except the EEA, the UK and Switzerland). On Team plans it turns on Dec 17.",
+          "zh": "12/10 Claude Duet 結束研究預覽，開放給 Pro、Max、Ultra 與 Team，不需候補（EEA、英國、瑞士除外）。Team 方案於 12/17 啟用。"
         }
       },
       {
         "lead": {
-          "en": "Managing long conversations",
-          "zh": "管理長對話"
+          "en": "Muse Code",
+          "zh": "Muse Code"
         },
         "body": {
-          "en": "In Antigravity, use `/context` to check context size. Use `/compact` to summarize older turns in any of the three CLIs. Start a new conversation when switching to an unrelated task.",
-          "zh": "Antigravity 可用 `/context` 查看上下文大小。三個 CLI 都可用 `/compact` 摘要較早的對話。換到無關任務時另開新對話。"
+          "en": "On Dec 8, Meta released Muse Ember 1.1, a lightweight model for everyday coding and agent work. It is free on Muse Code and the Meta Model API through Dec 15.",
+          "zh": "12/08 Meta 推出輕量模型 Muse Ember 1.1，適合日常程式與 agent 工作。Muse Code 與 Meta Model API 免費使用到 12/15。"
+        }
+      },
+      {
+        "lead": {
+          "en": "Antigravity",
+          "zh": "Antigravity"
+        },
+        "body": {
+          "en": "On Dec 6 at 06:05 Taiwan time, Gemini quotas were reset for all users. On Dec 8, the Nano Banana 3 image model began rolling out to personal Google accounts.",
+          "zh": "12/06 06:05（台灣時間）為所有使用者重置 Gemini 額度。12/08 起，圖像模型 Nano Banana 3 陸續開放給個人 Google 帳號。"
         }
       }
     ],
     "sources": [
       {
         "label": {
-          "en": "Gemini quota reset announcement",
-          "zh": "Gemini 額度重置公告"
+          "en": "GPT-6.3 Astra launch",
+          "zh": "GPT-6.3 Astra 發佈"
+        },
+        "url": "https://openai.com/index/introducing-gpt-6-3-astra"
+      },
+      {
+        "label": {
+          "en": "Codex Dec 12 reset",
+          "zh": "Codex 12/12 重置"
+        },
+        "url": "https://x.com/thsottiaux/status/2131602423676641488"
+      },
+      {
+        "label": {
+          "en": "Claude Duet availability",
+          "zh": "Claude Duet 開放"
+        },
+        "url": "https://claude.com/changelog/claude-duet-out-of-research-preview"
+      },
+      {
+        "label": {
+          "en": "Muse Ember 1.1 launch",
+          "zh": "Muse Ember 1.1 發佈"
+        },
+        "url": "https://research.meta.ai/blog/muse-ember-1-1"
+      },
+      {
+        "label": {
+          "en": "Antigravity Dec 6 reset",
+          "zh": "Antigravity 12/06 重置"
         },
         "url": "https://x.com/_mohansolo/status/2129336314948681895"
       },
       {
         "label": {
-          "en": "Antigravity cache report",
-          "zh": "Antigravity 快取回報"
+          "en": "Nano Banana 3 in Antigravity",
+          "zh": "Antigravity 加入 Nano Banana 3"
         },
-        "url": "https://github.com/google-antigravity/antigravity-cli/issues/2306"
-      },
-      {
-        "label": {
-          "en": "Codex cache report",
-          "zh": "Codex 快取回報"
-        },
-        "url": "https://github.com/openai/codex/issues/62312"
-      },
-      {
-        "label": {
-          "en": "Codex quota report",
-          "zh": "Codex 額度回報"
-        },
-        "url": "https://github.com/openai/codex/issues/64133"
-      },
-      {
-        "label": {
-          "en": "Claude Code maintainer response",
-          "zh": "Claude Code 維護者說明"
-        },
-        "url": "https://github.com/anthropics/claude-code/issues/45756"
-      },
-      {
-        "label": {
-          "en": "Claude Code quota report",
-          "zh": "Claude Code 額度回報"
-        },
-        "url": "https://github.com/anthropics/claude-code/issues/112477"
-      },
-      {
-        "label": {
-          "en": "Antigravity context guide",
-          "zh": "Antigravity 上下文管理指南"
-        },
-        "url": "https://antigravity.google/docs/learn/context-and-tokens"
+        "url": "https://antigravity.google/blog/nano-banana-3/"
       }
-    ]
+    ],
+    "signals": {
+      "items": [
+        {
+          "lead": {
+            "en": "Grok 1.6T",
+            "zh": "Grok 1.6T"
+          },
+          "body": {
+            "en": "xAI's public training-data summary gives Dec 11 as its EU market date, but we found no public way to use it yet.",
+            "zh": "xAI 的訓練資料公開文件寫 12/11 在歐盟上市，但還沒查到公開的使用入口。"
+          }
+        },
+        {
+          "lead": {
+            "en": "Claude Opus 5.6",
+            "zh": "Claude Opus 5.6"
+          },
+          "body": {
+            "en": "Since late November, some testers believe Claude has routed them to an unreleased model. The name is their guess; Anthropic has not confirmed it.",
+            "zh": "11 月下旬起，有測試者認為自己在 Claude 被分到未發佈的新模型。名稱是外界推測，Anthropic 沒有證實。"
+          }
+        },
+        {
+          "lead": {
+            "en": "Gemini 4 Cobalt",
+            "zh": "Gemini 4 Cobalt"
+          },
+          "body": {
+            "en": "The name `gemini-4-cobalt-eap` appears in test code in Google's Android appfunctions repository.",
+            "zh": "Google 的 Android appfunctions 程式庫，測試程式碼裡出現 `gemini-4-cobalt-eap` 這個名稱。"
+          }
+        },
+        {
+          "lead": {
+            "en": "GLM-5.5",
+            "zh": "GLM-5.5"
+          },
+          "body": {
+            "en": "Reuters sources said on Nov 26 that it could slip to Q1 2027 or later. A market note says Zhipu denied a delay and pointed to December.",
+            "zh": "路透 11/26 引述知情人士，可能延到 2027 年第一季或更晚。另有市場快訊稱智譜否認延期，預計 12 月推出。"
+          }
+        }
+      ],
+      "sources": [
+        {
+          "label": {
+            "en": "Grok 1.6T training summary",
+            "zh": "Grok 1.6T 訓練資料文件"
+          },
+          "url": "https://media.x.ai/v1/website/public-summary-of-training-content-for-grok-1.6t-aeab7182.pdf"
+        },
+        {
+          "label": {
+            "en": "Opus 5.6 tester reports",
+            "zh": "Opus 5.6 測試回報"
+          },
+          "url": "https://www.testingcatalog.com/testers-share-early-results-possible-claude-opus-5-6/"
+        },
+        {
+          "label": {
+            "en": "Gemini 4 Cobalt test code",
+            "zh": "Gemini 4 Cobalt 測試程式碼"
+          },
+          "url": "https://github.com/android/appfunctions/blob/19833c58c565b9f5e59d1066d00f06eec880c4ca/agent/app/src/test/java/com/example/appfunctions/agent/data/GeminiProviderImplTest.kt"
+        },
+        {
+          "label": {
+            "en": "GLM-5.5 delay report (VOA)",
+            "zh": "GLM-5.5 延期報導（美國之音）"
+          },
+          "url": "https://www.voachinese.com/a/us-technology-restrictions-threaten-to-slow-china-s-ai-development-20261201/8230031.html/"
+        },
+        {
+          "label": {
+            "en": "GLM-5.5 denial",
+            "zh": "GLM-5.5 否認延期"
+          },
+          "url": "https://longbridge.com/en/dolphin/post/45404446"
+        }
+      ]
+    }
   }
 }

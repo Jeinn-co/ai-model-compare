@@ -15,18 +15,16 @@ const isHttpsUrl = (value) => {
 }
 const title = (word) => word[0].toUpperCase() + word.slice(1)
 
-function validateKeyShare(share) {
-  if (!isBilingual(share?.tag)) throw new Error("keyShare needs bilingual tag")
-  if (!Array.isArray(share.items) || !share.items.length || !share.items.every((item) => isBilingual(item?.lead) && isBilingual(item?.body))) {
-    throw new Error("keyShare items need bilingual lead and body")
+function validateNotes(notes, name) {
+  if (!Array.isArray(notes?.items) || !notes.items.length || !notes.items.every((item) => isBilingual(item?.lead) && isBilingual(item?.body))) {
+    throw new Error(`${name} items need bilingual lead and body`)
   }
-  const sources = share.sources ?? []
+  const sources = notes.sources ?? []
   if (!Array.isArray(sources) || !sources.every((source) => isBilingual(source?.label) && isHttpsUrl(source?.url))) {
-    throw new Error("keyShare sources need bilingual label and https url")
+    throw new Error(`${name} sources need bilingual label and https url`)
   }
   return {
-    tag: { en: share.tag.en, zh: share.tag.zh },
-    items: share.items.map(({ lead, body }) => ({
+    items: notes.items.map(({ lead, body }) => ({
       lead: { en: lead.en, zh: lead.zh },
       body: { en: body.en, zh: body.zh },
     })),
@@ -34,6 +32,16 @@ function validateKeyShare(share) {
       label: { en: label.en, zh: label.zh },
       url,
     })),
+  }
+}
+
+// signals is optional: upcoming models with concrete signs that the vendor has not announced.
+function validateKeyShare(share) {
+  if (!isBilingual(share?.tag)) throw new Error("keyShare needs bilingual tag")
+  return {
+    tag: { en: share.tag.en, zh: share.tag.zh },
+    ...validateNotes(share, "keyShare"),
+    ...(share.signals ? { signals: validateNotes(share.signals, "keyShare.signals") } : {}),
   }
 }
 

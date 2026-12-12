@@ -159,6 +159,7 @@
   "resident_muse": "Keeps working after you close the app and comes back when something changes; a separate Sentinel agent approves everything it sends to the internet; remembers you and suggests things unprompted.",
   "subscription_plans": "Subscription plans",
   "key_share_title": "AI vendor announcements, past week",
+  "key_share_signals_title": "Signs of upcoming models, not announced by vendors",
   "axis_score": "Score",
   "axis_tbench41": "TB 4.1",
   "axis_frontierCode": "FrontierCode",

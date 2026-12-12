@@ -159,6 +159,7 @@
   "resident_muse": "關掉 App 仍繼續工作，有變化才回報；另有 Sentinel 代理把關，所有對外連線都要它核准；記得你的偏好，會主動提建議。",
   "subscription_plans": "訂閱方案",
   "key_share_title": "AI 廠商近期一週公告",
+  "key_share_signals_title": "有跡象，廠商沒公布",
   "axis_score": "分數",
   "axis_tbench41": "TB 4.1",
   "axis_frontierCode": "FrontierCode",
