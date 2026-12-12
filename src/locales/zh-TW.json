@@ -135,7 +135,6 @@
   "llm_families": "知名 LLM：美國與中國",
   "llm_families_note": "雲端：大家透過 API 或 App 使用的模型。地端：一般電腦跑得動、Hugging Face 近 30 天下載量高的開放權重模型（2026-12-12）。開源＝所列型號皆開放權重且採 MIT／Apache 2.0；部分開源＝有閉源型號或採自訂授權；閉源＝不開放權重。4-bit 量化的模型檔大小或載入估算依各列標示。實際推論記憶體會因引擎、context 長度與配置而異。",
   "llm_models": "模型",
-  "harness_basis": "依據",
   "llm_closed": "閉源",
   "llm_open": "開源",
   "llm_partial": "部分開源",

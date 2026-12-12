@@ -221,41 +221,41 @@ export const LOCAL_TOOL_GROUPS: readonly { id: "run" | "monitor" | "common"; too
 
 // color tints the owner cell: the site's own agent colors for model vendors, AWS orange as in CLOUD_PLATFORMS, else the group color.
 // Agent harnesses that pass the criterion: Stack Overflow Developer Survey 2026 coding-agent usage of 2% or more, 50k+ GitHub stars for open source, or a model vendor's own tool; tools without a release in the last 90 days are dropped (checked 2026-12-10).
-// Surfaces follow each official page; basis shows the figure each row qualifies on; author is the repo's lead person where one leads it; multiModel marks own-LLM tools that also run other vendors' models (the no-own-LLM groups are multi-model by definition).
+// Surfaces follow each official page; author is the repo's lead person where one leads it; multiModel marks own-LLM tools that also run other vendors' models (the no-own-LLM groups are multi-model by definition).
 export type HarnessSurface = "cli" | "ide" | "desktop" | "cloud"
-export const HARNESS_GROUPS: readonly { id: "own-llm" | "byok-open" | "byok-platform" | "localproxy"; color: string; harnesses: readonly { name: string; maker: string; author?: string; color?: string; url: string; surfaces: readonly HarnessSurface[]; multiModel?: true; basis: Text; note?: Text }[] }[] = [
+export const HARNESS_GROUPS: readonly { id: "own-llm" | "byok-open" | "byok-platform" | "localproxy"; color: string; harnesses: readonly { name: string; maker: string; author?: string; color?: string; url: string; surfaces: readonly HarnessSurface[]; multiModel?: true; note?: Text }[] }[] = [
   { id: "own-llm", color: "#64748b", harnesses: [
-    { name: "Claude Code", color: "#d97757", maker: "Anthropic", url: "https://code.claude.com/docs", surfaces: ["cli", "ide", "desktop", "cloud"], basis: ["SO 2026: 65.5%", "SO 2026：65.5%"] },
-    { name: "Codex", color: "#10a37f", maker: "OpenAI", url: "https://openai.com/codex", surfaces: ["cli", "ide", "desktop", "cloud"], basis: ["SO 2026: 29.5%", "SO 2026：29.5%"] },
-    { name: "Grok Build", color: "var(--brand-grok)", maker: "SpaceX", url: "https://cursor.com", surfaces: ["cli", "desktop", "cloud"], multiModel: true, basis: ["SO 2026: 25.5% (as Cursor)", "SO 2026：25.5%（Cursor 名義）"], note: ["Formerly Cursor", "原 Cursor"] },
-    { name: "Antigravity", color: "#3186ff", maker: "Google", url: "https://antigravity.google", surfaces: ["cli", "ide", "desktop"], multiModel: true, basis: ["SO 2026: 16.0%", "SO 2026：16.0%"], note: ["CLI took over from Gemini CLI for individual users on 2026-06-18", "CLI 於 2026-06-18 起接替個人用戶的 Gemini CLI"] },
-    { name: "Muse Code", color: "#9553ff", maker: "Meta", url: "https://dev.meta.ai/products/muse-code/", surfaces: ["cli"], basis: ["Model vendor's own tool", "模型廠商自家工具"] },
-    { name: "Kiro", color: "#FF9900", maker: "AWS", url: "https://kiro.dev", surfaces: ["cli", "desktop", "cloud"], multiModel: true, basis: ["SO 2026: 3.9% (as Amazon Q Developer)", "SO 2026：3.9%（Amazon Q Developer 名義）"] },
-    { name: "Mistral Vibe", color: "#fa520f", maker: "Mistral AI", url: "https://mistral.ai/products/vibe", surfaces: ["cli", "ide", "desktop", "cloud"], basis: ["SO 2026: 3.2%", "SO 2026：3.2%"], note: ["Formerly Le Chat; the CLI is open source (Apache 2.0)", "原 Le Chat；CLI 開源（Apache 2.0）"] },
+    { name: "Claude Code", color: "#d97757", maker: "Anthropic", url: "https://code.claude.com/docs", surfaces: ["cli", "ide", "desktop", "cloud"] },
+    { name: "Codex", color: "#10a37f", maker: "OpenAI", url: "https://openai.com/codex", surfaces: ["cli", "ide", "desktop", "cloud"] },
+    { name: "Grok Build", color: "var(--brand-grok)", maker: "SpaceX", url: "https://cursor.com", surfaces: ["cli", "desktop", "cloud"], multiModel: true, note: ["Formerly Cursor", "原 Cursor"] },
+    { name: "Antigravity", color: "#3186ff", maker: "Google", url: "https://antigravity.google", surfaces: ["cli", "ide", "desktop"], multiModel: true, note: ["CLI took over from Gemini CLI for individual users on 2026-06-18", "CLI 於 2026-06-18 起接替個人用戶的 Gemini CLI"] },
+    { name: "Muse Code", color: "#9553ff", maker: "Meta", url: "https://dev.meta.ai/products/muse-code/", surfaces: ["cli"] },
+    { name: "Kiro", color: "#FF9900", maker: "AWS", url: "https://kiro.dev", surfaces: ["cli", "desktop", "cloud"], multiModel: true },
+    { name: "Mistral Vibe", color: "#fa520f", maker: "Mistral AI", url: "https://mistral.ai/products/vibe", surfaces: ["cli", "ide", "desktop", "cloud"], note: ["Formerly Le Chat; the CLI is open source (Apache 2.0)", "原 Le Chat；CLI 開源（Apache 2.0）"] },
   ] },
   { id: "byok-open", color: "#16a34a", harnesses: [
-    { name: "OpenClaw", maker: "OpenClaw", url: "https://openclaw.ai", surfaces: ["cli", "desktop"], basis: ["396k stars", "39.6 萬星"] },
-    { name: "OpenCode", maker: "Anomaly", url: "https://opencode.ai", surfaces: ["cli", "ide", "desktop"], basis: ["SO 2026: 13.6%; 232k stars", "SO 2026：13.6%；23.2 萬星"] },
-    { name: "Pi", maker: "Earendil", author: "Mario Zechner", url: "https://pi.dev", surfaces: ["cli"], basis: ["SO 2026: 4.4%; 126k stars", "SO 2026：4.4%；12.6 萬星"] },
-    { name: "OpenHands", maker: "OpenHands", url: "https://openhands.dev", surfaces: ["cli", "cloud"], basis: ["95k stars", "9.5 萬星"] },
-    { name: "Cline", maker: "Cline", url: "https://cline.bot", surfaces: ["cli", "ide", "desktop"], basis: ["SO 2026: 4.5%; 72k stars", "SO 2026：4.5%；7.2 萬星"] },
-    { name: "Goose", maker: "Agentic AI Foundation", author: "Linux Foundation", url: "https://github.com/aaif-goose/goose", surfaces: ["cli", "desktop"], basis: ["57k stars", "5.7 萬星"] },
-    { name: "Kilo Code", maker: "Kilo", url: "https://kilo.ai", surfaces: ["cli", "ide", "desktop", "cloud"], basis: ["SO 2026: 3.2%", "SO 2026：3.2%"] },
+    { name: "OpenClaw", maker: "OpenClaw", url: "https://openclaw.ai", surfaces: ["cli", "desktop"] },
+    { name: "OpenCode", maker: "Anomaly", url: "https://opencode.ai", surfaces: ["cli", "ide", "desktop"] },
+    { name: "Pi", maker: "Earendil", author: "Mario Zechner", url: "https://pi.dev", surfaces: ["cli"] },
+    { name: "OpenHands", maker: "OpenHands", url: "https://openhands.dev", surfaces: ["cli", "cloud"] },
+    { name: "Cline", maker: "Cline", url: "https://cline.bot", surfaces: ["cli", "ide", "desktop"] },
+    { name: "Goose", maker: "Agentic AI Foundation", author: "Linux Foundation", url: "https://github.com/aaif-goose/goose", surfaces: ["cli", "desktop"] },
+    { name: "Kilo Code", maker: "Kilo", url: "https://kilo.ai", surfaces: ["cli", "ide", "desktop", "cloud"] },
   ] },
   { id: "byok-platform", color: "#64748b", harnesses: [
-    { name: "GitHub Copilot", maker: "GitHub", url: "https://github.com/features/copilot", surfaces: ["cli", "ide", "desktop", "cloud"], basis: ["SO 2026: 58.7%", "SO 2026：58.7%"], note: ["Includes Copilot Fusion auto multi-model router (TB 4.1 #1)", "內含 Copilot Fusion 多模型動態路由（TB 4.1 #1）"] },
-    { name: "Junie", maker: "JetBrains", url: "https://junie.jetbrains.com", surfaces: ["cli", "ide"], basis: ["SO 2026: 12.8% (JetBrains AI)", "SO 2026：12.8%（JetBrains AI）"], note: ["The IDE plugin retired on 2026-12-03; Junie now runs inside Air", "IDE 外掛已於 2026-12-03 退場，改在 Air 內提供"] },
-    { name: "Devin", maker: "Cognition", url: "https://devin.ai", surfaces: ["cli", "desktop", "cloud"], basis: ["SO 2026: 6.5% (as Windsurf)", "SO 2026：6.5%（Windsurf 名義）"], note: ["Devin Desktop is the former Windsurf", "Devin Desktop 即原 Windsurf"] },
-    { name: "Warp", maker: "Warp", url: "https://www.warp.dev", surfaces: ["cli", "desktop", "cloud"], basis: ["SO 2026: 5.2%", "SO 2026：5.2%"] },
-    { name: "Replit Agent", maker: "Replit", url: "https://replit.com/products/agent", surfaces: ["cloud"], basis: ["SO 2026: 2.3%", "SO 2026：2.3%"] },
-    { name: "Tabnine", maker: "Tricentis", url: "https://docs.tabnine.com", surfaces: ["cli", "ide"], basis: ["SO 2026: 2.1%", "SO 2026：2.1%"], note: ["Acquired by Tricentis on 2026-07-30 and still shipping; the CLI is built on OpenCode", "2026-07-30 被 Tricentis 收購，仍持續發版；CLI 以 OpenCode 為基礎"] },
+    { name: "GitHub Copilot", maker: "GitHub", url: "https://github.com/features/copilot", surfaces: ["cli", "ide", "desktop", "cloud"], note: ["Includes Copilot Fusion auto multi-model router (TB 4.1 #1)", "內含 Copilot Fusion 多模型動態路由（TB 4.1 #1）"] },
+    { name: "Junie", maker: "JetBrains", url: "https://junie.jetbrains.com", surfaces: ["cli", "ide"], note: ["The IDE plugin retired on 2026-12-03; Junie now runs inside Air", "IDE 外掛已於 2026-12-03 退場，改在 Air 內提供"] },
+    { name: "Devin", maker: "Cognition", url: "https://devin.ai", surfaces: ["cli", "desktop", "cloud"], note: ["Devin Desktop is the former Windsurf", "Devin Desktop 即原 Windsurf"] },
+    { name: "Warp", maker: "Warp", url: "https://www.warp.dev", surfaces: ["cli", "desktop", "cloud"] },
+    { name: "Replit Agent", maker: "Replit", url: "https://replit.com/products/agent", surfaces: ["cloud"] },
+    { name: "Tabnine", maker: "Tricentis", url: "https://docs.tabnine.com", surfaces: ["cli", "ide"], note: ["Acquired by Tricentis on 2026-07-30 and still shipping; the CLI is built on OpenCode", "2026-07-30 被 Tricentis 收購，仍持續發版；CLI 以 OpenCode 為基礎"] },
   ] },
   { id: "localproxy", color: "#d97757", harnesses: [
     // Moved from AI_GATEWAY_GROUPS on 2026-12-12: local layers that switch a coding agent's provider or account; they keep the gateway criterion (10k+ stars).
-    { name: "CC Switch", surfaces: ["desktop"], maker: "farion1231", url: "https://github.com/farion1231/cc-switch", basis: ["~161k stars (MIT)", "約 16.1 萬星（MIT）"], note: ["Desktop app managing providers, MCP servers and skills for Claude Code, Codex, OpenCode and more", "桌面 App，集中管理 Claude Code、Codex、OpenCode 等的供應商、MCP 與 skills"] },
-    { name: "CLIProxyAPI", surfaces: ["cli"], maker: "router-for-me", url: "https://github.com/router-for-me/CLIProxyAPI", basis: ["~60.5k stars (MIT)", "約 6.05 萬星（MIT）"], note: ["Local proxy turning CLI subscriptions into OpenAI/Claude APIs (ToS gray area). Includes an official local web UI.", "把 CLI 訂閱轉成本機 API（屬部分廠商 ToS 灰區）。提供官方本機網頁管理介面。"] },
-    { name: "Magpie", surfaces: ["desktop", "cli"], maker: "yetone", url: "https://github.com/yetone/magpie", basis: ["~47.9k stars (MIT)", "約 4.79 萬星（MIT）"], note: ["Pools Claude/Codex/Copilot/Gemini subscriptions with quota-aware failover (ToS gray area)", "集中管理多家訂閱額度並自動切換（屬部分廠商 ToS 灰區）"] },
-    { name: "Claude Code Router (ccr)", surfaces: ["cli", "desktop"], maker: "musistudio", url: "https://github.com/musistudio/claude-code-router#quick-start", basis: ["~38.6k stars (MIT)", "約 3.86 萬星（MIT）"], note: ["Routes Claude Code, Codex and OpenCode to third-party or local models. The project recommends its desktop app.", "把 Claude Code、Codex、OpenCode 請求路由到第三方或地端模型。官方推薦使用桌面版。"] },
+    { name: "CC Switch", surfaces: ["desktop"], maker: "farion1231", url: "https://github.com/farion1231/cc-switch", note: ["Desktop app managing providers, MCP servers and skills for Claude Code, Codex, OpenCode and more", "桌面 App，集中管理 Claude Code、Codex、OpenCode 等的供應商、MCP 與 skills"] },
+    { name: "CLIProxyAPI", surfaces: ["cli"], maker: "router-for-me", url: "https://github.com/router-for-me/CLIProxyAPI", note: ["Local proxy turning CLI subscriptions into OpenAI/Claude APIs (ToS gray area). Includes an official local web UI.", "把 CLI 訂閱轉成本機 API（屬部分廠商 ToS 灰區）。提供官方本機網頁管理介面。"] },
+    { name: "Magpie", surfaces: ["desktop", "cli"], maker: "yetone", url: "https://github.com/yetone/magpie", note: ["Pools Claude/Codex/Copilot/Gemini subscriptions with quota-aware failover (ToS gray area)", "集中管理多家訂閱額度並自動切換（屬部分廠商 ToS 灰區）"] },
+    { name: "Claude Code Router (ccr)", surfaces: ["cli", "desktop"], maker: "musistudio", url: "https://github.com/musistudio/claude-code-router#quick-start", note: ["Routes Claude Code, Codex and OpenCode to third-party or local models. The project recommends its desktop app.", "把 Claude Code、Codex、OpenCode 請求路由到第三方或地端模型。官方推薦使用桌面版。"] },
   ] },
 ]
 

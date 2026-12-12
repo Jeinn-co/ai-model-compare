@@ -440,14 +440,13 @@ export function Harnesses({ t }: { t: Translate }) {
               <th>{t("harness_name")}</th>
               <th>{t("harness_maker")}</th>
               <th>{t("harness_surfaces")}</th>
-              <th>{t("harness_basis")}</th>
               <th>{t("harness_note")}</th>
             </tr>
           </thead>
           {HARNESS_GROUPS.map((group) => (
             <tbody key={group.id}>
               <tr className="harness-group" style={{ "--brand": group.color } as CSSProperties}>
-                <th colSpan={5} scope="colgroup">{t(`harness_group_${group.id}`)}</th>
+                <th colSpan={4} scope="colgroup">{t(`harness_group_${group.id}`)}</th>
               </tr>
               {group.harnesses.map((row) => (
                 <tr key={row.name}>
@@ -461,7 +460,6 @@ export function Harnesses({ t }: { t: Translate }) {
                   <td className="tags-cell">
                     {listText(t, row.surfaces.map((surface) => t(`harness_surface_${surface}`)))}
                   </td>
-                  <td className="minor">{say(row.basis)}</td>
                   <td className="minor">{noteText(t, [row.multiModel ? t("harness_multi_model_note") : undefined, row.note && say(row.note)])}</td>
                 </tr>
               ))}

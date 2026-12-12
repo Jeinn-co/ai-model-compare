@@ -135,7 +135,6 @@
   "llm_families": "Well-known LLMs: US and China",
   "llm_families_note": "Cloud: models people use through an API or app. Local: open-weight models an ordinary computer can run, picked by Hugging Face 30-day downloads (2026-12-12). Open source = all listed models have open weights under MIT or Apache 2.0; partly open = some closed models or a custom license; closed = no open weights. Rows identify 4-bit file sizes and model-loading estimates where available. Inference memory varies by engine, context length and configuration.",
   "llm_models": "Models",
-  "harness_basis": "Basis",
   "llm_closed": "Closed",
   "llm_open": "Open source",
   "llm_partial": "Partly open",
