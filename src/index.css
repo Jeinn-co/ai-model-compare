@@ -190,18 +190,6 @@ code {
   display: none;
 }
 
-.toolbar-chev {
-  width: 10px;
-  height: 10px;
-  flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: transform 140ms ease;
-}
-
 .toolbar-icon {
   width: 16px;
   height: 16px;
@@ -968,16 +956,22 @@ h2 {
   vertical-align: top;
 }
 
-.guidance-table td.guidance-cli {
-  width: 1%;
-  padding-top: 19px;
+.guidance-table th.guidance-cli {
+  background: var(--sheet);
   color: var(--ink);
 }
 
+.guidance-table th,
 .guidance-table td.guidance-cell {
-  padding-top: 10px;
-  padding-bottom: 10px;
   white-space: normal;
+}
+
+.guidance-effort-cell {
+  width: 42%;
+}
+
+.guidance-mobile-label {
+  display: none;
 }
 
 .guidance-sortbar {
@@ -1052,10 +1046,6 @@ h2 {
   --group-tint: light-dark(#de2910, #f87171);
 }
 
-.guidance-efforts tr.harness-group[data-flag="fr"] {
-  --group-tint: light-dark(#0055a4, #60a5fa);
-}
-
 .guidance-efforts tr.harness-group th {
   padding: 10px 16px;
   background: linear-gradient(
@@ -1109,7 +1099,7 @@ h2 {
   vertical-align: top;
 }
 
-:is(.reference-cloud, .reference-harnesses, .reference-llms) thead th:first-child {
+:is(.reference-access, .reference-harnesses, .reference-llms) thead th:first-child {
   width: 1%;
   padding-left: 16px;
 }
@@ -1128,15 +1118,15 @@ h2 {
   white-space: nowrap;
 }
 
-.reference-resident thead th:nth-child(-n + 4),
-.reference-cloud thead th:nth-child(2),
+.reference-resident thead th:nth-child(-n + 2),
+.reference-access thead th:nth-child(2),
 .reference-harnesses thead th:nth-child(2),
 .reference-llms thead th:nth-child(2) {
   width: 1%;
 }
 
-.reference-resident tbody td:nth-child(-n + 4),
-.reference-cloud tbody td:nth-child(-n + 2),
+.reference-resident tbody td:nth-child(-n + 2),
+.reference-access tbody td:nth-child(2),
 .reference-harnesses tbody td:nth-child(2),
 .reference-llms tbody td:nth-child(2) {
   width: 1%;
@@ -1147,12 +1137,21 @@ h2 {
   min-width: 15rem;
 }
 
-.reference-cloud td.tags-cell {
-  min-width: 22rem;
+.reference-access td:nth-child(3) {
+  min-width: 15rem;
 }
 
-.reference-cloud td.minor {
+.reference-access td:nth-child(4) {
   min-width: 12rem;
+}
+
+.reference-access .access-note .arena-note:first-child {
+  margin-top: 0;
+}
+
+.reference-access .access-note a {
+  display: inline-block;
+  margin-top: 6px;
 }
 
 .reference-harnesses td.tags-cell {
@@ -1179,119 +1178,18 @@ h2 {
   min-width: 10.5rem;
 }
 
-/* Cloud rows past the top five: collapsed to zero height, opened like an accordion. */
-.reference-cloud .cloud-more td {
-  transition: padding-block 240ms ease, border-bottom-width 240ms ease;
-}
-
-.reference-cloud .cloud-more:not(.open) td {
-  padding-block: 0;
-  border-bottom-width: 0;
-}
-
-.reference-cloud tbody:has(+ .cloud-more:not(.open)) tr:last-child td {
-  border-bottom-color: transparent;
-}
-
-.collapse-cell {
-  display: grid;
-  grid-template-rows: 1fr;
-  transition: grid-template-rows 240ms ease, opacity 240ms ease;
-}
-
-/* Clip only vertically: a horizontal clip would let the auto-sized columns shrink below the content. */
-.collapse-cell > div {
-  min-height: 0;
-  overflow-x: visible;
-  overflow-y: clip;
-}
-
-.cloud-more:not(.open) .collapse-cell {
-  grid-template-rows: 0fr;
-  opacity: 0;
-}
-
-.see-more {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 38px;
-  margin: 12px 0 0;
-  padding: 0 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  font-size: 16px;
-  font-weight: 500;
-  box-shadow: var(--shadow-sm);
-  cursor: pointer;
-  white-space: nowrap;
-  touch-action: manipulation;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
-}
-
-.see-more:hover,
-.see-more[aria-expanded="true"] {
-  background: var(--sheet);
-  border-color: var(--line-strong);
-}
-
-.see-more:active {
-  background: var(--line);
-}
-
-.see-more:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.see-more[aria-expanded="true"] .toolbar-chev {
-  transform: rotate(180deg);
-}
-
-.resident-avail {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 10px;
-  border-radius: 999px;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.4;
-  white-space: nowrap;
-}
-
-.resident-avail.yes {
-  background: light-dark(#dcfce7, rgb(34 197 94 / 0.18));
-  color: light-dark(#15803d, #86efac);
-  border: 1px solid light-dark(#bbf7d0, rgb(34 197 94 / 0.35));
-}
-
-.resident-avail.no {
-  background: light-dark(#fee2e2, rgb(239 68 68 / 0.18));
-  color: light-dark(#b91c1c, #fca5a5);
-  border: 1px solid light-dark(#fecaca, rgb(239 68 68 / 0.35));
-}
-
-.guidance-efforts tbody th {
-  font-weight: 400;
-  vertical-align: top;
-}
-
 .guidance-cli .logo {
   color: light-dark(#333, #fff);
 }
 
-.guidance-efforts .effort-term {
-  display: block;
-  margin-top: 2px;
+.guidance-table .effort-term {
+  margin: 0;
   color: var(--muted);
   font-size: 16px;
 }
 
-.guidance-efforts code.effort-term {
-  font-family: "IBM Plex Mono", ui-monospace, monospace;
+.guidance-table code.effort-term {
+  font-family: var(--mono);
 }
 
 .guidance-permissions {
@@ -1343,34 +1241,24 @@ h2 {
   color: var(--ink);
 }
 
-/* Daily-choice rows (prices) and default-effort rows (efforts): the same soft fill, rounded ends and left accent bar as the highlighted guidance lines.
-   Cell radius needs separate borders, so the fill sits on the cells instead of the row. */
+/* Reference tables and price highlights use cells with separate borders. */
 :is(.guidance-prices, .guidance-efforts) table {
   border-collapse: separate;
   border-spacing: 0;
 }
 
-:is(.guidance-prices, .guidance-efforts) tr.on,
-:is(.guidance-prices, .guidance-efforts) tr.on:hover {
+.guidance-prices tr.on,
+.guidance-prices tr.on:hover {
   background: none;
 }
 
-:is(.guidance-prices, .guidance-efforts) tr.on td {
+.guidance-prices tr.on td {
   background: var(--accent-soft);
   border-bottom-color: transparent;
 }
 
-:is(.guidance-prices, .guidance-efforts) tr.on:hover td {
+.guidance-prices tr.on:hover td {
   background: color-mix(in srgb, var(--accent-soft) 80%, var(--accent-border));
-}
-
-:is(.guidance-prices, .guidance-efforts) tr.on td:first-of-type {
-  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
-  box-shadow: inset 2px 0 0 var(--accent);
-}
-
-:is(.guidance-prices, .guidance-efforts) tr.on td:last-of-type {
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
 
 /* The price table's highlight spans the whole row: inset its fill from the frame as far as the guidance picks sit (6px); text stays put. */
@@ -1417,33 +1305,25 @@ h2 {
     padding-inline: 16px;
   }
 
-  /* Each CLI becomes a block (name, then its lines) instead of a side-by-side row. */
+  /* Stack model and effort guidance within each CLI group on narrow screens. */
   .guidance-table,
-  .guidance-table thead,
   .guidance-table tbody,
   .guidance-table tr,
-  .guidance-table td.guidance-cli,
+  .guidance-table th.guidance-cli,
   .guidance-table td.guidance-cell {
     display: block;
     width: auto;
   }
 
-  .guidance-table thead tr {
-    display: flex;
+  .guidance-table thead {
+    display: none;
   }
 
-  .guidance-table th + th {
-    flex: 1;
-  }
-
-  .guidance-table td.guidance-cli {
-    padding-top: 12px;
-    padding-bottom: 0;
-    border-bottom: 0;
-  }
-
-  .guidance-table td.guidance-cell {
-    padding-top: 4px;
+  .guidance-mobile-label {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--muted);
+    font-weight: 600;
   }
 
 
@@ -1533,7 +1413,6 @@ h2 {
   .series,
   .language,
   .theme-toggle,
-  .toolbar-chev,
   .segment,
   .chip,
   .chip-caret,
@@ -1544,10 +1423,7 @@ h2 {
   .foot a,
   .table-wrap a,
   .key-share-sources a,
-  .guidance-sources summary,
-  .reference-cloud .cloud-more td,
-  .collapse-cell,
-  .see-more {
+  .guidance-sources summary {
     transition: none;
   }
 }
@@ -1591,4 +1467,20 @@ h2 {
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+.reference-table td.openness-cell {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.openness-tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.8em;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 12%, transparent);
 }

@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # Every snapshot the site reads at runtime; keep in step with SOURCES in scripts/snapshot.mjs.
-      SNAPSHOTS: aa aacoding cursorbench tbench arena harness timeline
+      SNAPSHOTS: aa aacoding cursorbench tbench arena timeline
     outputs:
       publish: ${{ steps.publish.outputs.publish }}
       stale: ${{ steps.snapshot.outputs.stale }}

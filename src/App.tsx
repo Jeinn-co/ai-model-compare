@@ -27,8 +27,7 @@ import {
 import { createTranslator, initialLanguage, LANGUAGE_KEY, type Language } from "./language"
 import { applyTheme, initialTheme, THEME_KEY, type Theme } from "./theme"
 import Arena from "./Arena"
-import Guidance, { AiGateways, CloudPlatforms, Harnesses, LlmFamilies, ResidentAgents } from "./Guidance"
-import HarnessLeaderboard from "./HarnessLeaderboard"
+import Guidance, { Harnesses, LlmFamilies, LocalTools, ModelAccess, ResidentAgents } from "./Guidance"
 import { comparisonRetirement } from "./model-retirements"
 import Chart from "./Chart"
 import Legend from "./Legend"
@@ -514,15 +513,13 @@ export default function App() {
 
       <ResidentAgents t={t} />
 
-      <CloudPlatforms t={t} />
-
-      <AiGateways t={t} />
+      <ModelAccess t={t} />
 
       <Harnesses t={t} />
 
-      <HarnessLeaderboard t={t} />
-
       <LlmFamilies t={t} />
+
+      <LocalTools t={t} />
 
       <footer className="foot">
         <span>
