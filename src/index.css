@@ -123,6 +123,7 @@ code {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-width: 44px;
   height: 38px;
   padding: 0 12px;
   border: 1px solid var(--line);
@@ -139,7 +140,7 @@ code {
 
 .language:hover {
   background: var(--sheet);
-  border-color: var(--line-strong);
+  border-color: var(--muted);
 }
 
 .language:active {
