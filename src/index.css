@@ -119,6 +119,23 @@ code {
   gap: 8px;
 }
 
+.language,
+.theme-toggle {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: var(--shadow-sm);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.language:hover,
+.theme-toggle:hover {
+  background: var(--sheet);
+  border-color: var(--muted);
+}
+
 .language {
   display: inline-flex;
   align-items: center;
@@ -126,21 +143,9 @@ code {
   min-width: 44px;
   height: 38px;
   padding: 0 12px;
-  border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--ink);
   font-size: 16px;
   font-weight: 500;
-  cursor: pointer;
-  touch-action: manipulation;
-  box-shadow: var(--shadow-sm);
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
-}
-
-.language:hover {
-  background: var(--sheet);
-  border-color: var(--muted);
 }
 
 .language:active {
@@ -158,12 +163,7 @@ code {
   width: 38px;
   height: 38px;
   padding: 0;
-  border: 0;
   border-radius: 50%;
-  background: none;
-  color: var(--accent);
-  cursor: pointer;
-  touch-action: manipulation;
 }
 
 .theme-toggle:focus {
