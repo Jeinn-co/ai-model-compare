@@ -41,42 +41,6 @@
   -webkit-font-smoothing: antialiased;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --paper: #353c48;
-    --surface: #334155;
-    --ink: #f1f5f9;
-    --muted: #cbd5e1;
-    --line: #475569;
-    --line-strong: #64748b;
-    --sheet: #38404c;
-    --accent: #93c5fd;
-    --accent-soft: rgb(147 197 253 / 0.14);
-    --accent-border: rgb(147 197 253 / 0.35);
-    --row-hover: rgb(248 250 252 / 0.05);
-    --segment-hover: rgb(248 250 252 / 0.08);
-    --segment-active: rgb(248 250 252 / 0.14);
-    --chart-grid: rgb(148 163 184 / 0.28);
-    --chart-grid-soft: rgb(148 163 184 / 0.14);
-    --chart-threshold: #fbbf24;
-    --attention: #f5b0aa;
-    --timeline-guide-active: #94a3b8;
-    --timeline-guide-muted: #475569;
-    --timeline-label: #e2e8f0;
-    --brand-grok: #e2e8f0;
-    --brand-grok-build: #94a3b8;
-    --brand-composer: #94a3b8;
-    --logo-filter: brightness(0) invert(1);
-    --brand-fable: #f08c69;
-    --brand-astra: #34d399;
-    --brand-gemini-carbon: #60a5fa;
-    --brand-gemini-argon: #6ea8fe;
-    --shadow-sm: 0 1px 2px rgb(51 51 51 / 0.25);
-    --shadow-menu: 0 10px 25px -5px rgb(51 51 51 / 0.45), 0 4px 10px -6px rgb(51 51 51 / 0.3);
-  }
-}
-
 :root[data-theme="dark"] {
   color-scheme: dark;
   --paper: #353c48;
@@ -187,85 +151,42 @@ code {
   outline-offset: 2px;
 }
 
-.theme-select {
-  position: relative;
-}
-
-.theme-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
   height: 38px;
-  padding: 0 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  font-size: 16px;
-  font-weight: 500;
-  box-shadow: var(--shadow-sm);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--accent);
   cursor: pointer;
-  white-space: nowrap;
   touch-action: manipulation;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
-.theme-trigger:hover,
-.theme-trigger[aria-expanded="true"] {
-  background: var(--sheet);
-  border-color: var(--line-strong);
-}
-
-.theme-trigger:focus {
+.theme-toggle:focus {
   outline: 0;
 }
 
-:root:not(.mouse) .theme-trigger:focus-visible {
+:root:not(.mouse) .theme-toggle:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-.theme-menu {
-  left: auto;
-  right: 0;
-  min-width: max(100%, 116px);
-  overflow: visible;
-  padding: 4px;
-}
-
-.theme-option {
+.theme-toggle svg {
   width: 100%;
-  justify-content: space-between;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  font-size: 16px;
-  font-weight: 500;
-  text-align: start;
-}
-
-.theme-option.is-selected {
-  color: var(--accent);
-  background: var(--accent-soft);
-  font-weight: 600;
-}
-
-.theme-check {
-  width: 12px;
-  height: 12px;
-  flex: none;
+  height: 100%;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.8;
+  stroke-width: 1.25;
   stroke-linecap: round;
   stroke-linejoin: round;
-  visibility: hidden;
 }
 
-.theme-option.is-selected .theme-check {
-  visibility: visible;
+.theme-toggle[aria-checked="false"] .theme-sun,
+.theme-toggle[aria-checked="true"] .theme-moon {
+  display: none;
 }
 
 .toolbar-chev {
@@ -278,10 +199,6 @@ code {
   stroke-linecap: round;
   stroke-linejoin: round;
   transition: transform 140ms ease;
-}
-
-.theme-trigger[aria-expanded="true"] .toolbar-chev {
-  transform: rotate(180deg);
 }
 
 .toolbar-icon {
@@ -1293,7 +1210,6 @@ h2 {
   opacity: 0;
 }
 
-/* Same look as the toolbar's theme trigger, including its chevron. */
 .see-more {
   display: inline-flex;
   align-items: center;
@@ -1615,7 +1531,7 @@ h2 {
 
   .series,
   .language,
-  .theme-trigger,
+  .theme-toggle,
   .toolbar-chev,
   .segment,
   .chip,

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react"
+import { useEffect, useMemo, useState } from "react"
 import {
   APP_VERSION,
   REPO_URL,
@@ -25,7 +25,7 @@ import {
   type YAxis,
 } from "./bench"
 import { createTranslator, initialLanguage, LANGUAGE_KEY, type Language } from "./language"
-import { applyTheme, initialTheme, THEME_KEY, THEMES, type Theme } from "./theme"
+import { applyTheme, initialTheme, THEME_KEY, type Theme } from "./theme"
 import Arena from "./Arena"
 import Guidance, { AiGateways, CloudPlatforms, Harnesses, LlmFamilies, ResidentAgents } from "./Guidance"
 import HarnessLeaderboard from "./HarnessLeaderboard"
@@ -115,9 +115,6 @@ export default function App() {
   const [compareStarted, setCompareStarted] = useState(() => initialView() === "compare")
   const [language, setLanguage] = useState<Language>(initialLanguage)
   const [theme, setTheme] = useState<Theme>(initialTheme)
-  const [themeOpen, setThemeOpen] = useState(false)
-  const themeMenuRef = useRef<HTMLDivElement>(null)
-  const themeTriggerRef = useRef<HTMLButtonElement>(null)
   const t = useMemo(() => createTranslator(language), [language])
   useEffect(() => {
     document.documentElement.lang = language === "zh" ? "zh-Hant" : "en"
@@ -128,38 +125,6 @@ export default function App() {
     applyTheme(theme)
     try { localStorage.setItem(THEME_KEY, theme) } catch { /* Storage is optional. */ }
   }, [theme])
-  useEffect(() => {
-    if (!themeOpen) return
-    const onPointer = (event: PointerEvent) => {
-      if (!themeMenuRef.current?.contains(event.target as Node)) setThemeOpen(false)
-    }
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setThemeOpen(false)
-        themeTriggerRef.current?.focus()
-      }
-    }
-    document.addEventListener("pointerdown", onPointer)
-    document.addEventListener("keydown", onKey)
-    return () => {
-      document.removeEventListener("pointerdown", onPointer)
-      document.removeEventListener("keydown", onKey)
-    }
-  }, [themeOpen])
-  function handleThemeKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
-    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return
-    event.preventDefault()
-    if (!themeOpen) {
-      setThemeOpen(true)
-      return
-    }
-    const options = [...(themeMenuRef.current?.querySelectorAll<HTMLButtonElement>(".theme-option") ?? [])]
-    if (!options.length) return
-    const cur = options.indexOf(document.activeElement as HTMLButtonElement)
-    const step = event.key === "ArrowDown" ? 1 : -1
-    const base = cur === -1 ? Math.max(0, options.findIndex((o) => o.dataset.themeValue === theme)) : cur
-    options[(base + step + options.length) % options.length].focus()
-  }
   useEffect(() => {
     const onPointer = () => document.documentElement.classList.add("mouse")
     const onKey = () => document.documentElement.classList.remove("mouse")
@@ -352,51 +317,23 @@ export default function App() {
         <div className="title-row">
           <h1>AI Model Compare <span className="version">v{APP_VERSION}</span></h1>
           <div className="toolbar">
-            <div className="theme-select" ref={themeMenuRef} onKeyDown={handleThemeKeyDown}>
-              <button
-                ref={themeTriggerRef}
-                type="button"
-                className="theme-trigger"
-                aria-haspopup="listbox"
-                aria-expanded={themeOpen}
-                aria-controls="theme-menu"
-                aria-label={t("theme")}
-                onClick={() => setThemeOpen((open) => !open)}
-              >
-                <svg className="toolbar-icon" viewBox="0 0 16 16" aria-hidden="true">
-                  <circle cx="8" cy="8" r="6.25" />
-                  <path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor" />
-                </svg>
-                <span>{t(`theme_${theme}`)}</span>
-                <svg className="toolbar-chev" viewBox="0 0 10 10" aria-hidden="true">
-                  <path d="M2 3.75l3 3 3-3" />
-                </svg>
-              </button>
-              {themeOpen ? (
-                <div className="menu theme-menu" id="theme-menu" role="listbox" aria-label={t("theme")}>
-                  {THEMES.map((option) => (
-                    <button
-                      key={option}
-                      type="button"
-                      role="option"
-                      data-theme-value={option}
-                      className={`menu-row theme-option${option === theme ? " is-selected" : ""}`}
-                      aria-selected={option === theme}
-                      onClick={() => {
-                        setTheme(option)
-                        setThemeOpen(false)
-                        themeTriggerRef.current?.focus()
-                      }}
-                    >
-                      <span>{t(`theme_${option}`)}</span>
-                      <svg className="theme-check" viewBox="0 0 12 12" aria-hidden="true">
-                        <path d="M2.25 6.25l2.5 2.5 5-5.5" />
-                      </svg>
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-            </div>
+            <button
+              type="button"
+              className="theme-toggle"
+              role="switch"
+              aria-checked={theme === "dark"}
+              aria-label={t("theme_dark_aria")}
+              onClick={() => setTheme((current) => current === "dark" ? "light" : "dark")}
+            >
+              <svg viewBox="0 0 36 36" aria-hidden="true">
+                <circle cx="18" cy="18" r="17" />
+                <g className="theme-sun" transform="translate(6 6)">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19" />
+                </g>
+                <path className="theme-moon" transform="translate(6 6)" d="M20 15a8 8 0 0 1-11-11 8 8 0 1 0 11 11Z" />
+              </svg>
+            </button>
             <button
               type="button"
               className="language"
