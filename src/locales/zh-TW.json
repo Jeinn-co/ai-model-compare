@@ -146,7 +146,7 @@
   "local_tools": "地端常用工具",
   "local_tools_note": "跑模型、監控與常用周邊的常見工具（2026-12-12 查核，皆在 90 天內有更新）。各工具沒有同口徑的使用量資料，因此不是排名。",
   "local_tools_name": "工具",
-  "local_tools_group_run": "跑模型",
+  "local_tools_group_run": "推論引擎與工具",
   "local_tools_group_monitor": "監控",
   "local_tools_group_common": "常用周邊",
   "resident_vendor": "廠商/Owner",
