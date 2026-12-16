@@ -6,6 +6,7 @@ export const PRICE_PAGES = {
   claude: "https://platform.claude.com/docs/en/about-claude/pricing.md",
   codex: "https://developers.openai.com/api/docs/pricing.md",
   gemini: "https://aistudio.google.com/docs/pricing.md",
+  grok: "https://docs.x.ai/developers/models.md",
 }
 
 const dollars = (cell) => {
@@ -71,24 +72,36 @@ function paidCell(cell) {
   return list == null ? null : { list }
 }
 
-// Google: one "## Gemini …" section per model; the paid-tier cell of the Standard tab's
-// "Input price", "Output price" and "Context caching price" rows (Markdoc table: a row per
-// "---" block, a cell per "* " line, continued by the lines under it).
+// Google: one "## Gemini …" section per model; the paid-tier cell of the Standard table's
+// "Input price", "Output price" and "Context caching price" rows (HTML table or legacy Markdoc).
+const GEMINI_NON_TEXT = /-(?:live|translate|transcribe|tts|image|audio|embedding|robotics|decision|nano-banana)/i
+const stripHtml = (text) => text.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()
+
+function geminiStandardRows(section) {
+  const html = section.split(/\nStandard\s*\n/)[1]?.match(/<table[\s\S]*?<\/table>/)?.[0]
+  if (html) {
+    return [...html.matchAll(/<tr[\s\S]*?<\/tr>/g)].map((tr) =>
+      [...tr[0].matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/g)].map((cell) => stripHtml(cell[1])))
+  }
+  const markdoc = section.split('{% tab title="Standard" %}')[1]?.split("{% /tab %}")[0]
+  if (!markdoc) return []
+  return markdoc.split(/\n\s*---\s*\n/).map((block) => {
+    const row = []
+    for (const line of block.split("\n").map((l) => l.trim()).filter(Boolean)) {
+      if (line.startsWith("* ")) row.push(line.slice(2))
+      else if (row.length && !line.startsWith("{%")) row[row.length - 1] += ` ${line}`
+    }
+    return row
+  })
+}
+
 export function geminiPrices(markdown) {
   const prices = {}
   for (const section of markdown.split(/\n(?=## )/)) {
-    const id = section.match(/^## Gemini[^\n]*\{% id="(gemini-[a-z0-9.-]+)" %\}/)?.[1]
-    if (!id) continue
-    const standard = section.split('{% tab title="Standard" %}')[1]?.split("{% /tab %}")[0]
-    if (!standard) continue
-    const rows = standard.split(/\n\s*---\s*\n/).map((block) => {
-      const row = []
-      for (const line of block.split("\n").map((l) => l.trim()).filter(Boolean)) {
-        if (line.startsWith("* ")) row.push(line.slice(2))
-        else if (row.length && !line.startsWith("{%")) row[row.length - 1] += ` ${line}`
-      }
-      return row
-    })
+    const id = section.match(/^## Gemini[^\n]*(?:\{#|\{% id=")(gemini-[a-z0-9.-]+)(?:\}|" %\})/)?.[1]
+    if (!id || GEMINI_NON_TEXT.test(id)) continue
+    const rows = geminiStandardRows(section)
+    if (!rows.length) continue
     const paid = (label) => paidCell(rows.find((row) => row[0]?.startsWith(label))?.at(-1))
     const input = paid("Input price"), output = paid("Output price"), cached = paid("Context caching price")
     if (!input || !output) continue
@@ -103,6 +116,35 @@ export function geminiPrices(markdown) {
   return prices
 }
 
+// xAI: "### Text API Pricing" table. Rows pair "< 200k" (base) and "≥ 200k" (longPrompt).
+const grokName = (slug) => {
+  const clean = slug.replace(/-0\d{3}(?=-|$)/, "")
+  return clean.split("-").map((word, i) => (i === 0 ? "Grok" : word[0].toUpperCase() + word.slice(1))).join(" ")
+    .replace(/^Grok (\d)/, "Grok $1")
+}
+
+export function grokPrices(markdown) {
+  const start = markdown.indexOf("### Text API Pricing")
+  if (start === -1) return {}
+  const prices = {}
+  for (const line of markdown.slice(start).split("\n").slice(1)) {
+    if (line.startsWith("###")) break
+    const row = cells(line)
+    const match = row[0]?.match(/^(grok-[a-z0-9.-]+)\s*\((<|≥|>=)\s*(\d+)k\s+prompt tokens\)$/i)
+    if (!match || row.length < 5) continue
+    const [, slug, cmp, limitK] = match
+    const model = grokName(slug)
+    const input = dollars(row[2]), cachedInput = dollars(row[3]), output = dollars(row[4])
+    if (input == null || output == null) continue
+    if (cmp === "<") {
+      prices[model] = { input, output, ...(cachedInput != null ? { cachedInput } : {}) }
+    } else if (prices[model]) {
+      prices[model].longPrompt = { over: Number(limitK) * 1000, input, output }
+    }
+  }
+  return prices
+}
+
 async function page(url) {
   const response = await fetch(url, { headers: { "user-agent": "ai-model-compare-snapshot" } })
   if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`)
@@ -112,7 +154,7 @@ async function page(url) {
 // The price table lists every API-priced model from each vendor's pricing page. Every
 // pricing page must parse to at least one model, or the check fails and previous prices stay.
 export async function loadPrices() {
-  const parse = { claude: claudePrices, codex: codexPrices, gemini: geminiPrices }
+  const parse = { claude: claudePrices, codex: codexPrices, gemini: geminiPrices, grok: grokPrices }
   const models = {}
   for (const [vendor, url] of Object.entries(PRICE_PAGES)) {
     const found = parse[vendor](await page(url))

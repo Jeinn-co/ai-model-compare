@@ -27,8 +27,8 @@ type ListPrice = {
   longPrompt?: { over: number; input: number; output: number }
   introductory?: { input: number; output: number; through: string }
 }
-const listPrice = (vendor: "claude" | "codex" | "gemini", key: string): ListPrice | undefined =>
-  (prices.models[vendor] as Record<string, ListPrice | undefined>)[key]
+const listPrice = (vendor: "claude" | "codex" | "gemini" | "grok", key: string): ListPrice | undefined =>
+  (prices.models[vendor] as Record<string, ListPrice | undefined>)?.[key]
 
 // An introductory rate Google's pricing page lists next to the list price.
 const promotion = (list: ListPrice): Text => {
@@ -350,7 +350,7 @@ const inOrder = (names: readonly string[], order: readonly string[]) => {
 // Each vendor's current models that its pricing page prices; prices.json is refreshed with the
 // other snapshots, so new models appear and retired ones go.
 export const PRICES: readonly Price[] = [
-  ...(["claude", "codex"] as const).flatMap((provider) => inOrder(prices.current[provider], Object.keys(DEFAULT_EFFORT)).flatMap((model): Price[] => {
+  ...(["claude", "codex", "grok"] as const).flatMap((provider) => inOrder(prices.current[provider] ?? [], Object.keys(DEFAULT_EFFORT)).flatMap((model): Price[] => {
     if (comparisonRetirement(model)) return []
     const price = listPrice(provider, model)
     if (!price) return []
