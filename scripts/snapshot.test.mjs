@@ -12,8 +12,7 @@ const row = { rank: 1, label: "Opus 5.5 High", model: "Opus 5.5", effort: "High"
 const old = { fetchedAt: "2026-10-10T00:00:00.000Z", source: "https://example.com", rows: [row] }
 const fresh = { ...old, fetchedAt: "2026-10-11T00:00:00.000Z" }
 const execFileAsync = promisify(execFile)
-// No official-model check unless a test asks for one: {} filters nothing.
-const runSnapshot = (options) => snapshot({ official: async () => ({}), personal: null, ...options })
+const runSnapshot = (options) => snapshot({ personal: null, prices: null, ...options })
 
 async function setup(t, previous = { aa: old, cursorbench: old }) {
   const dir = await mkdtemp(join(tmpdir(), "ai-model-compare-snapshot-"))
@@ -137,8 +136,9 @@ for (const changed of [false, true]) {
     for (const [file, list] of exportsByFile) {
       await writeFile(join(dir, "server", `${file}.mjs`), list.join("\n"))
     }
-    await writeFile(join(dir, "server", "official.mjs"),
-      "export async function loadOfficial() { return {} }\nexport const keepOfficial = (rows) => rows")
+    await writeFile(join(dir, "server", "personal.mjs"), "export async function loadPersonal(prev) { return prev }")
+    await writeFile(join(dir, "server", "prices.mjs"), "export async function loadPrices() { return { sources: {}, current: {}, models: {} } }")
+    await writeFile(join(dir, "public", "data", "prices.json"), JSON.stringify({ updatedAt: old.fetchedAt, sources: {}, current: {}, models: {} }))
     const output = join(dir, "output")
     const summary = join(dir, "summary")
     const { stdout } = await execFileAsync(process.execPath, [join(dir, "scripts", "snapshot.mjs")], {
@@ -154,22 +154,4 @@ for (const changed of [false, true]) {
   })
 }
 
-test("Claude and Codex rows keep only the models the vendors currently list", async (t) => {
-  const { dir, out } = await setup(t, {})
-  const rows = [row, { ...row, model: "Opus 5", label: "Opus 5 High" }, { ...row, model: "GPT-6.1 Sol", label: "GPT-6.1 Sol High", provider: "codex" },
-    { ...row, model: "GPT-5.6 Sol", label: "GPT-5.6 Sol High", provider: "codex" }, { ...row, model: "Grok 4.7", label: "Grok 4.7 High", provider: "grok" }]
-  const official = async () => ({ claude: new Set(["Opus 5.5"]), codex: new Set(["GPT-6.1 Sol"]) })
-  await snapshot({ out, official, sources: { aa: async () => ({ ...fresh, rows }) } })
-  const written = JSON.parse(await readFile(join(dir, "aa.json"), "utf8"))
-  assert.deepEqual(written.rows.map((r) => r.model), ["Opus 5.5", "GPT-6.1 Sol", "Grok 4.7"])
-})
 
-test("a failed official-model check keeps every previous snapshot", async (t) => {
-  const { dir, out } = await setup(t)
-  const before = await readFile(join(dir, "aa.json"), "utf8")
-  const result = await snapshot({ out, official: async () => { throw new Error("docs down") },
-    sources: { aa: async () => fresh } })
-  assert.equal(result.failed, 0)
-  assert.match(result.results[0].status, /keeping previous/)
-  assert.equal(await readFile(join(dir, "aa.json"), "utf8"), before)
-})

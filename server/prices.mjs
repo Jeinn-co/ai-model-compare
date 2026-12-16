@@ -1,5 +1,3 @@
-import { GEMINI_MODELS } from "./gemini.mjs"
-
 // Standard API list prices per 1M tokens, read from each vendor's own pricing page (the
 // Markdown copy each docs site serves). The price table, the AA cost axis and the release
 // trends all read the result, public/data/prices.json, so there is one copy of every price.
@@ -105,31 +103,15 @@ export function geminiPrices(markdown) {
   return prices
 }
 
-// Gemini models Antigravity offers on a consumer plan (Free & Plus, Pro or Ultra), in its
-// reasoning-model table; Enterprise-only rows are older models kept for business accounts.
-export const ANTIGRAVITY_MODELS = "https://antigravity.google/docs/models.md"
-export function geminiCurrent(markdown) {
-  const ids = []
-  for (const line of markdown.split("\n")) {
-    const row = cells(line)
-    // Rows may start with a provider icon: ![](/assets/.../gemini.png)[Gemini 4 Neon](...)
-    const name = row[0]?.replace(/^!\[[^\]]*\]\([^)]*\)/, "").match(/^\[(Gemini [^\]]+)\]/)?.[1]
-    if (!name || !row.slice(1, 4).some((cell) => cell.includes("✅"))) continue
-    ids.push(name.toLowerCase().replace(/\s+/g, "-"))
-  }
-  return ids
-}
-
 async function page(url) {
   const response = await fetch(url, { headers: { "user-agent": "ai-model-compare-snapshot" } })
   if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`)
   return response.text()
 }
 
-// The price table lists each vendor's current models (Claude and Codex from loadOfficial,
-// Gemini from Antigravity) that its pricing page prices. Every list must parse to at least
-// one model, or the whole check fails and the previous prices stay.
-export async function loadPrices(official) {
+// The price table lists every API-priced model from each vendor's pricing page. Every
+// pricing page must parse to at least one model, or the check fails and previous prices stay.
+export async function loadPrices() {
   const parse = { claude: claudePrices, codex: codexPrices, gemini: geminiPrices }
   const models = {}
   for (const [vendor, url] of Object.entries(PRICE_PAGES)) {
@@ -137,16 +119,6 @@ export async function loadPrices(official) {
     if (!Object.keys(found).length) throw new Error(`${url}: no model prices found; the page layout may have changed`)
     models[vendor] = found
   }
-  const gemini = geminiCurrent(await page(ANTIGRAVITY_MODELS))
-  if (!gemini.length) throw new Error(`${ANTIGRAVITY_MODELS}: no current Gemini models found`)
-  const current = {
-    claude: [...official.claude].map((name) => `Claude ${name}`),
-    codex: [...official.codex],
-    gemini,
-  }
-  // Keep only prices something reads: current models, plus Gemini catalog models the charts cost.
-  const keep = { ...current, gemini: [...new Set([...gemini, ...GEMINI_MODELS.map(({ id }) => id)])] }
-  const kept = Object.fromEntries(Object.entries(models).map(([vendor, found]) =>
-    [vendor, Object.fromEntries(keep[vendor].filter((name) => found[name]).map((name) => [name, found[name]]))]))
-  return { sources: { ...PRICE_PAGES, geminiModels: ANTIGRAVITY_MODELS }, current, models: kept }
+  const current = Object.fromEntries(Object.entries(models).map(([vendor, found]) => [vendor, Object.keys(found)]))
+  return { sources: { ...PRICE_PAGES }, current, models }
 }

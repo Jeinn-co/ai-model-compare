@@ -25,24 +25,25 @@ test("an announced future shutdown is not already retired", () => {
   assert.equal(modelRetirement({ provider: "OpenAI", id: "gpt-5" }, on), null)
 })
 
-test("the Antigravity removal applies to chart, Arena and timeline names on its effective date", () => {
+test("Antigravity UI menu removals do not mark API-callable models as retired", () => {
   const removedOn = "2026-11-30"
   for (const model of [
     "Gemini 4 Argon", "Gemini 3.8 Flash (High)", "Opus 4.6", "claude-sonnet-4-6", "GPT-OSS 120B",
   ]) {
     assert.equal(comparisonRetirement(model, on), null)
-    assert.equal(comparisonRetirement(model, removedOn).retiredAt, removedOn)
+    assert.equal(comparisonRetirement(model, removedOn), null)
   }
   for (const [provider, id] of [
     ["Google DeepMind", "gemini 4 argon"], ["Google DeepMind", "gemini 3.8 flash"],
     ["Anthropic", "claude opus 4.6"], ["Anthropic", "claude sonnet 4.6"], ["OpenAI", "gpt-oss-120b"],
   ]) {
-    assert.equal(modelRetirement({ provider, id }, removedOn).kind, "antigravity")
-    assert.match(modelRetirement({ provider, id }, removedOn).source, /antigravity\.google/)
+    assert.equal(modelRetirement({ provider, id }, removedOn), null)
   }
   for (const model of ["Gemini 4 Hydrogen", "Gemini 3.6 Flash", "Opus 4.5", "gpt-oss-20b", "Grok 4.6"]) {
     assert.equal(comparisonRetirement(model, removedOn), null)
   }
+  assert.equal(comparisonRetirement("Sonnet 4.5", "2026-11-30").kind, "api")
+  assert.equal(comparisonRetirement("GPT-5", "2026-12-11").kind, "api")
 })
 
 test("Gemini API redirects mark only the affected model releases from the announced date", () => {

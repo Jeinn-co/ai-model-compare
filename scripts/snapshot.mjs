@@ -1,11 +1,9 @@
 // Writes the chart data for the static site: public/data/<source>.json, one per source.
 // The GitHub Pages workflow checks every source every 8 hours. Unchanged chart data
 // leaves the published snapshot (including its update time) untouched. A failed source
-// keeps its last valid snapshot; without one, the run fails. Claude and Codex rows are
-// limited to the models each vendor currently lists; if that check fails, every source
-// keeps its last snapshot. List prices (prices.json) are checked the same way. A source that
-// cannot be refreshed keeps its data and is reported as stale, which fails the workflow run
-// after it publishes.
+// keeps its last valid snapshot; without one, the run fails. List prices (prices.json) are
+// checked the same way. A source that cannot be refreshed keeps its data and is reported
+// as stale, which fails the workflow run after it publishes.
 import { appendFile, mkdir, readFile, realpath, writeFile } from "node:fs/promises"
 import { resolve } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -13,7 +11,6 @@ import { isDeepStrictEqual } from "node:util"
 import { loadAa, loadAaCoding } from "../server/aa.mjs"
 import { loadArena } from "../server/arena.mjs"
 import { loadBench } from "../server/bench.mjs"
-import { keepOfficial, loadOfficial } from "../server/official.mjs"
 import { loadPersonal } from "../server/personal.mjs"
 import { loadPrices } from "../server/prices.mjs"
 import { loadTbench } from "../server/tbench.mjs"
@@ -40,7 +37,7 @@ function chartData({ source, version = null, models = [], scoreSource = null, pr
   return { source, version, models, scoreSource, priceSource, rows }
 }
 
-export async function runSnapshot({ out = OUT, sources = SOURCES, official = loadOfficial, personal = PERSONAL, prices = loadPrices, dryRun = false } = {}) {
+export async function runSnapshot({ out = OUT, sources = SOURCES, personal = PERSONAL, prices = loadPrices, dryRun = false } = {}) {
   await mkdir(out, { recursive: true })
   let failed = 0
   let changed = false
@@ -49,19 +46,13 @@ export async function runSnapshot({ out = OUT, sources = SOURCES, official = loa
   const checkedAt = new Date().toISOString()
   const results = []
   console.log(`Checking sources at ${checkedAt}`)
-  const current = await official().catch((error) => error)
-  if (current instanceof Error) {
-    console.warn(`official models: ${current.message}`)
-    stale.push("official models")
-  }
   if (prices) {
     // Before the chart sources: their Gemini costs use these list prices. The committed file
     // is the fallback; a failed check keeps it.
     const file = new URL("prices.json", out)
     try {
-      if (current instanceof Error) throw new Error(`official model check failed (${current.message})`)
       const previous = JSON.parse(await readFile(file, "utf8"))
-      const loaded = await prices(current)
+      const loaded = await prices()
       const { updatedAt, ...was } = previous
       if (isDeepStrictEqual(was, loaded)) {
         results.push({ id: "prices", status: "unchanged", updatedAt })
@@ -81,11 +72,8 @@ export async function runSnapshot({ out = OUT, sources = SOURCES, official = loa
     const file = new URL(`${id}.json`, out)
     const previous = await readSnapshot(file)
     try {
-      const modelFiltered = id !== "timeline"
-      if (current instanceof Error && modelFiltered) throw new Error(`official model check failed (${current.message})`)
       const loaded = await load()
-      const { fetchedAt, source, version, models, scoreSource, priceSource } = loaded
-      const rows = Array.isArray(loaded.rows) && modelFiltered ? keepOfficial(loaded.rows, current) : loaded.rows
+      const { fetchedAt, source, version, models, scoreSource, priceSource, rows } = loaded
       if (!fetchedAt || !source || !Array.isArray(rows) || !rows.length) throw new Error("invalid or empty snapshot")
       const next = { fetchedAt, source, ...(version ? { version } : {}), ...(models ? { models } : {}),
         ...(scoreSource ? { scoreSource } : {}), ...(priceSource ? { priceSource } : {}), rows }

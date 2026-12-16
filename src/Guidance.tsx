@@ -10,7 +10,7 @@ import metaColor from "./assets/marks/meta-color.svg"
 import museColor from "./assets/marks/muse-color.svg"
 import openaiMark from "./assets/marks/openai.svg"
 
-import { AI_GATEWAY_GROUPS, CLOUD_PLATFORMS, DAILY_CHOICES, GUIDANCE, HARNESS_GROUPS, KEY_SHARE, LLM_GROUPS, LOCAL_TOOL_GROUPS, CLI_TERMS, EFFORT_LEVELS, RESIDENT_AGENTS, PLAN_LINKS, ESTIMATED_MEDIUM, PRICES, SOURCES, type Openness, type ShareNotes, type Text, type Line, type Price } from "./guidance-data"
+import { AI_GATEWAY_GROUPS, CLOUD_PLATFORMS, DAILY_CHOICES, GUIDANCE, HARNESS_GROUPS, KEY_SHARE, LLM_GROUPS, LOCAL_TOOL_GROUPS, AGENT_TOOL_GROUPS, CLI_TERMS, EFFORT_LEVELS, RESIDENT_AGENTS, PLAN_LINKS, ESTIMATED_MEDIUM, PRICES, SOURCES, type Openness, type ShareNotes, type Text, type Line, type Price, type ToolRow } from "./guidance-data"
 
 // A 24x24 mark: a full-colour image, or a single path (monochrome marks follow the text colour).
 type MarkProps = { src: string; adaptive?: boolean } | { d: string; color?: string; viewBox?: string; width?: number; adaptive?: boolean }
@@ -600,28 +600,56 @@ export function LlmFamilies({ t }: { t: Translate }) {
 
 // Popular tools to run local models, watch them, and the extras most people add.
 export function LocalTools({ t }: { t: Translate }) {
-  const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
   return (
-    <section className="arena guidance" aria-labelledby="local-tools-title">
+    <ToolTable
+      t={t}
+      id="local-tools"
+      title={t("local_tools")}
+      note={t("local_tools_note")}
+      nameHeader={t("local_tools_name")}
+      groups={LOCAL_TOOL_GROUPS.map((group) => ({ id: group.id, label: t(`local_tools_group_${group.id}`), tools: group.tools }))}
+    />
+  )
+}
+
+// Agent frameworks to code agents with, and visual builders to assemble them.
+export function AgentTools({ t }: { t: Translate }) {
+  return (
+    <ToolTable
+      t={t}
+      id="agent-tools"
+      title={t("agent_tools")}
+      note={t("agent_tools_note")}
+      nameHeader={t("agent_tools_name")}
+      groups={AGENT_TOOL_GROUPS.map((group) => ({ id: group.id, label: t(`agent_tools_group_${group.id}`), tools: group.tools }))}
+    />
+  )
+}
+
+function ToolTable({ t, id, title, note, nameHeader, groups }: { t: Translate; id: string; title: string; note: string; nameHeader: string; groups: readonly { id: string; label: string; tools: readonly ToolRow[] }[] }) {
+  const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
+  const titleId = `${id}-title`
+  return (
+    <section className="arena guidance" aria-labelledby={titleId}>
       <div className="arena-head">
         <div>
-          <h2 id="local-tools-title">{t("local_tools")}</h2>
-          <p className="arena-note">{t("local_tools_note")}</p>
+          <h2 id={titleId}>{title}</h2>
+          <p className="arena-note">{note}</p>
         </div>
       </div>
       <div className="table-wrap guidance-efforts reference-table reference-llms">
         <table>
           <thead>
             <tr>
-              <th>{t("local_tools_name")}</th>
+              <th>{nameHeader}</th>
               <th>{t("llm_openness")}</th>
               <th>{t("harness_note")}</th>
             </tr>
           </thead>
-          {LOCAL_TOOL_GROUPS.map((group) => (
+          {groups.map((group) => (
             <tbody key={group.id}>
               <tr className="harness-group" style={{ "--brand": "#64748b" } as CSSProperties}>
-                <th colSpan={3} scope="colgroup">{t(`local_tools_group_${group.id}`)}</th>
+                <th colSpan={3} scope="colgroup">{group.label}</th>
               </tr>
               {group.tools.map((row) => (
                 <tr key={row.name}>

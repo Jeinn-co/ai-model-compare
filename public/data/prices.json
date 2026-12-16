@@ -3,8 +3,7 @@
   "sources": {
     "claude": "https://platform.claude.com/docs/en/about-claude/pricing.md",
     "codex": "https://developers.openai.com/api/docs/pricing.md",
-    "gemini": "https://aistudio.google.com/docs/pricing.md",
-    "geminiModels": "https://antigravity.google/docs/models.md"
+    "gemini": "https://aistudio.google.com/docs/pricing.md"
   },
   "current": {
     "claude": [
@@ -25,7 +24,9 @@
     "gemini": [
       "gemini-4-neon",
       "gemini-4-carbon",
-      "gemini-4-hydrogen"
+      "gemini-4-hydrogen",
+      "gemini-4-argon",
+      "gemini-3.8-flash"
     ]
   },
   "models": {

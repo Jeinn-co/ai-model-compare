@@ -55,7 +55,7 @@ test("API defaults use the table's model/effort records, not personal picks or g
   assert.equal(data.isApiDefaultEffort("Opus 5.5", "High"), false)
   assert.equal(data.isApiDefaultEffort("Gemini 4 Hydrogen", "High"), true)
   assert.equal(data.isApiDefaultEffort("Gemini 4 Carbon", "Medium"), true)
-  assert.equal(data.isApiDefaultEffort("Gemini 4 Argon", "Medium"), false)
+  assert.equal(data.isApiDefaultEffort("Gemini 4 Argon", "Medium"), true)
   assert.equal(data.isApiDefaultEffort("GPT-6 Astra", "High"), false)
   assert.equal(data.isApiDefaultEffort("GPT-6 Astra", "Medium"), true)
   assert.equal(data.isApiDefaultEffort("Unknown model", "Medium"), false)

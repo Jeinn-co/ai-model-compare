@@ -1,4 +1,3 @@
-import { antigravityRemovals } from "../public/data/gemini-models.json"
 import type { TimelineRow } from "./timeline-data"
 
 const CLAUDE = "https://platform.claude.com/docs/en/about-claude/model-deprecations"
@@ -6,12 +5,6 @@ const OPENAI = "https://developers.openai.com/api/docs/deprecations"
 const GOOGLE = "https://aistudio.google.com/docs/deprecations"
 const GOOGLE_HISTORY = "https://aistudio.google.com/docs/changelog#11-04-2025"
 const XAI = "https://docs.x.ai/developers/migration/may-15-retirement"
-const ANTIGRAVITY = {
-  kind: "antigravity" as const,
-  retiredAt: antigravityRemovals.date,
-  source: "https://antigravity.google/docs/models",
-}
-const antigravityIds = new Set(antigravityRemovals.models)
 // Gemini API redirects checked on 2026-12-01.
 const geminiRedirects = [
   { ids: ["gemini-3.5-flash", "gemini-3.7-flash"], kind: "apiRedirect" as const,
@@ -27,8 +20,10 @@ export function comparisonRetirement(model: string, on = today()) {
     .replace(/^(opus|sonnet)[ -]/, "claude-$1-")
     .replace(/\s+/g, "-")
     .replace(/^(claude-(?:opus|sonnet)-\d+)-(\d+)$/, "$1.$2")
-  if (ANTIGRAVITY.retiredAt <= on && antigravityIds.has(id)) return ANTIGRAVITY
-  return geminiRedirects.find((entry) => entry.retiredAt <= on && entry.ids.includes(id)) ?? null
+  const redirect = geminiRedirects.find((entry) => entry.retiredAt <= on && entry.ids.includes(id))
+  if (redirect) return redirect
+  const api = RETIREMENTS.find((entry) => entry.retiredAt <= on && entry.ids.some((item) => item.replace(/\s+/g, "-") === id))
+  return api ? { ...api, kind: "api" as const } : null
 }
 
 // Exact release IDs: never infer retirement from age, missing prices, or absence from a recommended list.

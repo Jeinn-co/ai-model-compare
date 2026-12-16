@@ -93,11 +93,12 @@ test("a catalog model addition reaches both existing tables and uses source scor
   assert.ok(fixtureGuidance && !fixtureGuidance[1].includes("guidance-pick"))
 })
 
-test("Gemini guidance shows current rates and omits Antigravity removals", () => {
+test("Gemini guidance shows current rates and keeps API-callable models", () => {
   for (const language of ["en", "zh"]) {
     const promotionLabel = language === "zh" ? "5 折" : "50% off"
     const markup = renderGuidance({ language })
-    assert.doesNotMatch(markup, /Argon|3\.8 Flash/)
+    assert.match(markup, /Gemini 4 Argon/)
+    assert.match(markup, /Gemini 3\.8 Flash/)
     const bodies = [...markup.matchAll(/<tbody>([\s\S]*?)<\/tbody>/g)]
     const body = guidanceBody(markup)
     const priceTable = bodies.at(-1)[1]
