@@ -197,7 +197,7 @@ export const LLM_GROUPS: readonly { id: string; flag: "us" | "cn"; kind: "cloud"
 ]
 
 // Tools for running local models, watching them and the common extras (checked 2026-12-12: active on GitHub within 90 days).
-export const LOCAL_TOOL_GROUPS: readonly { id: "run" | "monitor" | "common"; tools: readonly { name: string; url: string; openness: Openness; note: Text }[] }[] = [
+export const LOCAL_TOOL_GROUPS: readonly { id: "run" | "monitor" | "common" | "agent" | "builder"; tools: readonly { name: string; url: string; openness: Openness; note: Text }[] }[] = [
   { id: "run", tools: [
     { name: "Ollama", url: "https://ollama.com", openness: "open", note: ["One command to download and run a model", "一行指令下載並執行模型"] },
     { name: "LM Studio", url: "https://lmstudio.ai", openness: "closed", note: ["Free GUI to download and chat with models", "免費圖形介面，下載模型直接對話"] },
@@ -216,6 +216,21 @@ export const LOCAL_TOOL_GROUPS: readonly { id: "run" | "monitor" | "common"; too
     { name: "AnythingLLM", url: "https://github.com/Mintplex-Labs/anything-llm", openness: "open", note: ["Desktop app to chat with your documents", "桌面 App，丟文件就能問"] },
     { name: "Continue", url: "https://github.com/continuedev/continue", openness: "open", note: ["Code with local models in VS Code and JetBrains", "在 VS Code、JetBrains 用地端模型寫程式"] },
     { name: "Unsloth", url: "https://github.com/unslothai/unsloth", openness: "open", note: ["Fine-tune models locally with less memory", "地端微調模型，省記憶體"] },
+  ] },
+  // Agent frameworks (checked 2026-12-16): each repo ships an Ollama example or provider.
+  { id: "agent", tools: [
+    { name: "LangGraph", url: "https://github.com/langchain-ai/langgraph", openness: "open", note: ["Agents as stateful graphs with checkpoints and human-in-the-loop", "以狀態圖建構 agent，支援檢查點與人工介入"] },
+    { name: "CrewAI", url: "https://github.com/crewAIInc/crewAI", openness: "open", note: ["Teams of role-based agents working on one task", "多個角色分工的 agent 團隊協作"] },
+    { name: "OpenAI Agents SDK", url: "https://github.com/openai/openai-agents-python", openness: "open", note: ["Lightweight agents, handoffs and tracing; works with other providers", "輕量 agent、交接與追蹤；也能接其他廠商模型"] },
+    { name: "Google ADK", url: "https://github.com/google/adk-python", openness: "open", note: ["Google's Agent Development Kit; runs non-Gemini models too", "Google 官方 agent 開發套件；也能跑非 Gemini 模型"] },
+    { name: "Pydantic AI", url: "https://github.com/pydantic/pydantic-ai", openness: "open", note: ["Type-safe Python agents with validated structured output", "型別安全的 Python agent，輸出經結構驗證"] },
+    { name: "Mastra", url: "https://github.com/mastra-ai/mastra", openness: "partial", note: ["TypeScript agents and workflows. Apache 2.0 except the ee/ modules.", "TypeScript 的 agent 與工作流程。ee/ 模組以外採 Apache 2.0。"] },
+  ] },
+  // Visual agent and workflow builders (checked 2026-12-16): each repo ships an Ollama provider or component.
+  { id: "builder", tools: [
+    { name: "Dify", url: "https://github.com/langgenius/dify", openness: "partial", note: ["Self-hosted platform for agents, RAG and workflows. Modified Apache 2.0: multi-tenant hosting needs a commercial license.", "自架 agent、RAG 與工作流程平台。修改版 Apache 2.0：多租戶營運需商業授權。"] },
+    { name: "n8n", url: "https://github.com/n8n-io/n8n", openness: "partial", note: ["Workflow automation with AI agent nodes. Sustainable Use License; .ee files need an enterprise license.", "工作流程自動化，內建 AI agent 節點。採 Sustainable Use License；.ee 檔案需企業授權。"] },
+    { name: "Langflow", url: "https://github.com/langflow-ai/langflow", openness: "open", note: ["Drag-and-drop builder for agents and RAG flows", "拖拉式建構 agent 與 RAG 流程"] },
   ] },
 ]
 
