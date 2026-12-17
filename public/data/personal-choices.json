@@ -59,18 +59,18 @@
   ],
   "keyShare": {
     "tag": {
-      "en": "2026-12-06 to 12-13",
-      "zh": "2026-12-06 ～ 12-13"
+      "en": "2026-12-11 to 12-17",
+      "zh": "2026-12-11 ～ 12-17"
     },
     "items": [
       {
         "lead": {
-          "en": "Codex",
-          "zh": "Codex"
+          "en": "OpenAI",
+          "zh": "OpenAI"
         },
         "body": {
-          "en": "On Dec 12 Taiwan time, OpenAI launched GPT-6.3 Astra, rolling out to Plus, Pro, Business, Edu and Enterprise. Plus, Pro and Business get 3x the usage of GPT-6.2 Astra. At 12:09 the same day, the Codex lead announced that a usage reset had landed.",
-          "zh": "12/12（台灣時間）OpenAI 推出 GPT-6.3 Astra，陸續開放給 Plus、Pro、Business、Edu 與 Enterprise；Plus、Pro、Business 的用量是 GPT-6.2 Astra 的 3 倍。同日 12:09，Codex 負責人宣布用量重置已生效。"
+          "en": "On Dec 12 Taiwan time, GPT-6.3 Astra began rolling out in ChatGPT and Codex and became available in the API. On Dec 14, OpenAI announced a unified ChatGPT interface and a shared ChatGPT–Codex usage allowance. It also began rolling out Skydive, which can operate apps in real time on eligible macOS accounts.",
+          "zh": "12/12（台灣時間）GPT-6.3 Astra 開始在 ChatGPT 與 Codex 陸續推出，API 同步開放。12/14 OpenAI 宣布整合 ChatGPT 的 Chat 與 Work 介面，並讓 ChatGPT 與 Codex 共用用量額度。同日，能即時操作應用程式的 Skydive 開始向符合資格的 macOS 使用者推出。"
         }
       },
       {
@@ -79,18 +79,8 @@
           "zh": "Claude"
         },
         "body": {
-          "en": "On Dec 10, Claude Duet left research preview and opened to Pro, Max, Ultra and Team with no waitlist (except the EEA, the UK and Switzerland). On Team plans it turns on Dec 17.",
-          "zh": "12/10 Claude Duet 結束研究預覽，開放給 Pro、Max、Ultra 與 Team，不需候補（EEA、英國、瑞士除外）。Team 方案於 12/17 啟用。"
-        }
-      },
-      {
-        "lead": {
-          "en": "Muse Code",
-          "zh": "Muse Code"
-        },
-        "body": {
-          "en": "On Dec 8, Meta released Muse Ember 1.1, a lightweight model for everyday coding and agent work. It is free on Muse Code and the Meta Model API through Dec 15.",
-          "zh": "12/08 Meta 推出輕量模型 Muse Ember 1.1，適合日常程式與 agent 工作。Muse Code 與 Meta Model API 免費使用到 12/15。"
+          "en": "On Dec 15, Claude Code added voice conversations in beta on web and desktop for Pro, Max, Ultra and Team. On Dec 16, OpenTelemetry tracing for the Claude Platform became generally available.",
+          "zh": "12/15 Claude Code 在網頁與桌面版推出語音對話測試版，開放給 Pro、Max、Ultra 與 Team。12/16 Claude Platform 的 OpenTelemetry 追蹤功能正式開放。"
         }
       },
       {
@@ -99,8 +89,28 @@
           "zh": "Antigravity"
         },
         "body": {
-          "en": "On Dec 6 at 06:05 Taiwan time, Gemini quotas were reset for all users. On Dec 8, the Nano Banana 3 image model began rolling out to personal Google accounts.",
-          "zh": "12/06 06:05（台灣時間）為所有使用者重置 Gemini 額度。12/08 起，圖像模型 Nano Banana 3 陸續開放給個人 Google 帳號。"
+          "en": "On Dec 15, Antigravity CLI 1.5.31 fixed repeated rewrites of background-task logs that could lead to excessive disk writes. On Dec 16, CLI 1.5.32 added support for enforcing organization controls through MDM. Google also reported that its free Antigravity research pilot had onboarded more than 10,000 researchers.",
+          "zh": "12/15 Antigravity CLI 1.5.31 修正背景任務反覆重寫日誌、造成大量磁碟寫入的問題。12/16 CLI 1.5.32 支援透過 MDM 套用組織管控。Google 也公布 Antigravity 免費研究試辦計畫已有逾 1 萬名研究人員加入。"
+        }
+      },
+      {
+        "lead": {
+          "en": "Grok Build",
+          "zh": "Grok Build"
+        },
+        "body": {
+          "en": "On Dec 16, Grok Build added Windows cloud agents in beta, declarative environments, incremental environment builds and custom access roles for teams and organizations. Grok says the updates are available on all paid plans.",
+          "zh": "12/16 Grok Build 新增 Windows 雲端代理測試版、以程式碼定義執行環境、增量建置，以及團隊與組織可自訂的存取角色。Grok 表示所有付費方案都能使用這些功能。"
+        }
+      },
+      {
+        "lead": {
+          "en": "Muse Code",
+          "zh": "Muse Code"
+        },
+        "body": {
+          "en": "On Dec 16, Meta published a Unity workflow using Muse Code and Meta VR CLI in the same session. Muse Code can edit scripts and scenes while Meta VR CLI gives it access to Meta XR developer documentation.",
+          "zh": "12/16 Meta 公布 Unity 開發教學，示範在同一個工作階段用 Muse Code 編輯腳本與場景，並透過 Meta VR CLI 查閱 Meta XR 開發文件。"
         }
       }
     ],
@@ -110,42 +120,70 @@
           "en": "GPT-6.3 Astra launch",
           "zh": "GPT-6.3 Astra 發佈"
         },
-        "url": "https://openai.com/index/introducing-gpt-6-3-astra"
+        "url": "https://openai.com/index/introducing-gpt-6-3-astra/"
       },
       {
         "label": {
-          "en": "Codex Dec 12 reset",
-          "zh": "Codex 12/12 重置"
+          "en": "ChatGPT and Codex shared usage",
+          "zh": "ChatGPT 與 Codex 共用額度"
         },
-        "url": "https://x.com/thsottiaux/status/2131602423676641488"
+        "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
       },
       {
         "label": {
-          "en": "Claude Duet availability",
-          "zh": "Claude Duet 開放"
+          "en": "Skydive on macOS",
+          "zh": "macOS 版 Skydive"
         },
-        "url": "https://claude.com/changelog/claude-duet-out-of-research-preview"
+        "url": "https://openai.com/index/meet-skydive/"
       },
       {
         "label": {
-          "en": "Muse Ember 1.1 launch",
-          "zh": "Muse Ember 1.1 發佈"
+          "en": "Claude Code voice beta",
+          "zh": "Claude Code 語音測試版"
         },
-        "url": "https://research.meta.ai/blog/muse-ember-1-1"
+        "url": "https://claude.com/changelog/voice-conversations-in-claude-code"
       },
       {
         "label": {
-          "en": "Antigravity Dec 6 reset",
-          "zh": "Antigravity 12/06 重置"
+          "en": "Claude Platform OpenTelemetry",
+          "zh": "Claude Platform 的 OpenTelemetry"
         },
-        "url": "https://x.com/_mohansolo/status/2129336314948681895"
+        "url": "https://claude.com/changelog/opentelemetry-for-claude-platform-is-generally-available"
       },
       {
         "label": {
-          "en": "Nano Banana 3 in Antigravity",
-          "zh": "Antigravity 加入 Nano Banana 3"
+          "en": "Antigravity CLI 1.5.31",
+          "zh": "Antigravity CLI 1.5.31"
         },
-        "url": "https://antigravity.google/blog/nano-banana-3/"
+        "url": "https://github.com/google-antigravity/antigravity-cli/releases/tag/1.5.31"
+      },
+      {
+        "label": {
+          "en": "Antigravity CLI 1.5.32",
+          "zh": "Antigravity CLI 1.5.32"
+        },
+        "url": "https://github.com/google-antigravity/antigravity-cli/releases/tag/1.5.32"
+      },
+      {
+        "label": {
+          "en": "Gemini 4 research pilot",
+          "zh": "Gemini 4 研究試辦計畫"
+        },
+        "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-4-accelerating-science/"
+      },
+      {
+        "label": {
+          "en": "Grok Build enterprise updates",
+          "zh": "Grok Build 企業版更新"
+        },
+        "url": "https://grok.com/news/grok-build-enterprise-updates"
+      },
+      {
+        "label": {
+          "en": "Muse Code and Meta VR CLI in Unity",
+          "zh": "Unity 的 Muse Code 與 Meta VR CLI"
+        },
+        "url": "https://developers.meta.com/vr/blog/muse-code-meta-vr-cli-unity/"
       }
     ],
     "signals": {
