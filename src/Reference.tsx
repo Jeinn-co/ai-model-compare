@@ -1,0 +1,192 @@
+import { Fragment, useEffect, useRef, useState, type MouseEvent, type RefObject } from "react"
+import type { Text, ToolRow } from "./guidance-data"
+import type { Translate } from "./language"
+import { groupTools, type RefPage, type RefSection, type TermGroup, type ToolGroup } from "./reference-data"
+import "./reference.css"
+
+// Jump within the page without touching the URL: a #hash change fires popstate, which the app
+// treats as navigation. The href stays so the link still opens in a new tab.
+function jump(event: MouseEvent<HTMLAnchorElement>) {
+  if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+  const target = document.getElementById(event.currentTarget.hash.slice(1))
+  if (!target) return
+  event.preventDefault()
+  const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  target.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" })
+}
+
+// A stop is one place the page nav can jump to; numbered stops are steps in order.
+type Stop = { target: string; label: string; count: string; numbered: boolean }
+
+// The stop whose section the reader is in: the last one whose top has passed under the sticky nav.
+function useCurrentStop(stops: readonly Stop[], nav: RefObject<HTMLElement | null>) {
+  const [current, setCurrent] = useState<string | null>(null)
+  useEffect(() => {
+    let frame = 0
+    const measure = () => {
+      frame = 0
+      const bar = nav.current
+      if (!bar || bar.offsetParent === null) return
+      const line = bar.getBoundingClientRect().bottom + 8
+      let found: string | null = null
+      for (const stop of stops) {
+        const element = document.getElementById(stop.target)
+        if (element && element.getBoundingClientRect().top <= line) found = stop.target
+      }
+      setCurrent(found)
+    }
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(measure) }
+    window.addEventListener("scroll", schedule, { passive: true })
+    window.addEventListener("resize", schedule)
+    schedule()
+    return () => {
+      window.removeEventListener("scroll", schedule)
+      window.removeEventListener("resize", schedule)
+      if (frame) cancelAnimationFrame(frame)
+    }
+  }, [stops, nav])
+  return current
+}
+
+// One reference page: a nav that stays at the top while reading, then each section as a list: tools as a pipeline, terms one per line.
+export default function ReferencePage({ t, page }: { t: Translate; page: RefPage }) {
+  const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
+  const anchor = (section: RefSection) => `${page.id}-${section.id}`
+  const railSection = page.rail ? page.sections.find((section) => section.id === page.rail?.section) : undefined
+  // Sections outside the rail come first as plain stops; the rail's groups follow, numbered.
+  const stops: Stop[] = []
+  for (const section of page.sections) {
+    if (section === railSection && section.kind === "tools") {
+      for (const group of section.groups) {
+        stops.push({ target: `${anchor(section)}-${group.id}`, label: say(group.label), count: t("ref_tool_count", { count: groupTools(group).length }), numbered: true })
+      }
+    } else {
+      stops.push({ target: `${anchor(section)}-title`, label: say(section.title), count: t("ref_item_count", { count: countRows(section) }), numbered: false })
+    }
+  }
+  const stopsKey = stops.map((stop) => stop.target).join(" ")
+  // Same targets keep the same array, so the scroll listener is not re-attached on every render.
+  const stableStops = useStableStops(stops, stopsKey)
+  const nav = useRef<HTMLElement>(null)
+  const current = useCurrentStop(stableStops, nav)
+  const numbered = stops.some((stop) => stop.numbered)
+
+  return (
+    <div className={`ref-page ref-${page.id}`}>
+      <nav ref={nav} className={numbered ? "ref-nav ref-rail" : "ref-nav ref-map"} aria-label={say(page.mapLabel)}>
+        <ol>
+          {stops.map((stop) => (
+            <li key={stop.target} className={stop.numbered ? "step" : "plain"}>
+              <a href={`#${stop.target}`} onClick={jump} aria-current={current === stop.target ? "location" : undefined}>
+                <span className="ref-rail-name">{stop.label}</span>
+                <span className="ref-rail-count">{stop.count}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      {page.sections.map((section) => section.kind === "tools" ? (
+        <ToolList key={section.id} t={t} id={anchor(section)} title={say(section.title)}
+          note={section.note ? say(section.note) : undefined} groups={section.groups} numbered={section === railSection} />
+      ) : (
+        <TermList key={section.id} t={t} id={anchor(section)} title={say(section.title)}
+          note={section.note ? say(section.note) : undefined} groups={section.groups} />
+      ))}
+    </div>
+  )
+}
+
+function useStableStops(stops: Stop[], key: string) {
+  const ref = useRef<{ key: string; stops: Stop[] }>({ key, stops })
+  if (ref.current.key !== key) ref.current = { key, stops }
+  return ref.current.stops
+}
+
+function countRows(section: RefSection) {
+  return section.kind === "tools"
+    ? section.groups.reduce((sum, group) => sum + groupTools(group).length, 0)
+    : section.groups.reduce((sum, group) => sum + group.rows.length, 0)
+}
+
+// Terms as a plain list, one per line: the name, then what it means.
+function TermList({ t, id, title, note, groups }: { t: Translate; id: string; title: string; note?: string; groups: readonly TermGroup[] }) {
+  const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
+  const titleId = `${id}-title`
+  // A section with one group needs no group heading: the section title already names it.
+  const grouped = groups.length > 1
+  return (
+    <section className="arena guidance" aria-labelledby={titleId}>
+      <div className="arena-head">
+        <div>
+          <h2 id={titleId}>{title}</h2>
+          {note ? <p className="arena-note">{note}</p> : null}
+        </div>
+      </div>
+      {groups.map((group) => (
+        <div key={group.id} id={`${id}-${group.id}`} className="ref-term-group">
+          {grouped ? <h3>{say(group.label)}</h3> : null}
+          <ul className={grouped ? "ref-term-list nested" : "ref-term-list"}>
+            {group.rows.map((row) => (
+              <li key={row.name}>
+                <span className="ref-term-name">
+                  {row.url ? <a href={row.url} target="_blank" rel="noopener noreferrer">{row.name}</a> : row.name}
+                </span>
+                {say([": ", "："])}
+                {say(row.note)}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
+  )
+}
+
+// Tools as a pipeline: each group is a stop on a vertical line, in the order work flows, with the
+// tool names run together as one line. Numbered stops repeat the rail's numbers.
+function ToolList({ t, id, title, note, groups, numbered }: { t: Translate; id: string; title: string; note?: string; groups: readonly ToolGroup[]; numbered: boolean }) {
+  const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
+  const titleId = `${id}-title`
+  const names = (tools: readonly ToolRow[]) => (
+    <p className="ref-tools">
+      {tools.map((tool, index) => (
+        <Fragment key={tool.name}>
+          {index > 0 ? say([", ", "、"]) : null}
+          <a href={tool.url} target="_blank" rel="noopener noreferrer">{tool.name}</a>
+        </Fragment>
+      ))}
+    </p>
+  )
+  return (
+    <section className="arena guidance" aria-labelledby={titleId}>
+      <div className="arena-head">
+        <div>
+          <h2 id={titleId}>{title}</h2>
+          {note ? <p className="arena-note">{note}</p> : null}
+        </div>
+      </div>
+      <ol className={numbered ? "ref-pipeline numbered" : "ref-pipeline"}>
+        {groups.map((group) => (
+          <li key={group.id} id={`${id}-${group.id}`} className="ref-stage">
+            <h3>{say(group.label)}</h3>
+            {group.note ? <p className="ref-stage-note">{say(group.note)}</p> : null}
+            {"parts" in group ? (
+              <dl className="ref-parts">
+                {group.parts.map((part) => (
+                  <div key={part.id} className="ref-part">
+                    <dt>
+                      {say(part.label)}
+                      {part.note ? <span className="ref-part-note">{say(part.note)}</span> : null}
+                    </dt>
+                    <dd>{names(part.tools)}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : names(group.tools)}
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}

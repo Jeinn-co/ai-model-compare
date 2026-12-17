@@ -1174,6 +1174,13 @@ h2 {
   min-width: 10.5rem;
 }
 
+.reference-llm-families thead th:nth-child(n + 5),
+.reference-llm-families tbody td:nth-child(n + 5) {
+  min-width: 0;
+  width: 1%;
+  white-space: nowrap;
+}
+
 .guidance-cli .logo {
   color: light-dark(#333, #fff);
 }

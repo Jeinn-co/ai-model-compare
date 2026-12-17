@@ -160,17 +160,18 @@ export const AI_GATEWAY_GROUPS: readonly { id: "hosted" | "selfhosted"; color: s
 ]
 
 // Well-known LLMs by country (checked 2026-12-12). cloud: families people use through an API or app; local: open-weight models an ordinary computer can run, picked by Hugging Face 30-day downloads.
+// top = the vendor's flagship; latest = the family's newest released LLM (checked 2026-12-16, cloud rows only).
 // openness: open = every listed model open-weight under MIT or Apache 2.0; partial = some closed models or a custom license; closed = no open weights.
 export type Openness = "open" | "partial" | "closed"
-export const LLM_GROUPS: readonly { id: string; flag: "us" | "cn"; kind: "cloud" | "local"; rows: readonly { model: string; owner: string; color: string; openness: Openness; note: Text }[] }[] = [
+export const LLM_GROUPS: readonly { id: string; flag: "us" | "cn"; kind: "cloud" | "local"; rows: readonly { model: string; owner: string; color: string; openness: Openness; top?: string; latest?: string; note?: Text }[] }[] = [
   { id: "us-cloud", flag: "us", kind: "cloud", rows: [
-    { model: "Claude", owner: "Anthropic", color: "#d97757", openness: "closed", note: ["Flagship Fable 5.2; powers Claude Code", "旗艦 Fable 5.2；Claude Code 使用"] },
-    { model: "GPT", owner: "OpenAI", color: "#10a37f", openness: "partial", note: ["Flagship GPT-6.3 Astra is closed and rolling out to ChatGPT, Codex and the API. GPT-2 has open weights.", "旗艦 GPT-6.3 Astra 閉源，正陸續在 ChatGPT、Codex 和 API 推出。GPT-2 已開放權重。"] },
-    { model: "Gemini", owner: "Google", color: "#3186ff", openness: "closed", note: ["Flagship Gemini 4 Neon", "旗艦 Gemini 4 Neon"] },
-    { model: "Muse", owner: "Meta", color: "#9553ff", openness: "partial", note: ["Muse Wonder and the higher-capability Muse Wonder Full are closed. Full is exclusive to Muse Code subscribers. Muse Spark Open has open weights.", "Muse Wonder 與能力更高的 Muse Wonder Full 均閉源。Full 限 Muse Code 訂閱用戶。Muse Spark Open 開放權重。"] },
-    { model: "Grok", owner: "SpaceX (xAI)", color: "var(--brand-grok)", openness: "partial", note: ["Flagship Grok 4.7 is closed; Grok-1 and 2 are open", "旗艦 Grok 4.7 閉源；Grok-1、2 開放權重"] },
-    { model: "Ergo", owner: "Amazon", color: "#FF9900", openness: "partial", note: ["Open weights under a custom license", "開放權重，採自訂授權"] },
-    { model: "Inkling", owner: "Thinking Machines", color: "#64748b", openness: "open", note: ["Apache 2.0", "Apache 2.0"] },
+    { model: "Claude", owner: "Anthropic", color: "#d97757", openness: "closed", top: "Fable 5.2", latest: "Fable 5.2", note: ["Powers Claude Code", "Claude Code 使用"] },
+    { model: "GPT", owner: "OpenAI", color: "#10a37f", openness: "partial", top: "GPT-6.3 Astra", latest: "GPT-6.3 Astra", note: ["Flagship is closed and rolling out to ChatGPT, Codex and the API. GPT-2 has open weights.", "旗艦閉源，正陸續在 ChatGPT、Codex 和 API 推出。GPT-2 已開放權重。"] },
+    { model: "Gemini", owner: "Google", color: "#3186ff", openness: "closed", top: "Gemini 4 Carbon", latest: "Gemini 4 Neon" },
+    { model: "Muse", owner: "Meta", color: "#9553ff", openness: "partial", top: "Muse Wonder Full", latest: "Muse Ember 1.1", note: ["Muse Wonder and Wonder Full are closed; Full is exclusive to Muse Code subscribers. Muse Spark Open has open weights.", "Muse Wonder 與 Wonder Full 閉源，Full 限 Muse Code 訂閱用戶。Muse Spark Open 開放權重。"] },
+    { model: "Grok", owner: "SpaceX (xAI)", color: "var(--brand-grok)", openness: "partial", top: "Grok 4.7", latest: "Grok 4.7", note: ["Flagship is closed; Grok-1 and 2 are open", "旗艦閉源；Grok-1、2 開放權重"] },
+    { model: "Ergo", owner: "Amazon", color: "#FF9900", openness: "partial", top: "Ergo 1.0", latest: "Ergo 1.0", note: ["Open weights under a custom license", "開放權重，採自訂授權"] },
+    { model: "Inkling", owner: "Thinking Machines", color: "#64748b", openness: "open", top: "Inkling 2 Small", latest: "Inkling 2 Mini", note: ["Apache 2.0", "Apache 2.0"] },
   ] },
   { id: "us-local", flag: "us", kind: "local", rows: [
     { model: "Gemma 4", owner: "Google", color: "#3186ff", openness: "open", note: ["E2B to 31B: 2.9–17.5 GB to load the Q4_0 model, plus inference overhead", "E2B～31B：載入 Q4_0 模型約需 2.9～17.5 GB，推論另需記憶體"] },
@@ -179,14 +180,14 @@ export const LLM_GROUPS: readonly { id: string; flag: "us" | "cn"; kind: "cloud"
     { model: "Llama", owner: "Meta", color: "#9553ff", openness: "partial", note: ["The older 3.1 8B is still widely used. Its Ollama Q4_K_M file is about 5 GB.", "較舊的 3.1 8B 仍常用，Ollama Q4_K_M 模型檔約 5 GB。"] },
   ] },
   { id: "cn-cloud", flag: "cn", kind: "cloud", rows: [
-    { model: "Qwen", owner: "Alibaba", color: "#FF6A00", openness: "partial", note: ["Flagship Qwen4 Max is closed; smaller models are open", "旗艦 Qwen4 Max 閉源；小型號開放權重"] },
-    { model: "DeepSeek", owner: "DeepSeek", color: "#4d6bfe", openness: "partial", note: ["Image-capable deepseek-flash runs V4.1 Flash-1017 and serves the old Vision Exp alias. Both versions released MIT weights. DeepSeek-V2 uses a custom license.", "支援圖片的 deepseek-flash 使用 V4.1 Flash-1017，也接手舊 Vision Exp API 名稱。兩版均以 MIT 釋出權重。DeepSeek-V2 採自訂授權。"] },
-    { model: "Kimi", owner: "Moonshot AI", color: "#64748b", openness: "partial", note: ["K3.1 Pro; open weights under a custom license", "K3.1 Pro；開放權重但採自訂授權"] },
-    { model: "GLM", owner: "Z.ai", color: "#64748b", openness: "partial", note: ["Flagship GLM-5.4 is closed; 5.3 and earlier are open", "旗艦 GLM-5.4 閉源；5.3 以前開放權重"] },
-    { model: "MiniMax", owner: "MiniMax", color: "#64748b", openness: "partial", note: ["Flagship M4 is closed; M3.1 Flash is open", "旗艦 M4 閉源；M3.1 Flash 開放權重"] },
-    { model: "Doubao", owner: "ByteDance", color: "#64748b", openness: "partial", note: ["Doubao-Seed-2.1-Pro is a closed cloud model. Seed-OSS 36B Instruct has Apache 2.0 weights.", "高階雲端型號 Doubao-Seed-2.1-Pro 閉源。Seed-OSS 36B Instruct 權重採 Apache 2.0。"] },
-    { model: "ERNIE", owner: "Baidu", color: "#64748b", openness: "partial", note: ["ERNIE 5.5 Flash Preview is Apache 2.0", "ERNIE 5.5 Flash Preview 為 Apache 2.0"] },
-    { model: "Hunyuan", owner: "Tencent", color: "#64748b", openness: "partial", note: ["Hy4; custom Tencent license", "Hy4；騰訊自訂授權"] },
+    { model: "Qwen", owner: "Alibaba", color: "#FF6A00", openness: "partial", top: "Qwen4 Max", latest: "Qwen4-35B-A3B", note: ["Flagship is closed; smaller models are open", "旗艦閉源；小型號開放權重"] },
+    { model: "DeepSeek", owner: "DeepSeek", color: "#4d6bfe", openness: "partial", top: "V4 Pro", latest: "V4.1 Flash-1214", note: ["The image-capable deepseek-flash also serves the old Vision Exp alias; its weights are MIT. DeepSeek-V2 uses a custom license.", "支援圖片的 deepseek-flash 也接手舊 Vision Exp API 名稱，權重採 MIT。DeepSeek-V2 採自訂授權。"] },
+    { model: "Kimi", owner: "Moonshot AI", color: "#64748b", openness: "partial", top: "K3.1 Pro", latest: "K3.1 Pro", note: ["Open weights under a custom license", "開放權重但採自訂授權"] },
+    { model: "GLM", owner: "Z.ai", color: "#64748b", openness: "partial", top: "GLM-5.4", latest: "GLM-5.4", note: ["Flagship is closed; 5.3 and earlier are open", "旗艦閉源；5.3 以前開放權重"] },
+    { model: "MiniMax", owner: "MiniMax", color: "#64748b", openness: "partial", top: "M4", latest: "M4", note: ["Flagship is closed; M3.1 Flash is open", "旗艦閉源；M3.1 Flash 開放權重"] },
+    { model: "Doubao", owner: "ByteDance", color: "#64748b", openness: "partial", top: "Doubao-Seed-2.1-Pro", latest: "Seed 2.2 Preview", note: ["Flagship is closed. Seed-OSS 36B Instruct has Apache 2.0 weights.", "旗艦閉源。Seed-OSS 36B Instruct 權重採 Apache 2.0。"] },
+    { model: "ERNIE", owner: "Baidu", color: "#64748b", openness: "partial", top: "ERNIE 5.1", latest: "ERNIE 5.5 Flash Preview", note: ["Latest model is Apache 2.0", "最新型號採 Apache 2.0"] },
+    { model: "Hunyuan", owner: "Tencent", color: "#64748b", openness: "partial", top: "Hy4", latest: "Hy4", note: ["Custom Tencent license", "騰訊自訂授權"] },
   ] },
   { id: "cn-local", flag: "cn", kind: "local", rows: [
     { model: "Qwen3.5-9B", owner: "Alibaba", color: "#FF6A00", openness: "open", note: ["Apache 2.0. Ollama Q4_K_M: about 6.6 GB on disk.", "Apache 2.0。Ollama Q4_K_M 模型檔約 6.6 GB。"] },
@@ -196,45 +197,59 @@ export const LLM_GROUPS: readonly { id: string; flag: "us" | "cn"; kind: "cloud"
   ] },
 ]
 
-export type ToolRow = { name: string; url: string; openness: Openness; note: Text }
+export type ToolRow = { name: string; owner: string; url: string; openness: Openness; note: Text }
 
-// Tools for running local models, watching them and the common extras (checked 2026-12-12: active on GitHub within 90 days).
-export const LOCAL_TOOL_GROUPS: readonly { id: "run" | "monitor" | "common"; tools: readonly ToolRow[] }[] = [
+// owner = the GitHub account that holds the repo (its profile name), or the organization behind it when the account has no name.
+// Tools for running local models, training them, watching them and the common extras (checked 2026-12-12, train group 2026-12-16: active on GitHub within 90 days).
+export const LOCAL_TOOL_GROUPS: readonly { id: "run" | "train" | "monitor" | "common"; tools: readonly ToolRow[] }[] = [
   { id: "run", tools: [
-    { name: "Ollama", url: "https://ollama.com", openness: "open", note: ["One command to download and run a model", "一行指令下載並執行模型"] },
-    { name: "LM Studio", url: "https://lmstudio.ai", openness: "closed", note: ["Free GUI to download and chat with models", "免費圖形介面，下載模型直接對話"] },
-    { name: "llama.cpp", url: "https://github.com/ggml-org/llama.cpp", openness: "open", note: ["Engine behind GGUF; runs on CPU, Mac and GPU", "GGUF 核心引擎；CPU、Mac、GPU 都能跑"] },
-    { name: "vLLM", url: "https://github.com/vllm-project/vllm", openness: "open", note: ["GPU server for many users", "GPU 推論伺服器，適合多人使用"] },
-    { name: "MLX LM", url: "https://github.com/ml-explore/mlx-lm", openness: "open", note: ["Apple's runtime for Apple Silicon Macs", "Apple 官方，Apple Silicon Mac 專用"] },
+    { name: "Ollama", owner: "Ollama", url: "https://ollama.com", openness: "open", note: ["One command to download and run a model", "一行指令下載並執行模型"] },
+    { name: "LM Studio", owner: "LM Studio", url: "https://lmstudio.ai", openness: "closed", note: ["Free GUI to download and chat with models", "免費圖形介面，下載模型直接對話"] },
+    { name: "llama.cpp", owner: "ggml", url: "https://github.com/ggml-org/llama.cpp", openness: "open", note: ["Engine behind GGUF; runs on CPU, Mac and GPU", "GGUF 核心引擎；CPU、Mac、GPU 都能跑"] },
+    { name: "vLLM", owner: "vLLM", url: "https://github.com/vllm-project/vllm", openness: "open", note: ["GPU server for many users", "GPU 推論伺服器，適合多人使用"] },
+    { name: "MLX LM", owner: "Apple", url: "https://github.com/ml-explore/mlx-lm", openness: "open", note: ["Apple's runtime for Apple Silicon Macs", "Apple 官方，Apple Silicon Mac 專用"] },
+  ] },
+  { id: "train", tools: [
+    { name: "PyTorch", owner: "PyTorch Foundation", url: "https://github.com/pytorch/pytorch", openness: "open", note: ["The default deep learning framework for research and most open models", "研究與多數開放模型的主流深度學習框架"] },
+    { name: "TensorFlow", owner: "Google", url: "https://github.com/tensorflow/tensorflow", openness: "open", note: ["Google's deep learning framework, common in production and mobile", "Google 的深度學習框架，常見於正式環境與行動裝置"] },
+    { name: "JAX", owner: "Google", url: "https://github.com/jax-ml/jax", openness: "open", note: ["NumPy-style arrays with autodiff, compiled for GPU and TPU", "NumPy 風格陣列加自動微分，編譯到 GPU、TPU"] },
+    { name: "Keras", owner: "Keras", url: "https://github.com/keras-team/keras", openness: "open", note: ["High-level API that runs on PyTorch, TensorFlow or JAX", "高階 API，可跑在 PyTorch、TensorFlow 或 JAX 上"] },
+    { name: "Transformers", owner: "Hugging Face", url: "https://github.com/huggingface/transformers", openness: "open", note: ["Load, run and train open models from Hugging Face", "載入、執行與訓練 Hugging Face 上的開放模型"] },
+    { name: "PEFT", owner: "Hugging Face", url: "https://github.com/huggingface/peft", openness: "open", note: ["LoRA and other methods that tune a small part of a model", "LoRA 等只調整模型一小部分的微調方法"] },
+    { name: "Unsloth", owner: "Unsloth AI", url: "https://github.com/unslothai/unsloth", openness: "open", note: ["Fine-tune models locally with less memory", "地端微調模型，省記憶體"] },
   ] },
   { id: "monitor", tools: [
-    { name: "nvtop", url: "https://github.com/Syllo/nvtop", openness: "open", note: ["GPU usage for NVIDIA, AMD and Intel", "NVIDIA／AMD／Intel GPU 用量"] },
-    { name: "macmon", url: "https://github.com/vladkens/macmon", openness: "open", note: ["Apple Silicon GPU, memory and power, no sudo", "Apple Silicon 的 GPU、記憶體、功耗，免 sudo"] },
-    { name: "btop", url: "https://github.com/aristocratos/btop", openness: "open", note: ["CPU, memory and processes", "CPU、記憶體、程序"] },
-    { name: "Langfuse", url: "https://github.com/langfuse/langfuse", openness: "partial", note: ["MIT core traces prompts, latency and token usage. Enterprise modules require a commercial license.", "MIT 授權的核心功能可追蹤 prompt、延遲與 token 用量。Enterprise 模組採商業授權。"] },
+    { name: "nvtop", owner: "Maxime Schmitt", url: "https://github.com/Syllo/nvtop", openness: "open", note: ["GPU usage for NVIDIA, AMD and Intel", "NVIDIA／AMD／Intel GPU 用量"] },
+    { name: "macmon", owner: "vladkens", url: "https://github.com/vladkens/macmon", openness: "open", note: ["Apple Silicon GPU, memory and power, no sudo", "Apple Silicon 的 GPU、記憶體、功耗，免 sudo"] },
+    { name: "btop", owner: "Jakob P. Liljenberg", url: "https://github.com/aristocratos/btop", openness: "open", note: ["CPU, memory and processes", "CPU、記憶體、程序"] },
   ] },
   { id: "common", tools: [
-    { name: "Open WebUI", url: "https://github.com/open-webui/open-webui", openness: "partial", note: ["Self-hosted ChatGPT-style web UI for Ollama", "自架 ChatGPT 式網頁介面，接 Ollama"] },
-    { name: "AnythingLLM", url: "https://github.com/Mintplex-Labs/anything-llm", openness: "open", note: ["Desktop app to chat with your documents", "桌面 App，丟文件就能問"] },
-    { name: "Continue", url: "https://github.com/continuedev/continue", openness: "open", note: ["Code with local models in VS Code and JetBrains", "在 VS Code、JetBrains 用地端模型寫程式"] },
-    { name: "Unsloth", url: "https://github.com/unslothai/unsloth", openness: "open", note: ["Fine-tune models locally with less memory", "地端微調模型，省記憶體"] },
+    { name: "Open WebUI", owner: "Open WebUI", url: "https://github.com/open-webui/open-webui", openness: "partial", note: ["Self-hosted ChatGPT-style web UI for Ollama", "自架 ChatGPT 式網頁介面，接 Ollama"] },
+    { name: "AnythingLLM", owner: "Mintplex Labs", url: "https://github.com/Mintplex-Labs/anything-llm", openness: "open", note: ["Desktop app to chat with your documents", "桌面 App，丟文件就能問"] },
+    { name: "Continue", owner: "Continue", url: "https://github.com/continuedev/continue", openness: "open", note: ["Code with local models in VS Code and JetBrains", "在 VS Code、JetBrains 用地端模型寫程式"] },
   ] },
 ]
 
-// Tools for building agents (checked 2026-12-16: active on GitHub within 90 days; each repo ships an Ollama example, provider or component).
-export const AGENT_TOOL_GROUPS: readonly { id: "framework" | "builder"; tools: readonly ToolRow[] }[] = [
+// Tools for building, debugging and monitoring agents (checked 2026-12-16: active within 90 days; each framework and builder repo ships an Ollama example, provider or component).
+export const AGENT_TOOL_GROUPS: readonly { id: "framework" | "builder" | "debug"; tools: readonly ToolRow[] }[] = [
   { id: "framework", tools: [
-    { name: "LangGraph", url: "https://github.com/langchain-ai/langgraph", openness: "open", note: ["Agents as stateful graphs with checkpoints and human-in-the-loop", "以狀態圖建構 agent，支援檢查點與人工介入"] },
-    { name: "CrewAI", url: "https://github.com/crewAIInc/crewAI", openness: "open", note: ["Teams of role-based agents working on one task", "多個角色分工的 agent 團隊協作"] },
-    { name: "OpenAI Agents SDK", url: "https://github.com/openai/openai-agents-python", openness: "open", note: ["Lightweight agents, handoffs and tracing; works with other providers", "輕量 agent、交接與追蹤；也能接其他廠商模型"] },
-    { name: "Google ADK", url: "https://github.com/google/adk-python", openness: "open", note: ["Google's Agent Development Kit; runs non-Gemini models too", "Google 官方 agent 開發套件；也能跑非 Gemini 模型"] },
-    { name: "Pydantic AI", url: "https://github.com/pydantic/pydantic-ai", openness: "open", note: ["Type-safe Python agents with validated structured output", "型別安全的 Python agent，輸出經結構驗證"] },
-    { name: "Mastra", url: "https://github.com/mastra-ai/mastra", openness: "partial", note: ["TypeScript agents and workflows. Apache 2.0 except the ee/ modules.", "TypeScript 的 agent 與工作流程。ee/ 模組以外採 Apache 2.0。"] },
+    { name: "LangGraph", owner: "LangChain", url: "https://github.com/langchain-ai/langgraph", openness: "open", note: ["Agents as stateful graphs with checkpoints and human-in-the-loop", "以狀態圖建構 agent，支援檢查點與人工介入"] },
+    { name: "CrewAI", owner: "crewAI", url: "https://github.com/crewAIInc/crewAI", openness: "open", note: ["Teams of role-based agents working on one task", "多個角色分工的 agent 團隊協作"] },
+    { name: "OpenAI Agents SDK", owner: "OpenAI", url: "https://github.com/openai/openai-agents-python", openness: "open", note: ["Lightweight agents, handoffs and tracing; works with other providers", "輕量 agent、交接與追蹤；也能接其他廠商模型"] },
+    { name: "Google ADK", owner: "Google", url: "https://github.com/google/adk-python", openness: "open", note: ["Google's Agent Development Kit; runs non-Gemini models too", "Google 官方 agent 開發套件；也能跑非 Gemini 模型"] },
+    { name: "Pydantic AI", owner: "Pydantic", url: "https://github.com/pydantic/pydantic-ai", openness: "open", note: ["Type-safe Python agents with validated structured output", "型別安全的 Python agent，輸出經結構驗證"] },
+    { name: "Mastra", owner: "Mastra", url: "https://github.com/mastra-ai/mastra", openness: "partial", note: ["TypeScript agents and workflows. Apache 2.0 except the ee/ modules.", "TypeScript 的 agent 與工作流程。ee/ 模組以外採 Apache 2.0。"] },
   ] },
   { id: "builder", tools: [
-    { name: "Dify", url: "https://github.com/langgenius/dify", openness: "partial", note: ["Self-hosted platform for agents, RAG and workflows. Modified Apache 2.0: multi-tenant hosting needs a commercial license.", "自架 agent、RAG 與工作流程平台。修改版 Apache 2.0：多租戶營運需商業授權。"] },
-    { name: "n8n", url: "https://github.com/n8n-io/n8n", openness: "partial", note: ["Workflow automation with AI agent nodes. Sustainable Use License; .ee files need an enterprise license.", "工作流程自動化，內建 AI agent 節點。採 Sustainable Use License；.ee 檔案需企業授權。"] },
-    { name: "Langflow", url: "https://github.com/langflow-ai/langflow", openness: "open", note: ["Drag-and-drop builder for agents and RAG flows", "拖拉式建構 agent 與 RAG 流程"] },
+    { name: "Dify", owner: "LangGenius", url: "https://github.com/langgenius/dify", openness: "partial", note: ["Self-hosted platform for agents, RAG and workflows. Modified Apache 2.0: multi-tenant hosting needs a commercial license.", "自架 agent、RAG 與工作流程平台。修改版 Apache 2.0：多租戶營運需商業授權。"] },
+    { name: "n8n", owner: "n8n", url: "https://github.com/n8n-io/n8n", openness: "partial", note: ["Workflow automation with AI agent nodes. Sustainable Use License; .ee files need an enterprise license.", "工作流程自動化，內建 AI agent 節點。採 Sustainable Use License；.ee 檔案需企業授權。"] },
+    { name: "Langflow", owner: "Langflow", url: "https://github.com/langflow-ai/langflow", openness: "open", note: ["Drag-and-drop builder for agents and RAG flows", "拖拉式建構 agent 與 RAG 流程"] },
+  ] },
+  { id: "debug", tools: [
+    { name: "Kepler", owner: "GitKraken", url: "https://www.gitkraken.com/kepler", openness: "closed", note: ["GitKraken's agent development environment: runs coding agents (Claude Code, Codex, Copilot and more) per issue; Agent Graph shows each session's steps live. Free in public preview.", "GitKraken 的 agent 開發環境：依 issue 派程式碼代理（Claude Code、Codex、Copilot 等）執行，Agent Graph 即時顯示每個 session 的步驟。公開預覽期間免費。"] },
+    { name: "Langfuse", owner: "Langfuse", url: "https://github.com/langfuse/langfuse", openness: "partial", note: ["MIT core traces prompts, latency and token usage. Enterprise modules require a commercial license.", "MIT 授權的核心功能可追蹤 prompt、延遲與 token 用量。Enterprise 模組採商業授權。"] },
+    { name: "Opik", owner: "Comet", url: "https://github.com/comet-ml/opik", openness: "open", note: ["Traces, automated evaluations and dashboards for agents and RAG", "追蹤、自動評估與儀表板，涵蓋 agent 與 RAG"] },
+    { name: "Arize Phoenix", owner: "Arize AI", url: "https://github.com/Arize-ai/phoenix", openness: "partial", note: ["Tracing and evaluation built on OpenTelemetry. Elastic License 2.0.", "以 OpenTelemetry 為基礎的追蹤與評估。採 Elastic License 2.0。"] },
   ] },
 ]
 

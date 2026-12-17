@@ -32,12 +32,27 @@ import { comparisonRetirement } from "./model-retirements"
 import Chart from "./Chart"
 import Legend from "./Legend"
 import Timeline from "./Timeline"
+import ReferencePage from "./Reference"
+import { REF_PAGES, type RefPageId } from "./reference-data"
 import "./views.css"
 
-type View = "compare" | "timeline"
+type View = "compare" | "timeline" | RefPageId
+
+const VIEWS: readonly View[] = ["compare", "timeline", "devops", "security", "engineering"]
+const REF_VIEWS: readonly RefPageId[] = ["devops", "security", "engineering"]
+const VIEW_TAB = { compare: "performance_and_cost", timeline: "release_trends", devops: "view_devops", security: "view_security", engineering: "view_engineering" } as const
+const VIEW_INTRO = { devops: "view_devops_intro", security: "view_security_intro", engineering: "view_engineering_intro" } as const
+const VIEW_TITLE: Record<View, string> = {
+  compare: "AI Model Compare — Score vs. Cost",
+  timeline: "AI Model Compare — Release trends",
+  devops: "AI Model Compare — DevOps / SRE",
+  security: "AI Model Compare — Security",
+  engineering: "AI Model Compare — Software engineering",
+}
 
 function initialView(): View {
-  return new URLSearchParams(window.location.search).get("view") === "timeline" ? "timeline" : "compare"
+  const view = new URLSearchParams(window.location.search).get("view")
+  return VIEWS.includes(view as View) ? (view as View) : "compare"
 }
 
 function formatFetchedAt(value: string) {
@@ -117,7 +132,7 @@ export default function App() {
   const t = useMemo(() => createTranslator(language), [language])
   useEffect(() => {
     document.documentElement.lang = language === "zh" ? "zh-Hant" : "en"
-    document.title = view === "timeline" ? "AI Model Compare — Release trends" : "AI Model Compare — Score vs. Cost"
+    document.title = VIEW_TITLE[view]
     try { localStorage.setItem(LANGUAGE_KEY, language) } catch { /* Storage is optional. */ }
   }, [language, view])
   useEffect(() => {
@@ -166,8 +181,8 @@ export default function App() {
 
   const viewUrl = (next: View) => {
     const url = new URL(window.location.href)
-    if (next === "timeline") url.searchParams.set("view", "timeline")
-    else url.searchParams.delete("view")
+    if (next === "compare") url.searchParams.delete("view")
+    else url.searchParams.set("view", next)
     return `${url.pathname}${url.search}${url.hash}`
   }
 
@@ -312,7 +327,7 @@ export default function App() {
   return (
     <main className="sheet">
       <header className="head">
-        <p className="eyebrow">{view === "timeline" ? t("release_trends") : meta.eyebrow}</p>
+        <p className="eyebrow">{view === "compare" ? meta.eyebrow : t(VIEW_TAB[view])}</p>
         <div className="title-row">
           <h1>AI Model Compare <span className="version">v{APP_VERSION}</span></h1>
           <div className="toolbar">
@@ -347,12 +362,13 @@ export default function App() {
           </div>
         </div>
         <p className="deck">
-          {view === "timeline" ? t("release_trends_intro") : t("each_point_is_a_model_score_vs_cost_per_task")}
+          {view === "compare" ? t("each_point_is_a_model_score_vs_cost_per_task")
+            : view === "timeline" ? t("release_trends_intro") : t(VIEW_INTRO[view])}
         </p>
       </header>
 
       <nav className="view-tabs" aria-label={t("comparison_views")}>
-        {(["compare", "timeline"] as const).map((item) => (
+        {VIEWS.map((item) => (
           <a key={item} href={viewUrl(item)} className={view === item ? "view-tab on" : "view-tab"}
             aria-current={view === item ? "page" : undefined}
             onClick={(event) => {
@@ -360,7 +376,7 @@ export default function App() {
               event.preventDefault()
               pickView(item)
             }}>
-            {t(item === "compare" ? "performance_and_cost" : "release_trends")}
+            {t(VIEW_TAB[item])}
           </a>
         ))}
       </nav>
@@ -368,6 +384,12 @@ export default function App() {
       <div hidden={view !== "timeline"}>
         <Timeline language={language} active={view === "timeline"} />
       </div>
+
+      {REF_VIEWS.map((id) => (
+        <div key={id} hidden={view !== id}>
+          <ReferencePage t={t} page={REF_PAGES[id]} />
+        </div>
+      ))}
 
       {compareStarted ? <div hidden={view !== "compare"}>
 

@@ -1,0 +1,391 @@
+/* Reference pages (DevOps/SRE, security, software engineering).
+   The one distinctive element is the page nav. On the DevOps and security pages the tool
+   groups are numbered stops on a line, because they run in order (commit to incident,
+   earliest check to production). The nav stays at the top while reading and marks the
+   section in view. Everything below it reuses the guidance tables. */
+
+.ref-page {
+  --rail: var(--accent);
+  --nav-clearance: 150px;
+}
+
+.ref-security {
+  --rail: var(--attention);
+}
+
+.ref-nav {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  margin: 0 -12px;
+  padding: 12px 12px 10px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+.ref-nav ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ref-nav a {
+  display: grid;
+  gap: 2px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.ref-rail-name {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.ref-rail-count {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.ref-nav a:hover .ref-rail-name {
+  text-decoration: underline;
+  text-decoration-color: var(--rail);
+  text-underline-offset: 3px;
+}
+
+.ref-nav a[aria-current] .ref-rail-name {
+  color: var(--rail);
+}
+
+.ref-nav a:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* The rail: every stop fits on one line, so it never scrolls sideways; names wrap instead. */
+.ref-rail ol {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  counter-reset: stop;
+}
+
+.ref-rail li {
+  position: relative;
+}
+
+.ref-rail li.step {
+  counter-increment: stop;
+}
+
+/* The line runs from this stop's circle to the next one's. */
+.ref-rail li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 15px;
+  left: 16px;
+  width: 100%;
+  height: 2px;
+  background: color-mix(in srgb, var(--rail) 35%, transparent);
+}
+
+.ref-rail a {
+  position: relative;
+  padding-right: 14px;
+}
+
+.ref-rail a::before {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 8px;
+  border: 2px solid var(--rail);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--rail);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.ref-rail li.step a::before {
+  content: counter(stop);
+}
+
+/* A stop outside the sequence (the terms) gets a dot instead of a number. */
+.ref-rail li.plain a::before {
+  content: "";
+  border-style: dashed;
+  background: radial-gradient(circle, var(--rail) 0 3px, transparent 4px), var(--paper);
+}
+
+.ref-rail a:hover::before,
+.ref-rail a[aria-current]::before {
+  background: var(--rail);
+  color: var(--paper);
+}
+
+.ref-rail li.plain a:hover::before,
+.ref-rail li.plain a[aria-current]::before {
+  background: radial-gradient(circle, var(--paper) 0 3px, transparent 4px), var(--rail);
+}
+
+/* The map: sections that are not steps, as a plain jump list with no numbers and no line. */
+.ref-map ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 32px;
+}
+
+.ref-map a {
+  padding-left: 12px;
+  border-left: 3px solid var(--line-strong);
+}
+
+.ref-map a:hover,
+.ref-map a[aria-current] {
+  border-left-color: var(--rail);
+}
+
+.ref-page h2,
+.ref-page tbody[id],
+.ref-stage {
+  scroll-margin-top: var(--nav-clearance);
+}
+
+/* Narrow screens: the nav is too tall to stay pinned, and the rail turns vertical. */
+@media (max-width: 720px) {
+  .ref-page {
+    --nav-clearance: 24px;
+  }
+
+  .ref-nav {
+    position: static;
+    backdrop-filter: none;
+  }
+
+  .ref-rail ol {
+    grid-auto-flow: row;
+    gap: 14px;
+  }
+
+  .ref-rail li:not(:last-child)::before {
+    top: 32px;
+    left: 15px;
+    width: 2px;
+    height: calc(100% - 18px);
+  }
+
+  .ref-rail a {
+    grid-template-columns: 32px 1fr;
+    column-gap: 12px;
+    align-items: center;
+  }
+
+  .ref-rail a::before {
+    grid-row: span 2;
+    margin-bottom: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ref-rail a::before {
+    transition: none;
+  }
+}
+
+/* Terms: one per line, the name then what it means. Three levels read top-down: the section
+   title, a group heading marked with the page colour, and the terms indented under a thin line. */
+.ref-term-group + .ref-term-group {
+  margin-top: 28px;
+}
+
+.ref-term-group h3 {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.ref-term-group h3::before {
+  content: "";
+  flex: none;
+  width: 4px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--rail);
+}
+
+.ref-term-list {
+  display: grid;
+  gap: 10px;
+  max-width: 60rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ref-term-list.nested {
+  margin-left: 1px;
+  padding-left: 22px;
+  border-left: 2px solid var(--line);
+}
+
+.ref-term-list li {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.ref-term-name {
+  color: var(--ink);
+  font-size: 16px;
+}
+
+/* Tools as a pipeline: stops on a vertical line in the order work flows, matching the rail's
+   numbers. Each stop lists names only, run together as one line. */
+.ref-pipeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: stage;
+}
+
+.ref-stage {
+  position: relative;
+  padding-bottom: 28px;
+}
+
+.ref-pipeline.numbered .ref-stage {
+  padding-left: 52px;
+  counter-increment: stage;
+}
+
+.ref-pipeline.numbered .ref-stage::before {
+  content: counter(stage);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--rail);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--rail);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.ref-pipeline.numbered .ref-stage:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 38px;
+  bottom: 6px;
+  left: 15px;
+  width: 2px;
+  background: color-mix(in srgb, var(--rail) 35%, transparent);
+}
+
+.ref-stage h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 32px;
+  text-wrap: balance;
+}
+
+.ref-stage-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.ref-tools {
+  max-width: 60rem;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.ref-tools a,
+.ref-term-name a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--ink) 22%, transparent);
+  text-underline-offset: 3px;
+}
+
+.ref-tools a:hover,
+.ref-term-name a:hover {
+  text-decoration-color: var(--rail);
+}
+
+.ref-tools a:focus-visible,
+.ref-term-name a:focus-visible {
+  border-radius: 2px;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* A stop with parts: each part is a row, its name on the left and its tools on the right. */
+.ref-parts {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0 0;
+}
+
+.ref-part {
+  display: grid;
+  grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr);
+  gap: 4px 28px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.ref-part:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.ref-part dt {
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.ref-part-note {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.ref-part dd {
+  margin: 0;
+}
+
+.ref-part .ref-tools {
+  margin-top: 0;
+}
+
+@media (max-width: 720px) {
+  .ref-part {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

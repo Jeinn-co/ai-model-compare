@@ -555,7 +555,7 @@ export function LlmFamilies({ t }: { t: Translate }) {
           <p className="arena-note">{t("llm_families_note")}</p>
         </div>
       </div>
-      <div className="table-wrap guidance-efforts reference-table reference-llms">
+      <div className="table-wrap guidance-efforts reference-table reference-llms reference-llm-families">
         <table>
           <thead>
             <tr>
@@ -563,12 +563,14 @@ export function LlmFamilies({ t }: { t: Translate }) {
               <th>{t("harness_maker")}</th>
               <th>{t("llm_openness")}</th>
               <th>{t("harness_note")}</th>
+              <th>{t("llm_top")}</th>
+              <th>{t("llm_latest")}</th>
             </tr>
           </thead>
           {LLM_GROUPS.map((group) => (
             <tbody key={group.id}>
               <tr className="harness-group" data-flag={group.flag}>
-                <th colSpan={4} scope="colgroup">
+                <th colSpan={6} scope="colgroup">
                   <span className="arena-model">
                     <Flag code={group.flag} />
                     {t(`llm_country_${group.flag}`)} · {t(`llm_${group.kind}`)}
@@ -586,7 +588,9 @@ export function LlmFamilies({ t }: { t: Translate }) {
                   <td className="openness-cell">
                     <OpennessTag openness={row.openness} t={t} />
                   </td>
-                  <td className="minor">{say(row.note)}</td>
+                  <td className="minor">{row.note && say(row.note)}</td>
+                  <td>{row.top}</td>
+                  <td>{row.latest}</td>
                 </tr>
               ))}
             </tbody>
@@ -625,7 +629,7 @@ export function AgentTools({ t }: { t: Translate }) {
   )
 }
 
-function ToolTable({ t, id, title, note, nameHeader, groups }: { t: Translate; id: string; title: string; note: string; nameHeader: string; groups: readonly { id: string; label: string; tools: readonly ToolRow[] }[] }) {
+function ToolTable({ t, id, title, note, nameHeader, groups }: { t: Translate; id: string; title: string; note?: string; nameHeader: string; groups: readonly { id: string; label: string; tools: readonly ToolRow[] }[] }) {
   const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
   const titleId = `${id}-title`
   return (
@@ -633,7 +637,7 @@ function ToolTable({ t, id, title, note, nameHeader, groups }: { t: Translate; i
       <div className="arena-head">
         <div>
           <h2 id={titleId}>{title}</h2>
-          <p className="arena-note">{note}</p>
+          {note ? <p className="arena-note">{note}</p> : null}
         </div>
       </div>
       <div className="table-wrap guidance-efforts reference-table reference-llms">
@@ -641,19 +645,23 @@ function ToolTable({ t, id, title, note, nameHeader, groups }: { t: Translate; i
           <thead>
             <tr>
               <th>{nameHeader}</th>
+              <th>{t("resident_vendor")}</th>
               <th>{t("llm_openness")}</th>
               <th>{t("harness_note")}</th>
             </tr>
           </thead>
           {groups.map((group) => (
-            <tbody key={group.id}>
+            <tbody key={group.id} id={`${id}-${group.id}`}>
               <tr className="harness-group" style={{ "--brand": "#64748b" } as CSSProperties}>
-                <th colSpan={3} scope="colgroup">{group.label}</th>
+                <th colSpan={4} scope="colgroup">{group.label}</th>
               </tr>
               {group.tools.map((row) => (
                 <tr key={row.name}>
                   <td className="cloud-vendor" style={{ "--brand": "#64748b" } as CSSProperties}>
                     <a href={row.url} target="_blank" rel="noopener noreferrer">{row.name}</a>
+                  </td>
+                  <td>
+                    <span className="owner-name">{row.owner}</span>
                   </td>
                   <td className="openness-cell">
                     <OpennessTag openness={row.openness} t={t} />
