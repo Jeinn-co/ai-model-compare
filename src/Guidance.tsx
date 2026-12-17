@@ -10,7 +10,7 @@ import metaColor from "./assets/marks/meta-color.svg"
 import museColor from "./assets/marks/muse-color.svg"
 import openaiMark from "./assets/marks/openai.svg"
 
-import { AI_GATEWAY_GROUPS, CLOUD_PLATFORMS, DAILY_CHOICES, GUIDANCE, HARNESS_GROUPS, KEY_SHARE, LLM_GROUPS, LOCAL_TOOL_GROUPS, AGENT_TOOL_GROUPS, CLI_TERMS, EFFORT_LEVELS, RESIDENT_AGENTS, PLAN_LINKS, ESTIMATED_MEDIUM, PRICES, SOURCES, type Openness, type ShareNotes, type Text, type Line, type Price, type ToolRow } from "./guidance-data"
+import { AI_GATEWAY_GROUPS, CLOUD_PLATFORMS, DAILY_CHOICES, GUIDANCE, HARNESS_GROUPS, KEY_SHARE, LLM_GROUPS, LOCAL_TOOL_GROUPS, AGENT_TOOL_GROUPS, CLI_TERMS, EFFORT_LEVELS, RESIDENT_AGENTS, PLAN_LINKS, PRICE_TABLE_EFFORTS, PRICES, SOURCES, type Openness, type ShareNotes, type Text, type Line, type Price, type ToolRow } from "./guidance-data"
 
 // A 24x24 mark: a full-colour image, or a single path (monochrome marks follow the text colour).
 type MarkProps = { src: string; adaptive?: boolean } | { d: string; color?: string; viewBox?: string; width?: number; adaptive?: boolean }
@@ -275,7 +275,7 @@ export default function Guidance({ t, aaRows }: { t: Translate; aaRows: readonly
                 <td className={(value(row, "input") ?? 0) > PRICE_ALERT ? "num attention" : "num"}>{row.input}</td>
                 <td className={(value(row, "output") ?? 0) > PRICE_ALERT ? "num attention" : "num"}>{row.output}</td>
                 <td className={(scoreOf(row.model) ?? 0) >= SCORE_ALERT ? "num attention" : "num"}>{scoreOf(row.model)?.toFixed(1) ?? "—"}</td>
-                <td className={row.effort === ESTIMATED_MEDIUM ? "minor" : undefined} style={{ whiteSpace: "pre-line" }}>{typeof row.effort === "string" ? row.effort : say(row.effort)}</td>
+                <td>{row.effort ?? PRICE_TABLE_EFFORTS[row.model]}</td>
                 <td className="minor">{row.note ? say(row.note) : null}</td>
               </tr>
             ))}
@@ -295,7 +295,6 @@ export default function Guidance({ t, aaRows }: { t: Translate; aaRows: readonly
         <span>
           {t("aa_score_artificial_analysis_intelligence_index_at_high_effort")}
         </span>
-        <span>{t("guidance_estimated_effort_footnote")}</span>
         <span>{t("antigravity_pro_footnote")}</span>
       </p>
       <details className="guidance-sources">

@@ -311,27 +311,39 @@ export type KeyShare = ShareNotes & {
 
 export const KEY_SHARE: KeyShare = personal.keyShare
 
-const NOT_STATED: Text = textPair("guidance_not_stated")
-// OpenAI gives no default for these; GPT-6.1 Sol, GPT-6 Sol and GPT-6 Luna default to medium.
-export const ESTIMATED_MEDIUM: Text = textPair("guidance_not_given_estimated_medium")
+// chartEffort keeps the existing chart marker for models without a model-specific API default.
+export type Price = { provider: ProviderId; model: string; input: string; output: string; effort?: string; chartEffort?: string; note?: Text }
 
-// chartEffort: the effort the chart rings when the table shows text instead of an official default.
-export type Price = { provider: ProviderId; model: string; input: string; output: string; effort: string | Text; chartEffort?: string; note?: Text }
-
-// API default effort per model, typed in from each vendor's docs, in the price table's row order; a model missing here (a new
-// release) shows "not stated" until it is added. Gemini's comes from its catalog entry.
+// API default effort per model, in the price table's row order. Gemini's comes from its catalog entry.
 const DEFAULT_EFFORT: Partial<Record<string, Pick<Price, "effort" | "chartEffort">>> = {
   "Claude Fable 5.2": { effort: "high" },
   "Claude Opus 5.5": { effort: "medium" },
   "Claude Sonnet 5.5": { effort: "high" },
   "Claude Haiku 5.5": { effort: "medium" },
-  "GPT-6.3 Astra": { effort: ESTIMATED_MEDIUM, chartEffort: "medium" },
-  "GPT-6.2 Astra": { effort: ESTIMATED_MEDIUM, chartEffort: "medium" },
-  "GPT-6 Astra": { effort: ESTIMATED_MEDIUM, chartEffort: "medium" },
-  "GPT-6.2 Sol": { effort: ESTIMATED_MEDIUM, chartEffort: "medium" },
+  "GPT-6.3 Astra": { chartEffort: "medium" },
+  "GPT-6.2 Astra": { chartEffort: "medium" },
+  "GPT-6 Astra": { chartEffort: "medium" },
+  "GPT-6.2 Sol": { chartEffort: "medium" },
   "GPT-6.1 Sol": { effort: "medium" },
   "GPT-6.1 Terra": { effort: "medium" },
   "GPT-6 Luna": { effort: "medium" },
+}
+
+// Additional defaults verified in the vendor model documentation for the price table.
+export const PRICE_TABLE_EFFORTS: Partial<Record<string, string>> = {
+  "Claude Fable 5.1": "high",
+  "Claude Fable 5": "high",
+  "Claude Opus 5": "high",
+  "Claude Opus 4.8": "high",
+  "Claude Opus 4.7": "high",
+  "Claude Opus 4.6": "high",
+  "Claude Opus 4.5": "high",
+  "Claude Sonnet 5": "high",
+  "Claude Sonnet 4.6": "high",
+  "Grok 4.7": "high",
+  "Grok 4.6": "high",
+  "Grok 4.5": "high",
+  "Grok 4.3": "low",
 }
 
 const longPromptNote = (price: ListPrice): Text | undefined => price.longPrompt
@@ -356,7 +368,7 @@ export const PRICES: readonly Price[] = [
     if (!price) return []
     return [{
       provider, model, input: usd(price.input), output: usd(price.output),
-      ...(DEFAULT_EFFORT[model] ?? { effort: NOT_STATED }),
+      ...DEFAULT_EFFORT[model],
       note: longPromptNote(price),
     }]
   })),
@@ -368,7 +380,7 @@ export const PRICES: readonly Price[] = [
     return [{
       provider: "gemini", model: model?.model ?? geminiName(id),
       input: usd(price.input), output: usd(price.output),
-      effort: model?.defaultEffort ?? NOT_STATED,
+      effort: model?.defaultEffort,
       note: joinNotes(promotion(price), model ? antigravityNote(model) : ["", ""]),
     }]
   }),
@@ -384,7 +396,7 @@ export function isDailyChoice(model: string, effort: string | null): boolean {
   return DAILY_CHOICES.some((choice) => choice.model === model && normalizeEffort(choice.effort) === normalizeEffort(effort))
 }
 
-// The chart and the price table share these official API defaults.
+// The chart uses its existing markers, including chart-specific fallbacks.
 export function isApiDefaultEffort(model: string, effort: string | null): boolean {
   const price = PRICES.find((row) => row.model.replace(/^Claude /, "") === model)
   const configured = price?.chartEffort ?? price?.effort
