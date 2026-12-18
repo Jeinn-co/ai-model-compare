@@ -469,7 +469,7 @@ export function Harnesses({ t }: { t: Translate }) {
                   </td>
                   <td>
                     <span className="owner-name">{row.maker}</span>
-                    {row.author && <span className="effort-term">{row.author}</span>}
+                    {row.author && <p className="effort-term">{row.author}</p>}
                   </td>
                   <td className="tags-cell">
                     {listText(t, row.surfaces.map((surface) => t(`harness_surface_${surface}`)))}

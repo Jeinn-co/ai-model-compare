@@ -197,7 +197,11 @@ export const LLM_GROUPS: readonly { id: string; flag: "us" | "cn"; kind: "cloud"
   ] },
 ]
 
-export type ToolRow = { name: string; owner: string; url: string; openness: Openness; note: Text }
+// lowUse: definitely past its peak; reference pages show it in gray.
+// aiReplaceable: unrelated to AI and on the way down; reference pages show it in light yellow.
+// aiNative: AI-native, works very well with AI; reference pages show it in blue.
+// rising: set to take off, with strong momentum, AI or not; reference pages show it in light red.
+export type ToolRow = { name: string; owner: string; url: string; openness: Openness; note: Text; lowUse?: true; aiReplaceable?: true; aiNative?: true; rising?: true }
 
 // owner = the GitHub account that holds the repo (its profile name), or the organization behind it when the account has no name.
 // Tools for running local models, training them, watching them and the common extras (checked 2026-12-12, train group 2026-12-16: active on GitHub within 90 days).
@@ -254,7 +258,7 @@ export const AGENT_TOOL_GROUPS: readonly { id: "framework" | "builder" | "debug"
 ]
 
 // color tints the owner cell: the site's own agent colors for model vendors, AWS orange as in CLOUD_PLATFORMS, else the group color.
-// Agent harnesses that pass the criterion: Stack Overflow Developer Survey 2026 coding-agent usage of 2% or more, 50k+ GitHub stars for open source, or a model vendor's own tool; tools without a release in the last 90 days are dropped (checked 2026-12-10).
+// Agent harnesses that pass the criterion: Stack Overflow Developer Survey 2026 coding-agent usage of 2% or more, 50k+ GitHub stars for open source, or a model vendor's own tool, plus Oh My Pi as the leading Pi fork; tools without a release in the last 90 days are dropped (checked 2026-12-10).
 // Surfaces follow each official page; author is the repo's lead person where one leads it; multiModel marks own-LLM tools that also run other vendors' models (the no-own-LLM groups are multi-model by definition).
 export type HarnessSurface = "cli" | "ide" | "desktop" | "cloud"
 export const HARNESS_GROUPS: readonly { id: "own-llm" | "byok-open" | "byok-platform" | "localproxy"; color: string; harnesses: readonly { name: string; maker: string; author?: string; color?: string; url: string; surfaces: readonly HarnessSurface[]; multiModel?: true; note?: Text }[] }[] = [
@@ -271,9 +275,10 @@ export const HARNESS_GROUPS: readonly { id: "own-llm" | "byok-open" | "byok-plat
     { name: "OpenClaw", maker: "OpenClaw", url: "https://openclaw.ai", surfaces: ["cli", "desktop"] },
     { name: "OpenCode", maker: "Anomaly", url: "https://opencode.ai", surfaces: ["cli", "ide", "desktop"] },
     { name: "Pi", maker: "Earendil", author: "Mario Zechner", url: "https://pi.dev", surfaces: ["cli"] },
+    { name: "Oh My Pi", maker: "Stencil Labs", author: "Can Bölük", url: "https://omp.sh", surfaces: ["cli"], note: ["The leading Pi fork (41k GitHub stars), with LSP, debugger and other IDE tooling wired into the agent; listed as Pi's fork, below the 50k-star bar", "Pi 最熱門的分支（GitHub 41k stars），把 LSP、除錯器等 IDE 能力接進代理；以 Pi 分支身分收錄，未達 50k stars 門檻"] },
     { name: "OpenHands", maker: "OpenHands", url: "https://openhands.dev", surfaces: ["cli", "cloud"] },
     { name: "Cline", maker: "Cline", url: "https://cline.bot", surfaces: ["cli", "ide", "desktop"] },
-    { name: "Goose", maker: "Agentic AI Foundation", author: "Linux Foundation", url: "https://github.com/aaif-goose/goose", surfaces: ["cli", "desktop"] },
+    { name: "Goose", maker: "Agentic AI Foundation", url: "https://github.com/aaif-goose/goose", surfaces: ["cli", "desktop"] },
     { name: "Kilo Code", maker: "Kilo", url: "https://kilo.ai", surfaces: ["cli", "ide", "desktop", "cloud"] },
   ] },
   { id: "byok-platform", color: "#64748b", harnesses: [

@@ -330,6 +330,60 @@
   text-underline-offset: 3px;
 }
 
+/* Well known but little used now: same link, muted ink. The legend under the section title explains it. */
+.ref-tools a.low-use,
+.ref-legend .low-use {
+  color: #8a94a3;
+}
+
+:root[data-theme="dark"] .ref-tools a.low-use,
+:root[data-theme="dark"] .ref-legend .low-use {
+  color: #8f9bb0;
+}
+
+/* Built around AI or for working with AI agents: accent-colored text. */
+.ref-tools a.ai-native,
+.ref-legend .ai-native {
+  color: var(--accent);
+}
+
+/* Likely to become much more widely used: light red text. */
+.ref-tools a.rising,
+.ref-legend .rising {
+  color: #e06666;
+}
+
+:root[data-theme="dark"] .ref-tools a.rising,
+:root[data-theme="dark"] .ref-legend .rising {
+  color: #fca5a5;
+}
+
+/* AI is making it less necessary: light yellow text. */
+.ref-tools a.ai-replaceable,
+.ref-legend .ai-replaceable {
+  color: #c99a06;
+}
+
+:root[data-theme="dark"] .ref-tools a.ai-replaceable,
+:root[data-theme="dark"] .ref-legend .ai-replaceable {
+  color: #fde68a;
+}
+
+.ref-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 6px 0 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: 14px;
+  list-style: none;
+}
+
+.ref-legend .mainstream {
+  color: var(--ink);
+}
+
 .ref-tools a:hover,
 .ref-term-name a:hover {
   text-decoration-color: var(--rail);

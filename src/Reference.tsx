@@ -143,6 +143,28 @@ function TermList({ t, id, title, note, groups }: { t: Translate; id: string; ti
   )
 }
 
+const LOW_USE: Text = ["definitely past its peak", "確定過氣了"]
+const AI_REPLACEABLE: Text = ["unrelated to AI and on the way down", "和 AI 無關，也在走下坡"]
+const AI_NATIVE: Text = ["AI-native, works very well with AI", "AI 原生，和 AI 很搭"]
+const RISING: Text = ["set to take off, strong momentum", "未來會很火，爆發力強"]
+const MAINSTREAM: Text = ["steady", "持平"]
+// The color key under every tools section, in the same order the tools are sorted.
+const LEGEND: readonly (readonly [string, Text, Text])[] = [
+  ["rising", ["Light red", "淡紅色"], RISING],
+  ["ai-native", ["Blue", "藍色"], AI_NATIVE],
+  ["mainstream", ["Black", "黑色"], MAINSTREAM],
+  ["ai-replaceable", ["Light yellow", "淡黃色"], AI_REPLACEABLE],
+  ["low-use", ["Gray", "灰色"], LOW_USE],
+]
+// One color per tool. Gray wins over light yellow; light red wins over blue.
+const markClass = (tool: ToolRow) =>
+  tool.lowUse ? "low-use" : tool.aiReplaceable ? "ai-replaceable" : tool.rising ? "rising" : tool.aiNative ? "ai-native" : undefined
+const markTitle = (tool: ToolRow) =>
+  tool.lowUse ? LOW_USE : tool.aiReplaceable ? AI_REPLACEABLE : tool.rising ? RISING : tool.aiNative ? AI_NATIVE : undefined
+// Order within a group: light red (rising), blue (AI-native), plain, light yellow (AI-replaceable), gray (low-use).
+const rank = (tool: ToolRow) =>
+  tool.lowUse ? 4 : tool.aiReplaceable ? 3 : tool.rising ? 0 : tool.aiNative ? 1 : 2
+
 // Tools as a pipeline: each group is a stop on a vertical line, in the order work flows, with the
 // tool names run together as one line. Numbered stops repeat the rail's numbers.
 function ToolList({ t, id, title, note, groups, numbered }: { t: Translate; id: string; title: string; note?: string; groups: readonly ToolGroup[]; numbered: boolean }) {
@@ -150,10 +172,12 @@ function ToolList({ t, id, title, note, groups, numbered }: { t: Translate; id: 
   const titleId = `${id}-title`
   const names = (tools: readonly ToolRow[]) => (
     <p className="ref-tools">
-      {tools.map((tool, index) => (
+      {/* The sort is stable, so each set keeps its order. */}
+      {[...tools].sort((a, b) => rank(a) - rank(b)).map((tool, index) => (
         <Fragment key={tool.name}>
           {index > 0 ? say([", ", "、"]) : null}
-          <a href={tool.url} target="_blank" rel="noopener noreferrer">{tool.name}</a>
+          <a href={tool.url} target="_blank" rel="noopener noreferrer" className={markClass(tool)}
+            title={markTitle(tool) ? `${say(tool.note)}${say([" (", "（"])}${say(markTitle(tool)!)}${say([")", "）"])}` : say(tool.note)}>{tool.name}</a>
         </Fragment>
       ))}
     </p>
@@ -164,6 +188,11 @@ function ToolList({ t, id, title, note, groups, numbered }: { t: Translate; id: 
         <div>
           <h2 id={titleId}>{title}</h2>
           {note ? <p className="arena-note">{note}</p> : null}
+          <ul className="ref-legend" aria-label={say(["Color key", "顏色說明"])}>
+            {LEGEND.map(([className, color, meaning]) => (
+              <li key={className}><span className={className}>{say(color)}</span>{say([": ", "："])}{say(meaning)}</li>
+            ))}
+          </ul>
         </div>
       </div>
       <ol className={numbered ? "ref-pipeline numbered" : "ref-pipeline"}>
