@@ -106,7 +106,7 @@ export const CLI_TERMS: Record<"claude" | "codex" | "gemini", { name: string; cl
 export const EFFORT_LEVELS = ["high", "medium"] as const
 
 // cloud is the provider's own cloud brand (Google Cloud, Microsoft Azure, Oracle Cloud Infrastructure), used for the LLM table's hosting tags.
-// Generative LLM families each cloud platform's own catalog lists (read 2026-12-08; CoreWeave read 2026-12-10); media models such as Wan are out of scope. major marks the five families this site compares.
+// Generative LLM families each cloud platform's own catalog lists (read 2026-12-08, CoreWeave 2026-12-10; Bedrock, Foundry and Vertex re-read 2026-12-18); media models such as Wan are out of scope. major marks the five families this site compares.
 // Rows follow the Synergy Research Q3 2026 cloud market-share order: AWS 26%, Microsoft 19%, Google 16% from Synergy's own release; Alibaba and Oracle (about 4% each)
 // and CoreWeave (about 2%) from secondary reports of Synergy's chart. Platforms that serve only their owner's own models (Anthropic, SpaceX, OpenAI) are left out.
 export const CLOUD_PLATFORMS: readonly { owner: string; cloud: string; color: string; platform: string; url: string; note?: Text; models: readonly { name: string; major?: true; preview?: true }[] }[] = [
@@ -114,19 +114,19 @@ export const CLOUD_PLATFORMS: readonly { owner: string; cloud: string; color: st
     note: ["Titan now offers embedding models only, so it is left out", "Titan 現僅剩 embedding 模型，未列入"], models: [
     { name: "Claude", major: true }, { name: "GPT", major: true }, { name: "Grok", major: true },
     { name: "gpt-oss" }, { name: "Gemma" }, { name: "Llama" }, { name: "Mistral" }, { name: "DeepSeek" }, { name: "Qwen" },
-    { name: "Command" }, { name: "Kimi" }, { name: "GLM" }, { name: "MiniMax" }, { name: "Nova" }, { name: "Nemotron" }, { name: "Palmyra" },
+    { name: "Command" }, { name: "Kimi" }, { name: "GLM" }, { name: "MiniMax" }, { name: "Nova" }, { name: "Ergo" }, { name: "Nemotron" }, { name: "Palmyra" }, { name: "Jamba" },
   ] },
   { owner: "Microsoft", cloud: "Azure", color: "#0078D4", platform: "Microsoft Foundry", url: "https://learn.microsoft.com/en-us/azure/ai-foundry/foundry-models/concepts/models-from-partners",
     note: ["Formerly Azure AI Foundry", "原 Azure AI Foundry"], models: [
     { name: "GPT", major: true }, { name: "Claude", major: true }, { name: "Grok", major: true },
-    { name: "gpt-oss" }, { name: "Llama" }, { name: "Mistral" }, { name: "DeepSeek" }, { name: "Command" }, { name: "Kimi" },
-    { name: "MAI" }, { name: "Phi" },
+    { name: "gpt-oss" }, { name: "Gemma" }, { name: "Llama" }, { name: "Mistral" }, { name: "DeepSeek" }, { name: "Qwen" }, { name: "Command" }, { name: "Kimi" },
+    { name: "GLM" }, { name: "MiniMax" }, { name: "Nemotron" }, { name: "MAI" }, { name: "Phi" },
   ] },
   { owner: "Google", cloud: "Google Cloud", color: "#4285F4", platform: "Vertex AI", url: "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/partner-models/use-partner-models",
     note: ["Official docs now call it the Gemini platform", "官方文件現稱 Gemini platform"], models: [
     { name: "Gemini", major: true }, { name: "Claude", major: true }, { name: "GPT", major: true, preview: true },
     { name: "Grok", major: true }, { name: "Muse", major: true, preview: true },
-    { name: "Mistral" }, { name: "Jamba", preview: true },
+    { name: "gpt-oss" }, { name: "Gemma" }, { name: "Llama" }, { name: "Mistral" }, { name: "DeepSeek" }, { name: "GLM" },
   ] },
   { owner: "Alibaba", cloud: "Alibaba Cloud", color: "#FF6A00", platform: "Model Studio", url: "https://www.alibabacloud.com/help/en/model-studio/models", models: [
     { name: "Qwen" }, { name: "DeepSeek" }, { name: "Kimi" }, { name: "GLM" }, { name: "MiniMax" },
@@ -146,15 +146,16 @@ export const CLOUD_PLATFORMS: readonly { owner: string; cloud: string; color: st
 // Criterion: major hosted/cloud AI gateway, or open-source repo with 10k+ GitHub stars, not archived, and updated within 90 days.
 export const AI_GATEWAY_GROUPS: readonly { id: "hosted" | "selfhosted"; color: string; gateways: readonly { name: string; maker: string; url: string; basis: Text; note: Text }[] }[] = [
   { id: "hosted", color: "#3186ff", gateways: [
-    { name: "OpenRouter", maker: "OpenRouter", url: "https://openrouter.ai", basis: ["Hosted router (~5.5% fee)", "託管路由（約 5.5% 手續費）"], note: ["600+ models, unified billing & automatic failover", "模型最全（600+）、單一帳單與自動備援"] },
+    { name: "OpenRouter", maker: "OpenRouter", url: "https://openrouter.ai", basis: ["Hosted router (~5.5% fee on credit purchases)", "託管路由（購買額度約 5.5% 手續費）"], note: ["600+ models, unified billing & automatic failover", "模型最全（600+）、單一帳單與自動備援"] },
     { name: "Vercel AI Gateway", maker: "Vercel", url: "https://vercel.com/ai-gateway", basis: ["Hosted (0% markup)", "託管路由（零加價）"], note: ["Native Next.js / Vercel AI SDK integration", "與 Next.js／Vercel AI SDK 原生整合"] },
     { name: "Cloudflare AI Gateway", maker: "Cloudflare", url: "https://developers.cloudflare.com/ai-gateway", basis: ["Cloud edge (BYOK free tier)", "雲端邊緣（BYOK 基本免費）"], note: ["Edge caching, rate limiting & analytics", "邊緣低延遲快取、限流與用量監控"] },
     { name: "HF Inference Providers", maker: "Hugging Face", url: "https://huggingface.co/docs/inference-providers/index", basis: ["Hosted routing (monthly credits and pay-as-you-go billing)", "託管路由（每月額度與按量計費）"], note: ["OpenRouter-powered routing with automatic failover if a provider is down or rate limited", "由 OpenRouter 路由，供應商停機或限流時自動切換"] },
   ] },
   { id: "selfhosted", color: "#16a34a", gateways: [
-    { name: "LiteLLM", maker: "BerriAI", url: "https://github.com/BerriAI/litellm", basis: ["64.8k stars (MIT)", "6.48 萬星（MIT）"], note: ["Python proxy for 100+ providers, virtual keys & budgets", "生態最廣（Python），接 100+ 供應商、虛擬 Key 與預算控管"] },
+    { name: "LiteLLM", maker: "BerriAI", url: "https://github.com/BerriAI/litellm", basis: ["64.8k stars (MIT)", "6.48 萬星（MIT）"], note: ["Proxy for 100+ providers with virtual keys and budgets; routing runs on a Rust core since v1.110", "生態最廣，接 100+ 供應商、虛擬 Key 與預算控管；v1.110 起路由改由 Rust 核心執行"] },
     { name: "New API", maker: "QuantumNous", url: "https://github.com/QuantumNous/new-api", basis: ["53.2k stars", "5.32 萬星"], note: ["Active successor to One API (37.5k, stale); multi-channel UI", "承接已停更的 One API；後台直覺、多渠道與額度分發"] },
     { name: "Kong AI Gateway", maker: "Kong", url: "https://github.com/Kong/kong", basis: ["44.5k stars (Apache 2.0)", "4.45 萬星（Apache 2.0）"], note: ["Extends Kong API Gateway with LLM plugins & policies", "既有 Kong API Gateway 延伸，適合企業既有架構"] },
+    { name: "Portkey AI Gateway", maker: "Palo Alto Networks", url: "https://github.com/Portkey-AI/gateway", basis: ["13.5k stars (MIT)", "1.35 萬星（MIT）"], note: ["Lightweight gateway with routing, fallbacks, retries, caching and guardrails; Palo Alto Networks acquired it in May 2026", "輕量閘道，整合路由、備援、重試、快取與防護；2026 年 5 月由 Palo Alto Networks 收購"] },
     { name: "Bifrost", maker: "Maxim AI", url: "https://github.com/maximhq/bifrost", basis: ["10.3k stars (Apache 2.0)", "1.03 萬星（Apache 2.0）"], note: ["Low-latency Go binary with routing, budgets & MCP", "Go 單一二進位檔、極低延遲，整合路由與 MCP"] },
   ] },
 ]
@@ -208,9 +209,10 @@ export type ToolRow = { name: string; owner: string; url: string; openness: Open
 export const LOCAL_TOOL_GROUPS: readonly { id: "run" | "train" | "monitor" | "common"; tools: readonly ToolRow[] }[] = [
   { id: "run", tools: [
     { name: "Ollama", owner: "Ollama", url: "https://ollama.com", openness: "open", note: ["One command to download and run a model", "一行指令下載並執行模型"] },
-    { name: "LM Studio", owner: "LM Studio", url: "https://lmstudio.ai", openness: "closed", note: ["Free GUI to download and chat with models", "免費圖形介面，下載模型直接對話"] },
-    { name: "llama.cpp", owner: "ggml", url: "https://github.com/ggml-org/llama.cpp", openness: "open", note: ["Engine behind GGUF; runs on CPU, Mac and GPU", "GGUF 核心引擎；CPU、Mac、GPU 都能跑"] },
-    { name: "vLLM", owner: "vLLM", url: "https://github.com/vllm-project/vllm", openness: "open", note: ["GPU server for many users", "GPU 推論伺服器，適合多人使用"] },
+    { name: "LM Studio", owner: "Element Labs", url: "https://lmstudio.ai", openness: "closed", note: ["Free GUI to download and chat with models", "免費圖形介面，下載模型直接對話"] },
+    { name: "llama.cpp", owner: "ggml", url: "https://github.com/ggml-org/llama.cpp", openness: "open", note: ["Engine behind GGUF; runs on CPU, Mac and GPU. The ggml team joined Hugging Face in February 2026.", "GGUF 核心引擎；CPU、Mac、GPU 都能跑。ggml 團隊 2026 年 2 月加入 Hugging Face。"] },
+    { name: "vLLM", owner: "vLLM", url: "https://github.com/vllm-project/vllm", openness: "open", note: ["GPU server for many users; hosted by the PyTorch Foundation since May 2025", "GPU 推論伺服器，適合多人使用；2025 年 5 月起由 PyTorch Foundation 託管"] },
+    { name: "SGLang", owner: "SGLang", url: "https://github.com/sgl-project/sglang", openness: "open", note: ["High-throughput GPU server like vLLM; v1.0 shipped in December 2026", "與 vLLM 同級的高吞吐 GPU 推論伺服器；2026 年 12 月發布 v1.0"] },
     { name: "MLX LM", owner: "Apple", url: "https://github.com/ml-explore/mlx-lm", openness: "open", note: ["Apple's runtime for Apple Silicon Macs", "Apple 官方，Apple Silicon Mac 專用"] },
   ] },
   { id: "train", tools: [
@@ -220,6 +222,7 @@ export const LOCAL_TOOL_GROUPS: readonly { id: "run" | "train" | "monitor" | "co
     { name: "Keras", owner: "Keras", url: "https://github.com/keras-team/keras", openness: "open", note: ["High-level API that runs on PyTorch, TensorFlow or JAX", "高階 API，可跑在 PyTorch、TensorFlow 或 JAX 上"] },
     { name: "Transformers", owner: "Hugging Face", url: "https://github.com/huggingface/transformers", openness: "open", note: ["Load, run and train open models from Hugging Face", "載入、執行與訓練 Hugging Face 上的開放模型"] },
     { name: "PEFT", owner: "Hugging Face", url: "https://github.com/huggingface/peft", openness: "open", note: ["LoRA and other methods that tune a small part of a model", "LoRA 等只調整模型一小部分的微調方法"] },
+    { name: "TRL", owner: "Hugging Face", url: "https://github.com/huggingface/trl", openness: "open", note: ["Post-training with SFT, DPO and GRPO", "以 SFT、DPO、GRPO 做後訓練"] },
     { name: "Unsloth", owner: "Unsloth AI", url: "https://github.com/unslothai/unsloth", openness: "open", note: ["Fine-tune models locally with less memory", "地端微調模型，省記憶體"] },
   ] },
   { id: "monitor", tools: [
@@ -230,30 +233,35 @@ export const LOCAL_TOOL_GROUPS: readonly { id: "run" | "train" | "monitor" | "co
   { id: "common", tools: [
     { name: "Open WebUI", owner: "Open WebUI", url: "https://github.com/open-webui/open-webui", openness: "partial", note: ["Self-hosted ChatGPT-style web UI for Ollama", "自架 ChatGPT 式網頁介面，接 Ollama"] },
     { name: "AnythingLLM", owner: "Mintplex Labs", url: "https://github.com/Mintplex-Labs/anything-llm", openness: "open", note: ["Desktop app to chat with your documents", "桌面 App，丟文件就能問"] },
-    { name: "Continue", owner: "Continue", url: "https://github.com/continuedev/continue", openness: "open", note: ["Code with local models in VS Code and JetBrains", "在 VS Code、JetBrains 用地端模型寫程式"] },
   ] },
 ]
 
 // Tools for building, debugging and monitoring agents (checked 2026-12-16: active within 90 days; each framework and builder repo ships an Ollama example, provider or component).
 export const AGENT_TOOL_GROUPS: readonly { id: "framework" | "builder" | "debug"; tools: readonly ToolRow[] }[] = [
   { id: "framework", tools: [
+    { name: "LangChain", owner: "LangChain", url: "https://github.com/langchain-ai/langchain", openness: "open", note: ["The most used agent framework; LangChain 1.x agents run on LangGraph", "最多人用的 agent 框架；LangChain 1.x 的 agent 跑在 LangGraph 上"] },
     { name: "LangGraph", owner: "LangChain", url: "https://github.com/langchain-ai/langgraph", openness: "open", note: ["Agents as stateful graphs with checkpoints and human-in-the-loop", "以狀態圖建構 agent，支援檢查點與人工介入"] },
+    { name: "LlamaIndex", owner: "LlamaIndex", url: "https://github.com/run-llama/llama_index", openness: "open", note: ["Document parsing, RAG and agent workflows", "文件解析、RAG 與 agent 工作流程"] },
     { name: "CrewAI", owner: "crewAI", url: "https://github.com/crewAIInc/crewAI", openness: "open", note: ["Teams of role-based agents working on one task", "多個角色分工的 agent 團隊協作"] },
     { name: "OpenAI Agents SDK", owner: "OpenAI", url: "https://github.com/openai/openai-agents-python", openness: "open", note: ["Lightweight agents, handoffs and tracing; works with other providers", "輕量 agent、交接與追蹤；也能接其他廠商模型"] },
     { name: "Google ADK", owner: "Google", url: "https://github.com/google/adk-python", openness: "open", note: ["Google's Agent Development Kit; runs non-Gemini models too", "Google 官方 agent 開發套件；也能跑非 Gemini 模型"] },
+    { name: "Microsoft Agent Framework", owner: "Microsoft", url: "https://github.com/microsoft/agent-framework", openness: "open", note: ["Microsoft's successor to AutoGen and Semantic Kernel for Python and .NET agents", "微軟接替 AutoGen 與 Semantic Kernel 的 agent 框架，支援 Python 與 .NET"] },
     { name: "Pydantic AI", owner: "Pydantic", url: "https://github.com/pydantic/pydantic-ai", openness: "open", note: ["Type-safe Python agents with validated structured output", "型別安全的 Python agent，輸出經結構驗證"] },
     { name: "Mastra", owner: "Mastra", url: "https://github.com/mastra-ai/mastra", openness: "partial", note: ["TypeScript agents and workflows. Apache 2.0 except the ee/ modules.", "TypeScript 的 agent 與工作流程。ee/ 模組以外採 Apache 2.0。"] },
   ] },
   { id: "builder", tools: [
     { name: "Dify", owner: "LangGenius", url: "https://github.com/langgenius/dify", openness: "partial", note: ["Self-hosted platform for agents, RAG and workflows. Modified Apache 2.0: multi-tenant hosting needs a commercial license.", "自架 agent、RAG 與工作流程平台。修改版 Apache 2.0：多租戶營運需商業授權。"] },
     { name: "n8n", owner: "n8n", url: "https://github.com/n8n-io/n8n", openness: "partial", note: ["Workflow automation with AI agent nodes. Sustainable Use License; .ee files need an enterprise license.", "工作流程自動化，內建 AI agent 節點。採 Sustainable Use License；.ee 檔案需企業授權。"] },
-    { name: "Langflow", owner: "Langflow", url: "https://github.com/langflow-ai/langflow", openness: "open", note: ["Drag-and-drop builder for agents and RAG flows", "拖拉式建構 agent 與 RAG 流程"] },
+    { name: "Langflow", owner: "Langflow", url: "https://github.com/langflow-ai/langflow", openness: "open", note: ["Drag-and-drop builder for agents and RAG flows; part of IBM through its DataStax acquisition", "拖拉式建構 agent 與 RAG 流程；隨 DataStax 併入 IBM"] },
   ] },
   { id: "debug", tools: [
     { name: "Kepler", owner: "GitKraken", url: "https://www.gitkraken.com/kepler", openness: "closed", note: ["GitKraken's agent development environment: runs coding agents (Claude Code, Codex, Copilot and more) per issue; Agent Graph shows each session's steps live. Free in public preview.", "GitKraken 的 agent 開發環境：依 issue 派程式碼代理（Claude Code、Codex、Copilot 等）執行，Agent Graph 即時顯示每個 session 的步驟。公開預覽期間免費。"] },
-    { name: "Langfuse", owner: "Langfuse", url: "https://github.com/langfuse/langfuse", openness: "partial", note: ["MIT core traces prompts, latency and token usage. Enterprise modules require a commercial license.", "MIT 授權的核心功能可追蹤 prompt、延遲與 token 用量。Enterprise 模組採商業授權。"] },
+    { name: "Langfuse", owner: "Langfuse", url: "https://github.com/langfuse/langfuse", openness: "partial", note: ["MIT core traces prompts, latency and token usage. Enterprise modules require a commercial license. ClickHouse acquired Langfuse in January 2026.", "MIT 授權的核心功能可追蹤 prompt、延遲與 token 用量。Enterprise 模組採商業授權。2026 年 1 月由 ClickHouse 收購。"] },
     { name: "Opik", owner: "Comet", url: "https://github.com/comet-ml/opik", openness: "open", note: ["Traces, automated evaluations and dashboards for agents and RAG", "追蹤、自動評估與儀表板，涵蓋 agent 與 RAG"] },
-    { name: "Arize Phoenix", owner: "Arize AI", url: "https://github.com/Arize-ai/phoenix", openness: "partial", note: ["Tracing and evaluation built on OpenTelemetry. Elastic License 2.0.", "以 OpenTelemetry 為基礎的追蹤與評估。採 Elastic License 2.0。"] },
+    { name: "Arize Phoenix", owner: "Arize AI", url: "https://github.com/Arize-ai/phoenix", openness: "partial", note: ["Tracing and evaluation built on OpenTelemetry. Elastic License 2.0. Dynatrace acquired Arize in October 2026.", "以 OpenTelemetry 為基礎的追蹤與評估。採 Elastic License 2.0。2026 年 10 月 Dynatrace 收購 Arize。"] },
+    { name: "LangSmith", owner: "LangChain", url: "https://www.langchain.com/langsmith", openness: "closed", note: ["LangChain's tracing, evaluation and production monitoring for any framework", "LangChain 的追蹤、評測與正式環境監控，不限框架"] },
+    { name: "MLflow", owner: "MLflow", url: "https://github.com/mlflow/mlflow", openness: "open", note: ["Tracing, evaluation, prompt registry and an AI gateway for agents, beside classic ML tracking", "除了傳統 ML 實驗追蹤，也涵蓋 agent 追蹤、評測、prompt 管理與 AI Gateway"] },
+    { name: "Promptfoo", owner: "promptfoo", url: "https://github.com/promptfoo/promptfoo", openness: "open", note: ["Evals and red teaming for prompts, agents and RAG; OpenAI announced its acquisition in March 2026 and keeps it open source", "針對 prompt、agent 與 RAG 的評測與紅隊測試；OpenAI 於 2026 年 3 月宣布收購並維持開源"] },
   ] },
 ]
 
@@ -264,27 +272,34 @@ export type HarnessSurface = "cli" | "ide" | "desktop" | "cloud"
 export const HARNESS_GROUPS: readonly { id: "own-llm" | "byok-open" | "byok-platform" | "localproxy"; color: string; harnesses: readonly { name: string; maker: string; author?: string; color?: string; url: string; surfaces: readonly HarnessSurface[]; multiModel?: true; note?: Text }[] }[] = [
   { id: "own-llm", color: "#64748b", harnesses: [
     { name: "Claude Code", color: "#d97757", maker: "Anthropic", url: "https://code.claude.com/docs", surfaces: ["cli", "ide", "desktop", "cloud"] },
-    { name: "Codex", color: "#10a37f", maker: "OpenAI", url: "https://openai.com/codex", surfaces: ["cli", "ide", "desktop", "cloud"] },
-    { name: "Grok Build", color: "var(--brand-grok)", maker: "SpaceX", url: "https://cursor.com", surfaces: ["cli", "desktop", "cloud"], multiModel: true, note: ["Formerly Cursor", "原 Cursor"] },
-    { name: "Antigravity", color: "#3186ff", maker: "Google", url: "https://antigravity.google", surfaces: ["cli", "ide", "desktop"], multiModel: true, note: ["CLI took over from Gemini CLI for individual users on 2026-06-18", "CLI 於 2026-06-18 起接替個人用戶的 Gemini CLI"] },
+    { name: "Codex", color: "#10a37f", maker: "OpenAI", url: "https://openai.com/codex", surfaces: ["cli", "ide", "desktop", "cloud"], multiModel: true },
+    { name: "Grok Build", color: "var(--brand-grok)", maker: "SpaceX", url: "https://grok.com/product/build", surfaces: ["cli", "desktop", "cloud"], multiModel: true, note: ["Cursor was renamed Grok Build on 2026-11-30", "Cursor 於 2026-11-30 更名為 Grok Build"] },
+    { name: "Antigravity", color: "#3186ff", maker: "Google", url: "https://antigravity.google", surfaces: ["cli", "ide", "desktop", "cloud"], multiModel: true, note: ["CLI took over from Gemini CLI for individual users on 2026-06-18", "CLI 於 2026-06-18 起接替個人用戶的 Gemini CLI"] },
+    { name: "Gemini CLI", color: "#3186ff", maker: "Google", url: "https://github.com/google-gemini/gemini-cli", surfaces: ["cli"], note: ["Still released for Gemini Code Assist and API-key users; individual users moved to the Antigravity CLI", "仍為 Gemini Code Assist 與 API 金鑰用戶持續發版；個人用戶已轉到 Antigravity CLI"] },
+    { name: "Qwen Code", color: "#FF6A00", maker: "Alibaba", url: "https://github.com/QwenLM/qwen-code", surfaces: ["cli"] },
     { name: "Muse Code", color: "#9553ff", maker: "Meta", url: "https://dev.meta.ai/products/muse-code/", surfaces: ["cli"] },
-    { name: "Kiro", color: "#FF9900", maker: "AWS", url: "https://kiro.dev", surfaces: ["cli", "desktop", "cloud"], multiModel: true },
-    { name: "Mistral Vibe", color: "#fa520f", maker: "Mistral AI", url: "https://mistral.ai/products/vibe", surfaces: ["cli", "ide", "desktop", "cloud"], note: ["Formerly Le Chat; the CLI is open source (Apache 2.0)", "原 Le Chat；CLI 開源（Apache 2.0）"] },
+    { name: "Kiro", color: "#FF9900", maker: "AWS", url: "https://kiro.dev", surfaces: ["cli", "ide", "desktop", "cloud"], multiModel: true },
+    { name: "Devin", maker: "Cognition", url: "https://devin.ai", color: "#64748b", surfaces: ["cli", "desktop", "cloud"], multiModel: true, note: ["Devin Desktop is the former Windsurf", "Devin Desktop 即原 Windsurf"] },
+    { name: "Hermes Agent", maker: "Nous Research", url: "https://hermesagent.com", surfaces: ["cli", "desktop"], multiModel: true, note: ["Nous Research's open agent, 274k GitHub stars; runs any provider's models", "Nous Research 的開源 agent，GitHub 27.4 萬星；可接各家模型"] },
+    { name: "Kimi Code", maker: "Moonshot AI", url: "https://www.kimi.com/code/docs/", surfaces: ["cli", "ide", "desktop"] },
+    { name: "MiniMax Code", maker: "MiniMax", url: "https://code.minimax.io", surfaces: ["cli", "desktop", "cloud"] },
+    { name: "ZCode", maker: "Z.ai", url: "https://zcode.z.ai/en", surfaces: ["desktop"], note: ["Z.ai's official agent harness for GLM", "Z.ai 官方的 GLM agent harness"] },
+    { name: "Mistral Vibe", color: "#fa520f", maker: "Mistral AI", url: "https://mistral.ai/products/vibe", surfaces: ["cli", "ide", "desktop", "cloud"], multiModel: true, note: ["Formerly Le Chat; the CLI is open source (Apache 2.0)", "原 Le Chat；CLI 開源（Apache 2.0）"] },
   ] },
   { id: "byok-open", color: "#16a34a", harnesses: [
-    { name: "OpenClaw", maker: "OpenClaw", url: "https://openclaw.ai", surfaces: ["cli", "desktop"] },
+    { name: "OpenClaw", maker: "OpenClaw Foundation", url: "https://openclaw.ai", surfaces: ["cli", "desktop"] },
     { name: "OpenCode", maker: "Anomaly", url: "https://opencode.ai", surfaces: ["cli", "ide", "desktop"] },
+    { name: "OmO (Oh My OpenAgent)", maker: "YeonGyu-Kim", url: "https://omo.dev", surfaces: ["cli"], note: ["Formerly Oh My OpenCode; multi-model harness that now also runs on Pi, 71.6k GitHub stars. Source-available under SUL-1.0.", "原 Oh My OpenCode；多模型 harness，現在也能跑在 Pi 上，GitHub 7.16 萬星。採 SUL-1.0 原始碼可見授權。"] },
     { name: "Pi", maker: "Earendil", author: "Mario Zechner", url: "https://pi.dev", surfaces: ["cli"] },
     { name: "Oh My Pi", maker: "Stencil Labs", author: "Can Bölük", url: "https://omp.sh", surfaces: ["cli"], note: ["The leading Pi fork (41k GitHub stars), with LSP, debugger and other IDE tooling wired into the agent; listed as Pi's fork, below the 50k-star bar", "Pi 最熱門的分支（GitHub 41k stars），把 LSP、除錯器等 IDE 能力接進代理；以 Pi 分支身分收錄，未達 50k stars 門檻"] },
     { name: "OpenHands", maker: "OpenHands", url: "https://openhands.dev", surfaces: ["cli", "cloud"] },
-    { name: "Cline", maker: "Cline", url: "https://cline.bot", surfaces: ["cli", "ide", "desktop"] },
+    { name: "Cline", maker: "Replit", url: "https://cline.bot", surfaces: ["cli", "ide", "desktop"], note: ["Acquired by Replit on 2026-12-16; the core stays Apache 2.0", "2026-12-16 被 Replit 收購；核心仍採 Apache 2.0"] },
     { name: "Goose", maker: "Agentic AI Foundation", url: "https://github.com/aaif-goose/goose", surfaces: ["cli", "desktop"] },
-    { name: "Kilo Code", maker: "Kilo", url: "https://kilo.ai", surfaces: ["cli", "ide", "desktop", "cloud"] },
+    { name: "Kilo Code", maker: "Anaconda", url: "https://kilo.ai", surfaces: ["cli", "ide", "desktop", "cloud"], note: ["Acquired by Anaconda in July 2026", "2026 年 7 月被 Anaconda 收購"] },
   ] },
   { id: "byok-platform", color: "#64748b", harnesses: [
     { name: "GitHub Copilot", maker: "GitHub", url: "https://github.com/features/copilot", surfaces: ["cli", "ide", "desktop", "cloud"], note: ["Includes Copilot Fusion auto multi-model router (TB 4.1 #1)", "內含 Copilot Fusion 多模型動態路由（TB 4.1 #1）"] },
     { name: "Junie", maker: "JetBrains", url: "https://junie.jetbrains.com", surfaces: ["cli", "ide"], note: ["The IDE plugin retired on 2026-12-03; Junie now runs inside Air", "IDE 外掛已於 2026-12-03 退場，改在 Air 內提供"] },
-    { name: "Devin", maker: "Cognition", url: "https://devin.ai", surfaces: ["cli", "desktop", "cloud"], note: ["Devin Desktop is the former Windsurf", "Devin Desktop 即原 Windsurf"] },
     { name: "Warp", maker: "Warp", url: "https://www.warp.dev", surfaces: ["cli", "desktop", "cloud"] },
     { name: "Replit Agent", maker: "Replit", url: "https://replit.com/products/agent", surfaces: ["cloud"] },
     { name: "Tabnine", maker: "Tricentis", url: "https://docs.tabnine.com", surfaces: ["cli", "ide"], note: ["Acquired by Tricentis on 2026-07-30 and still shipping; the CLI is built on OpenCode", "2026-07-30 被 Tricentis 收購，仍持續發版；CLI 以 OpenCode 為基礎"] },
@@ -292,8 +307,6 @@ export const HARNESS_GROUPS: readonly { id: "own-llm" | "byok-open" | "byok-plat
   { id: "localproxy", color: "#d97757", harnesses: [
     // Moved from AI_GATEWAY_GROUPS on 2026-12-12: local layers that switch a coding agent's provider or account; they keep the gateway criterion (10k+ stars).
     { name: "CC Switch", surfaces: ["desktop"], maker: "farion1231", url: "https://github.com/farion1231/cc-switch", note: ["Desktop app managing providers, MCP servers and skills for Claude Code, Codex, OpenCode and more", "桌面 App，集中管理 Claude Code、Codex、OpenCode 等的供應商、MCP 與 skills"] },
-    { name: "CLIProxyAPI", surfaces: ["cli"], maker: "router-for-me", url: "https://github.com/router-for-me/CLIProxyAPI", note: ["Local proxy turning CLI subscriptions into OpenAI/Claude APIs (ToS gray area). Includes an official local web UI.", "把 CLI 訂閱轉成本機 API（屬部分廠商 ToS 灰區）。提供官方本機網頁管理介面。"] },
-    { name: "Magpie", surfaces: ["desktop", "cli"], maker: "yetone", url: "https://github.com/yetone/magpie", note: ["Pools Claude/Codex/Copilot/Gemini subscriptions with quota-aware failover (ToS gray area)", "集中管理多家訂閱額度並自動切換（屬部分廠商 ToS 灰區）"] },
     { name: "Claude Code Router (ccr)", surfaces: ["cli", "desktop"], maker: "musistudio", url: "https://github.com/musistudio/claude-code-router#quick-start", note: ["Routes Claude Code, Codex and OpenCode to third-party or local models. The project recommends its desktop app.", "把 Claude Code、Codex、OpenCode 請求路由到第三方或地端模型。官方推薦使用桌面版。"] },
   ] },
 ]
