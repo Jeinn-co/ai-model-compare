@@ -4,7 +4,7 @@ A small chart of **score vs. cost per task** for coding AI models, from the [Art
 
 **Live:** https://jeinn-co.github.io/ai-model-compare/ (every source checked every 8 hours; data published only when it changes)
 
-The top navigation switches between **Performance & cost** (the existing charts) and **Release trends** (`?view=timeline`). Release trends fixes the X axis to each model's release date. Its Y axis switches between General ECI scores and standard API prices in USD per million tokens (`?view=timeline&metric=cost`). Each price line connects Input and Output; the marked middle point is their arithmetic mean, `(Input + Output) / 2`, using a linear axis. This is an equal-token price comparison, separate from the per-task costs in the existing view.
+The top navigation switches between **Performance & cost** (the existing charts), **Release trends** (`?view=timeline`) and three reference pages: **DevOps/SRE** (`?view=devops`), **Security** (`?view=security`) and **Software engineering** (`?view=engineering`), described under [Reference pages](#reference-pages). Release trends fixes the X axis to each model's release date. Its Y axis switches between General ECI scores and standard API prices in USD per million tokens (`?view=timeline&metric=cost`). Each price line connects Input and Output; the marked middle point is their arithmetic mean, `(Input + Output) / 2`, using a linear axis. This is an equal-token price comparison, separate from the per-task costs in the existing view.
 
 **Release-trend interaction:** hover anywhere along a model's price line to reveal all three horizontal dashed guides. The nearest Input, Mean or Output tick and its guide/value are black; the other two are grey. Prices appear outside the Y axis and the full release date appears below the X axis. A shaded region runs from the Y axis to the model's line, fading downward from 0.1 opacity at the highest price to 0 at the lowest. ECI mode shows a single score point and its axis guides. Clicking a model pins its details; keyboard focus also exposes its values.
 
@@ -75,6 +75,32 @@ AA lists GPT-6.1 Sol, GPT-6 Sol, GPT-6 Astra and GPT-6 Luna, which CursorBench d
 
 ![Demo: the same chart on CursorBench](docs/demo-cursorbench.png)
 
+## Reference pages
+
+The DevOps/SRE, Security and Software engineering pages are curated, bilingual references: core concepts first, then tools grouped by the stage or topic they serve. Each page keeps to the classics, the must-knows and the frontier that has already arrived, including AI. Software engineering covers the front end in the most depth.
+
+Each tool shows its owner, whether it is open source, partly open or closed, and a one-line note (also shown on hover). One colour marks where it is heading:
+
+| Colour | Meaning |
+| --- | --- |
+| Light red | Set to take off, with strong momentum, AI-related or not |
+| Blue | AI-native; works especially well with AI |
+| Black | Steady |
+| Light yellow | Unrelated to AI and on the way down |
+| Grey | Definitely past its peak |
+
+A tool gets one colour only: red wins over blue and grey wins over yellow. Each group lists red first, then blue, black, yellow and grey.
+
+**Inclusion rules:**
+
+- Niche tools are left out, and so are popular tools that are a poor choice.
+- An open-source tool needs a repository that is not archived and has commits in the last 90 days. A famous tool that has been archived or abandoned may stay, shown grey, with its successor named.
+- Tools in a terms-of-service grey area that can get accounts banned, such as subscription-to-API proxies or free-quota pooling, are not listed.
+- A tool's country of origin or source of capital does not count against it.
+- Owners are the GitHub profile or organization behind an open-source repo, and the company for a closed product. Acquisitions go in the note.
+
+All three pages live in [src/reference-data.ts](src/reference-data.ts) as `[English, Traditional Chinese]` pairs and render through [src/Reference.tsx](src/Reference.tsx).
+
 ## Quick start
 
 Requires Node.js 18 or newer.
@@ -95,6 +121,7 @@ Open the URL Vite prints (default http://localhost:5173). The dev server fetches
 - **Remembered:** chip switches and menu ticks are saved in this browser (localStorage), so a reload or the next visit keeps them. One set of ticks is shared by every source, so switching source keeps the same models checked (a model a source does not list is simply not drawn there). Release trends keeps its own creator and model selection. A model no source has shown before starts unchecked, unless it is the new default of its line; then the older versions of that line are unchecked.
 - **Hover** a point to highlight its label, score and cost. The readout under the chart also lists Speed, Verbosity and Latency on AA, Tokens and Steps on CursorBench, and Tokens, the 95% margin and the agent that ran it on Terminal-Bench.
 - **Official guidance** (under the chart) covers model selection, thinking levels and standard API prices in English and Chinese. Hydrogen defaults to high and supports xhigh. Carbon defaults to medium and supports up to high. The table includes Antigravity plan eligibility and links to vendor docs. The chart chips leave this table and the human-preference ranking independent.
+- **Coding agents** (under the guidance) groups agent harnesses into own-LLM tools, open-source tools without their own model, commercial platforms, and local provider switchers. A harness is listed when it reaches 2% usage in the Stack Overflow Developer Survey 2026, has 50k+ GitHub stars as open source, or is a model vendor's own tool, and it must have shipped a release in the last 90 days. Oh My Pi is the one exception, listed as the leading Pi fork. The table names each maker (the company or organization) first and, where one person leads the project, its author.
 - **Official built-in subagent dispatch** appears below the CLI guidance table. It lists Claude Code `Agent`, Codex `spawn_agent`, and Antigravity `invoke_subagent`, with links to their official docs.
 - **Human preference** (under the chart): LMArena's WebDev arena (default, the closest to coding) or Text arena (the original Chatbot Arena), top 20 with a button to show all. Rank is LMArena's own among every model it rates, so gaps mean a model outside the supported families sits there. It is a ranking of its own: the chips above do not filter it.
 - **Click** a point to pin it. Click it again, click empty space in the chart, or press Esc to unpin.
@@ -182,6 +209,10 @@ src/timeline-data.ts  Timeline row types and the five default model selections
 src/model-retirements.ts Exact API retirement dates, official sources and last manual check
 src/Legend.tsx        Legend chips and the per-CLI model menu, grouped by line
 src/Guidance.tsx      Official guidance, API prices and default effort (hand-maintained)
+src/guidance-data.ts  Guidance tables: cloud platforms, AI gateways, local and agent tools, coding agents
+src/Reference.tsx     DevOps, Security and Software engineering reference pages and their colour key
+src/reference-data.ts Reference page content: terms and tools, each as an English and Chinese pair
+src/reference.css     Reference page layout and the tool colours
 src/Arena.tsx         LMArena human-preference table under the chart
 src/Chart.tsx         SVG scatter/line chart (Y vs. cost; some sources can switch Y)
 src/bench.ts          Shared types, sources, colours, model lines, menu order, default ticks, formatting

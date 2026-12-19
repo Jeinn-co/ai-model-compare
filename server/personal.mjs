@@ -51,8 +51,8 @@ export function displayModel(id) {
   if (claude) return `${title(claude[1])} ${claude[2]}.${claude[3]}`
   const gpt = id.match(/^gpt-(\d+(?:\.\d+)?)-([a-z]+)$/)
   if (gpt) return `GPT-${gpt[1]}-${title(gpt[2])}`
-  const gemini = id.match(/^gemini-(\d+(?:\.\d+)?)-([a-z-]+)$/)
-  if (gemini) return `Gemini ${gemini[1]} ${gemini[2].split("-").map(title).join("-")}`
+  const gemini = id.match(/^gemini-(?:(\d+(?:\.\d+)?)-)?([a-z-]+)$/)
+  if (gemini) return gemini[1] ? `Gemini ${gemini[1]} ${gemini[2].split("-").map(title).join("-")}` : `Gemini ${gemini[2].split("-").map(title).join("-")}`
   return id
 }
 

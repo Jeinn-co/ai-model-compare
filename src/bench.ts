@@ -164,7 +164,7 @@ const LINE_COLOR: Record<string, string> = {
   Astra: "var(--brand-astra)", Sol: "#10a37f", Terra: "#45c39f", Luna: "#93dcc4",
   Grok: "var(--brand-grok)", "Grok Build": "var(--brand-grok-build)",
   "Muse Spark": "#9553ff", "Muse Glimmer": "#c3a3ff",
-  "Gemini Carbon": "var(--brand-gemini-carbon)", "Gemini Argon": "var(--brand-gemini-argon)", "Gemini Neon": "#1c65d8", "Gemini Hydrogen": "#2475e8", "Gemini Pro Preview": "#1f6ae6", "Gemini Flash": "#3186ff", "Gemini Flash-Lite": "#8dbcff",
+  "Gemini Carbon": "var(--brand-gemini-carbon)", "Gemini Argon": "var(--brand-gemini-argon)", "Gemini Neon": "#1c65d8", "Gemini Helium": "#2070e0", "Gemini Hydrogen": "#2475e8", "Gemini Pro Preview": "#1f6ae6", "Gemini Flash": "#3186ff", "Gemini Flash-Lite": "#8dbcff",
   Composer: "var(--brand-composer)",
 }
 
@@ -289,7 +289,7 @@ export function compareModels(a: string, b: string) {
 // Ticked by default: the newest version of the line each CLI is mostly run with, so
 // Opus 5.6 takes over from Opus 5.5 as soon as the source lists it. A CLI with none of
 // these lines in a source gets the first model of its menu instead.
-export const DEFAULT_LINES = new Set(["Opus", "Sol", "Grok", "Muse Spark", "Gemini Hydrogen", "Gemini Flash", "Composer"])
+export const DEFAULT_LINES = new Set(["Opus", "Sol", "Grok", "Muse Spark", "Gemini Helium", "Gemini Hydrogen", "Gemini Flash", "Composer"])
 
 export function defaultTicked(rows: readonly Row[]) {
   const byProvider = new Map<ProviderId, string[]>()

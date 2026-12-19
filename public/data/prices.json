@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-16T09:41:56.975Z",
+  "updatedAt": "2026-12-19T01:51:39.804Z",
   "sources": {
     "claude": "https://platform.claude.com/docs/en/about-claude/pricing.md",
     "codex": "https://developers.openai.com/api/docs/pricing.md",
@@ -43,6 +43,7 @@
     "gemini": [
       "gemini-4-carbon",
       "gemini-4-neon",
+      "gemini-helium",
       "gemini-4-hydrogen",
       "gemini-3.8-flash",
       "gemini-3.6-flash",
@@ -227,6 +228,11 @@
         "input": 3,
         "output": 15,
         "cachedInput": 0.15
+      },
+      "gemini-helium": {
+        "input": 1.5,
+        "output": 7.5,
+        "cachedInput": 0.075
       },
       "gemini-4-hydrogen": {
         "input": 1.5,

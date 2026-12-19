@@ -15,7 +15,8 @@ export function geminiListPrice(id) {
 // Match display names and API IDs, including source-specific punctuation/build suffixes.
 export function modelName(name) {
   return name.replace(/^(?:google[ /-]+)?gemini[ ._-]*4[ ._-]*hydrogen(?:[ ._-](?:preview|\d{4}(?:[ ._-]\d{2}){0,2}))?(?=$|[ (]|-(?:low|medium|high|xhigh)$)/i, "Gemini 4 Hydrogen")
-    .replace(/^(Gemini 4 Hydrogen)-(low|medium|high|xhigh)$/i,
+    .replace(/^(?:google[ /-]+)?gemini[ ._-]*(?:4[ ._-]*)?helium(?:[ ._-](?:preview|\d{4}(?:[ ._-]\d{2}){0,2}))?(?=$|[ (]|-(?:minimal|low|medium|high|xhigh)$)/i, "Gemini Helium")
+    .replace(/^(Gemini (?:4 Hydrogen|Helium))-(minimal|low|medium|high|xhigh)$/i,
       (_, model, effort) => `${model} ${effort.toLowerCase() === "xhigh" ? "Extra High" : effort[0].toUpperCase() + effort.slice(1).toLowerCase()}`)
 }
 
