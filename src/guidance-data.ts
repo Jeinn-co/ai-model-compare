@@ -81,7 +81,7 @@ export const GUIDANCE: readonly { provider: keyof typeof CLI_TERMS; effortModel:
   },
   {
     provider: "gemini",
-    effortModel: "Gemini 4 Neon",
+    effortModel: "Gemini Neon",
     lines: [
       textPair("guidance_antigravity_google_recommends_orchestrator_for_day_to_day_development_carbon"),
       ...currentGeminiModels.map((model): Line => {
@@ -168,7 +168,7 @@ export const LLM_GROUPS: readonly { id: string; flag: "us" | "cn"; kind: "cloud"
   { id: "us-cloud", flag: "us", kind: "cloud", rows: [
     { model: "Claude", owner: "Anthropic", color: "#d97757", openness: "closed", top: "Fable 5.2", latest: "Fable 5.2", note: ["Powers Claude Code", "Claude Code 使用"] },
     { model: "GPT", owner: "OpenAI", color: "#10a37f", openness: "partial", top: "GPT-6.3 Astra", latest: "GPT-6.3 Astra", note: ["Flagship is closed and rolling out to ChatGPT, Codex and the API. GPT-2 has open weights.", "旗艦閉源，正陸續在 ChatGPT、Codex 和 API 推出。GPT-2 已開放權重。"] },
-    { model: "Gemini", owner: "Google", color: "#3186ff", openness: "closed", top: "Gemini 4 Carbon", latest: "Gemini Helium" },
+    { model: "Gemini", owner: "Google", color: "#3186ff", openness: "closed", top: "Gemini Carbon", latest: "Gemini Helium" },
     { model: "Muse", owner: "Meta", color: "#9553ff", openness: "partial", top: "Muse Wonder Full", latest: "Muse Ember 1.1", note: ["Muse Wonder and Wonder Full are closed; Full is exclusive to Muse Code subscribers. Muse Spark Open has open weights.", "Muse Wonder 與 Wonder Full 閉源，Full 限 Muse Code 訂閱用戶。Muse Spark Open 開放權重。"] },
     { model: "Grok", owner: "SpaceX (xAI)", color: "var(--brand-grok)", openness: "partial", top: "Grok 4.7", latest: "Grok 4.7", note: ["Flagship is closed; Grok-1 and 2 are open", "旗艦閉源；Grok-1、2 開放權重"] },
     { model: "Ergo", owner: "Amazon", color: "#FF9900", openness: "partial", top: "Ergo 1.0", latest: "Ergo 1.0", note: ["Open weights under a custom license", "開放權重，採自訂授權"] },
@@ -435,8 +435,11 @@ export const DAILY_CHOICES: readonly { provider: string; model: string; effort: 
 
 const normalizeEffort = (effort: string | null) => effort?.toLowerCase().replace(/extra[ -]?high/, "xhigh")
 
+const normalizeModel = (model: string) => model.replace(/^Gemini 4 (Carbon|Argon|Neon|Helium|Hydrogen)$/i, "Gemini $1")
+
 export function isDailyChoice(model: string, effort: string | null): boolean {
-  return DAILY_CHOICES.some((choice) => choice.model === model && normalizeEffort(choice.effort) === normalizeEffort(effort))
+  const canonical = normalizeModel(model)
+  return DAILY_CHOICES.some((choice) => normalizeModel(choice.model) === canonical && normalizeEffort(choice.effort) === normalizeEffort(effort))
 }
 
 // The chart uses its existing markers, including chart-specific fallbacks.

@@ -6,18 +6,27 @@ export const GEMINI_MODELS = JSON.parse(readFileSync(new URL("../public/data/gem
 // List prices come from prices.json, which the snapshot refreshes before the loaders run, so it
 // is read on each call. "Gemini 4 Hydrogen" -> gemini-4-hydrogen.
 const PRICES = new URL("../public/data/prices.json", import.meta.url)
-export const geminiId = (name) => name.toLowerCase().replace(/\s+/g, "-")
+export const geminiId = (name) => {
+  const lower = name.toLowerCase()
+  const hit = GEMINI_MODELS.find((m) => m.model.toLowerCase() === lower || m.id === lower)
+  return hit ? hit.id : lower.replace(/\s+/g, "-")
+}
 export function geminiListPrice(id) {
   const price = JSON.parse(readFileSync(PRICES, "utf8")).models.gemini[id]
   return price ? { input: price.input, cachedInput: price.cachedInput ?? price.input, outputIncludingThinking: price.output } : null
 }
 
 // Match display names and API IDs, including source-specific punctuation/build suffixes.
+// Google dropped the generation number ("4") from element-named Gemini models.
+const GEMINI_ELEMENTS = ["Carbon", "Argon", "Neon", "Helium", "Hydrogen"]
 export function modelName(name) {
-  return name.replace(/^(?:google[ /-]+)?gemini[ ._-]*4[ ._-]*hydrogen(?:[ ._-](?:preview|\d{4}(?:[ ._-]\d{2}){0,2}))?(?=$|[ (]|-(?:low|medium|high|xhigh)$)/i, "Gemini 4 Hydrogen")
-    .replace(/^(?:google[ /-]+)?gemini[ ._-]*(?:4[ ._-]*)?helium(?:[ ._-](?:preview|\d{4}(?:[ ._-]\d{2}){0,2}))?(?=$|[ (]|-(?:minimal|low|medium|high|xhigh)$)/i, "Gemini Helium")
-    .replace(/^(Gemini (?:4 Hydrogen|Helium))-(minimal|low|medium|high|xhigh)$/i,
-      (_, model, effort) => `${model} ${effort.toLowerCase() === "xhigh" ? "Extra High" : effort[0].toUpperCase() + effort.slice(1).toLowerCase()}`)
+  let out = name
+  for (const el of GEMINI_ELEMENTS) {
+    const re = new RegExp(`^(?:google[ /-]+)?gemini[ ._-]*(?:4[ ._-]*)?${el}(?:[ ._-](?:preview|\\d{4}(?:[ ._-]\\d{2}){0,2}))?(?=$|[ (]|-(?:minimal|low|medium|high|xhigh)$)`, "i")
+    out = out.replace(re, `Gemini ${el}`)
+  }
+  return out.replace(new RegExp(`^(Gemini (?:${GEMINI_ELEMENTS.join("|")}))-(minimal|low|medium|high|xhigh)$`, "i"),
+    (_, model, effort) => `${model} ${effort.toLowerCase() === "xhigh" ? "Extra High" : effort[0].toUpperCase() + effort.slice(1).toLowerCase()}`)
 }
 
 export function hydrogenCostPerTask({ input, cachedInput = 0, output, tasks = 1 }) {

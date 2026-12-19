@@ -13,9 +13,9 @@
     "https://aistudio.google.com/docs/models/gemini-helium"
   ],
   "models": [
-    {"id": "gemini-4-carbon", "useCases": ["Designed for complex architecture, hard debugging and security audits.", "適合複雜架構、疑難除錯與資安稽核。"], "model": "Gemini 4 Carbon", "provider": "gemini", "efforts": ["low", "medium", "high"], "defaultEffort": "medium", "antigravity": {"restricted": true, "plans": ["Google AI Pro (†)", "Google AI Ultra", "Enterprise"], "listedOnModelsPage": true, "source": "https://antigravity.google/docs/models"}},
-    {"id": "gemini-4-argon", "useCases": ["Long-horizon tasks; faster than Carbon with fewer tokens per turn, at the same price.", "長時程任務；比 Carbon 快、每輪 token 較少，單價相同。"], "model": "Gemini 4 Argon", "provider": "gemini", "efforts": ["low", "medium", "high"], "defaultEffort": "medium", "antigravity": {"restricted": true, "plans": ["Google AI Pro (†)", "Google AI Ultra", "Enterprise"], "listedOnModelsPage": true, "source": "https://antigravity.google/docs/models", "removedOn": "2026-11-30"}},
-    {"id": "gemini-4-neon", "useCases": ["Balances depth and speed between Carbon and Helium; complex coding and production work, about 32% cheaper per task than Carbon.", "介於 Carbon 與 Helium，兼顧深度與速度；複雜程式與正式環境工作，每任務成本比 Carbon 低約 32%。"], "model": "Gemini 4 Neon", "provider": "gemini", "releasedAt": "2026-11-18", "efforts": ["low", "medium", "high", "xhigh"], "defaultEffort": "high", "antigravity": {"restricted": true, "plans": ["Google AI Pro (†)", "Google AI Ultra", "Enterprise"], "listedOnModelsPage": true, "source": "https://antigravity.google/docs/models"}},
+    {"id": "gemini-4-carbon", "useCases": ["Designed for complex architecture, hard debugging and security audits.", "適合複雜架構、疑難除錯與資安稽核。"], "model": "Gemini Carbon", "provider": "gemini", "efforts": ["low", "medium", "high"], "defaultEffort": "medium", "antigravity": {"restricted": true, "plans": ["Google AI Pro (†)", "Google AI Ultra", "Enterprise"], "listedOnModelsPage": true, "source": "https://antigravity.google/docs/models"}},
+    {"id": "gemini-4-argon", "useCases": ["Long-horizon tasks; faster than Carbon with fewer tokens per turn, at the same price.", "長時程任務；比 Carbon 快、每輪 token 較少，單價相同。"], "model": "Gemini Argon", "provider": "gemini", "efforts": ["low", "medium", "high"], "defaultEffort": "medium", "antigravity": {"restricted": true, "plans": ["Google AI Pro (†)", "Google AI Ultra", "Enterprise"], "listedOnModelsPage": true, "source": "https://antigravity.google/docs/models", "removedOn": "2026-11-30"}},
+    {"id": "gemini-4-neon", "useCases": ["Balances depth and speed between Carbon and Helium; complex coding and production work, about 32% cheaper per task than Carbon.", "介於 Carbon 與 Helium，兼顧深度與速度；複雜程式與正式環境工作，每任務成本比 Carbon 低約 32%。"], "model": "Gemini Neon", "provider": "gemini", "releasedAt": "2026-11-18", "efforts": ["low", "medium", "high", "xhigh"], "defaultEffort": "high", "antigravity": {"restricted": true, "plans": ["Google AI Pro (†)", "Google AI Ultra", "Enterprise"], "listedOnModelsPage": true, "source": "https://antigravity.google/docs/models"}},
     {
       "id": "gemini-helium",
       "useCases": ["Fast everyday coding, parallel subagents and high-volume work; succeeds Hydrogen with 40%+ fewer output tokens.", "快速的日常程式、平行子代理與高用量工作；接替 Hydrogen，輸出 token 少逾 40%。"],
@@ -31,8 +31,8 @@
       "antigravity": {"restricted": false, "plans": ["Free", "Google AI Plus", "Google AI Pro", "Google AI Ultra", "Enterprise"], "listedOnModelsPage": true, "source": "https://antigravity.google/docs/models"}
     },
     {
-      "id": "gemini-4-hydrogen", "useCases": ["Fast everyday coding and agent execution.", "快速的日常程式與 agent 執行。"],
-      "model": "Gemini 4 Hydrogen",
+      "id": "gemini-4-hydrogen", "useCases": ["Prior everyday coding and agent execution model; Google recommends Helium.", "上一版日常程式與 agent 執行模型；Google 建議改用 Helium。"],
+      "model": "Gemini Hydrogen",
       "provider": "gemini",
       "releasedAt": "2026-11-12",
       "recommendedUpgradeFrom": "gemini-3.8-flash",

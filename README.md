@@ -237,7 +237,7 @@ Product marks on the legend chips come from [LobeHub Icons](https://github.com/l
 Known model IDs, supported efforts, defaults, pricing and access qualifications are
 published in `public/data/gemini-models.json`; AA snapshots also carry its `models`
 array so consumers can distinguish an unscored model from an unknown model.
-Hydrogen is the recommended everyday Gemini model. Its four levels are low,
+Helium is the recommended everyday Gemini model (succeeding Hydrogen). Its four Antigravity levels are low,
 medium, high (default) and xhigh. API and Antigravity access are distinct; the
 catalog records the current official model eligibility table rechecked on 2026-11-13, not verified account access. Hydrogen is now listed for Free, Plus, Pro, Ultra and Enterprise. The launch article describes the earlier paid Pro/Ultra rollout; the current model table takes precedence for access.
 
@@ -253,7 +253,7 @@ public snapshots. Loader caches may refresh. Tests use synthetic fixtures, not
 hand-entered benchmark results.
 
 Gemini vendor guidance describes the model roles: Orchestrator is the documented day-to-day
-development option; standalone Hydrogen handles everyday coding and agent
+development option; standalone Helium (succeeding Hydrogen) handles everyday coding and agent
 execution, Carbon covers difficult architecture/debugging/security audits, and
 Carbon covers advanced long-horizon work. These vendor descriptions do not change
 the personal s-agent role configuration or create a benchmark ranking.
