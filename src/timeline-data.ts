@@ -1,7 +1,7 @@
 export type TimelineMetric = "score" | "cost"
 
 export const DEFAULT_TIMELINE_MODELS: readonly string[] = [
-  "claude opus 5.5", "gpt-6.1 sol", "gemini 4 hydrogen", "grok 4.6", "muse wonder",
+  "claude opus 5.5", "gpt-6.1 sol", "gemini helium", "grok 4.6", "muse wonder",
 ]
 
 export type TimelineRow = {
