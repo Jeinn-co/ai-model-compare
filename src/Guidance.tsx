@@ -329,7 +329,7 @@ export function ResidentAgents({ t }: { t: Translate }) {
           </thead>
           <tbody>
             {RESIDENT_AGENTS.map((row) => (
-              <tr key={row.provider}>
+              <tr key={row.name}>
                 <td>
                   <span className="arena-model">
                     {COMPANY_MARK[row.provider] && <Mark {...COMPANY_MARK[row.provider]!} />}
@@ -342,7 +342,14 @@ export function ResidentAgents({ t }: { t: Translate }) {
                     <a href={row.url}>{row.name}</a>
                   </span>
                 </td>
-                <td className="minor">{say(row.features)}</td>
+                <td className="minor">
+                  {say(row.features)}
+                  {row.items && (
+                    <ul className="resident-list">
+                      {row.items.map((item, i) => <li key={i}>{say(item)}</li>)}
+                    </ul>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>

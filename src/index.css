@@ -1137,6 +1137,15 @@ h2 {
   min-width: 15rem;
 }
 
+.reference-resident .resident-list {
+  margin: 0.35rem 0 0;
+  padding-left: 1.15rem;
+}
+
+.reference-resident .resident-list li + li {
+  margin-top: 0.2rem;
+}
+
 .reference-access td:nth-child(3) {
   min-width: 15rem;
 }

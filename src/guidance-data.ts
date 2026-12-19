@@ -312,10 +312,20 @@ export const HARNESS_GROUPS: readonly { id: "own-llm" | "byok-open" | "byok-plat
 ]
 
 // shortcut: each vendor's always-on agent as its own site describes it, re-check when a vendor renames or widens one.
-export const RESIDENT_AGENTS: readonly { provider: ProviderId; company?: string; name: string; url: string; features: Text }[] = [
+export const RESIDENT_AGENTS: readonly { provider: ProviderId; company?: string; name: string; url: string; features: Text; items?: readonly Text[] }[] = [
   { provider: "claude", name: "Claude Duet", url: "https://support.claude.com/en/articles/17631495-get-started-with-claude-duet", features: textPair("resident_claude") },
   { provider: "codex", name: "ChatGPT · dots", url: "https://help.openai.com/en/articles/20001530-getting-started-with-your-dot", features: textPair("resident_codex") },
   { provider: "gemini", company: "Google", name: "Tasks in Gemini", url: "https://support.google.com/gemini/answer/17094507?hl=en", features: textPair("resident_gemini") },
+  {
+    provider: "gemini", company: "Google", name: "Gemini Agent · Minis",
+    url: "https://workspace.google.com/blog/product-announcements/introducing-the-gemini-agent-and-minis-in-google-workspace",
+    features: textPair("resident_gemini_workspace"),
+    items: [
+      textPair("resident_gemini_workspace_agent"),
+      textPair("resident_gemini_workspace_personal"),
+      textPair("resident_gemini_workspace_team"),
+    ],
+  },
   { provider: "grok", company: "SpaceX", name: "Grok Bot", url: "https://x.ai/news/introducing-grok-bot", features: textPair("resident_grok") },
   { provider: "muse", name: "Muse", url: "https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/", features: textPair("resident_muse") },
 ]
