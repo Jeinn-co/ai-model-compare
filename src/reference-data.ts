@@ -1743,6 +1743,12 @@ export const ENGINEERING_PAGE: RefPage = {
             tool("Hoppscotch", "Hoppscotch", "https://github.com/hoppscotch/hoppscotch", "open", "Open-source, web-based API client", "開源、網頁版的 API 用戶端"),
             tool("Apifox", "Apifox", "https://apifox.com", "closed", "API design, docs, debugging, mocking and automated tests in one app, compatible with Postman and OpenAPI; the common choice in Chinese-speaking teams. In March 2026 a tampered script on its official CDN made the desktop app steal credentials; update past 2.8.19 and rotate secrets", "整合 API 設計、文件、除錯、Mock 與自動化測試，相容 Postman 與 OpenAPI；華語團隊常用。2026 年 3 月官方 CDN 腳本遭竄改，桌面版會竊取憑證；要更新到 2.8.19 之後並輪替機密"),
           ] },
+          { id: "openapi-codegen", label: ["OpenAPI to TypeScript codegen", "OpenAPI 轉 TypeScript 型別與 SDK"], tools: [
+            rising(tool("@hey-api/openapi-ts", "Hey API", "https://github.com/hey-api/openapi-ts", "open", "Modern OpenAPI-to-TS SDK and types generator (closest successor to swagger-typescript-api) with TanStack Query and Zod plugins; outputs types.gen.ts and sdk.gen.ts", "現代 OpenAPI 轉 TS 型別與 SDK 產生器（最接近 swagger-typescript-api 的接班人），產出 types.gen.ts 與 sdk.gen.ts，支援 TanStack Query 與 Zod 外掛")),
+            rising(tool("openapi-typescript", "OpenAPI TS", "https://github.com/openapi-ts/openapi-typescript", "open", "Generates pure TypeScript path and schema types from OpenAPI with zero runtime code; pair with openapi-fetch for type-safe fetch calls", "從 OpenAPI 產出純 TypeScript 路徑與資料型別（零執行期程式碼），常配 openapi-fetch 寫型別安全的原生 fetch")),
+            tool("Orval", "Orval", "https://github.com/orval-labs/orval", "open", "Generates TanStack Query / SWR hooks, Axios clients, MSW mocks and Zod schemas from OpenAPI", "從 OpenAPI 一鍵產出 TanStack Query／SWR hooks、Axios 用戶端、MSW 假資料與 Zod 驗證"),
+            lowUse(tool("swagger-typescript-api", "acacode", "https://github.com/acacode/swagger-typescript-api", "open", "Earlier OpenAPI-to-TS client and DTO generator; keep for existing repos, prefer @hey-api/openapi-ts or openapi-typescript for new projects", "上一代 OpenAPI 轉 TS 用戶端與 DTO 產生器；舊專案可繼續沿用，新專案建議改選 @hey-api/openapi-ts 或 openapi-typescript")),
+          ] },
           { id: "mocks", label: ["Fake APIs and test data", "假 API 與測試資料"], tools: [
             tool("JSON Server", "typicode", "https://github.com/typicode/json-server", "open", "A fake REST API from one JSON file in seconds; good for quick prototypes, while MSW is the usual choice in tests", "用一個 JSON 檔幾秒內生出假 REST API；適合快速原型，測試中多改用 MSW"),
             tool("Mock Service Worker", "MSW", "https://github.com/mswjs/msw", "open", "Mocks network requests in browser and Node tests at the network level", "在瀏覽器與 Node 測試中從網路層攔截並模擬請求"),
@@ -1871,6 +1877,114 @@ export const ENGINEERING_PAGE: RefPage = {
         verdict: [
           ["Want an all-in-one backend with ready-made Auth, Storage and Realtime to ship an MVP fast → pick Supabase.", "想省事、需要現成登入與儲存全家桶、快速驗證 MVP ➔ 選 Supabase。"],
           ["Already own your backend logic and ORM, and want a clean Serverless PostgreSQL with branching and scale-to-zero → pick Neon.", "已有自建後端與 ORM 習慣、只需要乾淨且具備分支與按量計費特性的純 PostgreSQL ➔ 選 Neon。"],
+        ],
+      },
+      {
+        id: "drizzle-vs-prisma",
+        title: ["Drizzle ORM vs Prisma", "Drizzle ORM vs Prisma：TypeScript ORM 選型對比"],
+        summary: [
+          "The two main TypeScript ORMs take opposite philosophies: Drizzle stays close to SQL with a tiny serverless footprint, while Prisma offers a schema-first workflow and full tooling suite.",
+          "TypeScript 兩大主流 ORM 走相反路線：Drizzle 貼近原生 SQL 且極輕量適合 Serverless／Edge；Prisma 主打 Schema-first 與完整開發工具鏈。",
+        ],
+        columns: [
+          ["Dimension", "比較維度"],
+          ["Drizzle ORM", "Drizzle ORM"],
+          ["Prisma", "Prisma"],
+        ],
+        table: [
+          {
+            aspect: ["Design philosophy", "設計哲學"],
+            left: ["SQL-first: if you know SQL, you know Drizzle", "SQL-first：懂 SQL 就能直接寫，抽象層極薄"],
+            right: ["Schema-first: declarative schema.prisma with high-level CRUD API", "Schema-first：用宣告式 schema.prisma 定義模型與高階查詢 API"],
+          },
+          {
+            aspect: ["Schema & codegen", "模型與程式碼生成"],
+            left: ["Defined in pure TypeScript; zero codegen step", "純 TypeScript 定義表結構，不需額外 codegen 步驟"],
+            right: ["Defined in .prisma DSL; generates typed Prisma Client on changes", "以 .prisma DSL 定義，變更後產生型別安全的 Prisma Client"],
+          },
+          {
+            aspect: ["Bundle & cold start", "體積與冷啟動"],
+            left: ["~7 KB gzipped, zero binary engine; ideal for Edge and Serverless", "體積約 7 KB、無原生二進位引擎，Edge 與 Serverless 冷啟動極快"],
+            right: ["Heavier runtime footprint (improved with Prisma 6/7 Rust-free adapters)", "執行期體積較大（新版透過無 Rust driver adapter 已大幅改善）"],
+          },
+          {
+            aspect: ["Migrations & tooling", "遷移與周邊工具"],
+            left: ["Drizzle Kit (SQL migrations) + Drizzle Studio; leaner ecosystem", "Drizzle Kit（SQL 遷移）＋ Drizzle Studio，工具精簡"],
+            right: ["Mature Prisma Migrate, Prisma Studio and broad enterprise adoption", "Prisma Migrate 與 Prisma Studio 成熟完整，中大型團隊採用廣"],
+          },
+          {
+            aspect: ["Query control", "查詢掌控度"],
+            left: ["1-to-1 SQL mapping; easy to tune complex joins and subqueries", "幾乎 1:1 對應 SQL，複雜 Join 與效能調校直覺"],
+            right: ["Ergonomic nested relations; complex SQL falls back to raw queries", "巢狀關聯查詢非常順手；複雜 SQL 須切回 raw query"],
+          },
+        ],
+        diagrams: [
+          {
+            title: ["Drizzle ORM vs Prisma workflow", "Drizzle ORM vs Prisma 架構與工作流對比"],
+            caption: [
+              "Pure TypeScript SQL-first translation for Edge/Serverless vs declarative schema.prisma with generated client and tooling.",
+              "純 TS 零 Codegen 直譯 SQL（Edge／Serverless 首選）對照 schema.prisma 宣告式模型與完整遷移工具鏈。",
+            ],
+            image: ["diagrams/drizzle-vs-prisma-en.jpg", "diagrams/drizzle-vs-prisma.jpg"],
+          },
+        ],
+        verdict: [
+          ["Deploying to Edge / Serverless (Cloudflare Workers, Neon, Turso) or prefer writing SQL-like TypeScript with zero codegen → pick Drizzle ORM.", "部署在 Edge／Serverless（Cloudflare Workers、Neon、Turso）或習慣 SQL 思維、不想跑 codegen ➔ 選 Drizzle ORM。"],
+          ["Want fast team onboarding, ergonomic nested relations and a mature migration + Studio workflow → pick Prisma.", "追求團隊快速上手、順手的關聯查詢與成熟遷移／Studio 工具鏈 ➔ 選 Prisma。"],
+        ],
+      },
+      {
+        id: "hono-vs-express",
+        title: ["Hono vs Express / Fastify", "Hono vs Express / Fastify：TypeScript 後端框架對比"],
+        summary: [
+          "Hono is built on Web Standards so one codebase runs on Workers, Bun, Deno and Node.js; Express and Fastify are classic Node.js HTTP servers built for long-running containers.",
+          "Hono 建構在 Web Standards 上，一份程式碼可跑遍 Workers、Bun、Deno 與 Node.js；Express 與 Fastify 則是為長駐伺服器打造的經典 Node.js 框架。",
+        ],
+        columns: [
+          ["Dimension", "比較維度"],
+          ["Hono", "Hono"],
+          ["Express / Fastify", "Express / Fastify"],
+        ],
+        table: [
+          {
+            aspect: ["Runtime target", "執行環境"],
+            left: ["Multi-runtime: Cloudflare Workers, Bun, Deno, Node.js, Vercel Edge", "跨環境通用：Cloudflare Workers、Bun、Deno、Node.js、Vercel Edge"],
+            right: ["Node.js first (long-running HTTP servers on Docker, VM, K8s)", "以 Node.js 為主（Docker、VM、Render、Kubernetes 長駐服務）"],
+          },
+          {
+            aspect: ["Core API", "底層介面"],
+            left: ["Web Standard Request / Response; tiny bundle, zero dependencies", "Web Standard Request／Response；極小體積、零外部依賴"],
+            right: ["Node.js http IncomingMessage / ServerResponse", "Node.js 原生 http 請求與回應物件"],
+          },
+          {
+            aspect: ["TypeScript & RPC", "型別與 RPC"],
+            left: ["TS-first with built-in Hono RPC for end-to-end client/server types", "原生 TS 優先，內建 Hono RPC 可直接與前端共享端到端型別"],
+            right: ["Express needs extra setup; Fastify pairs well with JSON Schema / TypeBox", "Express 須自行補型別；Fastify 搭 JSON Schema／TypeBox 效能與驗證強"],
+          },
+          {
+            aspect: ["Ecosystem", "生態與套件"],
+            left: ["Fast-growing modern middleware (Zod, OpenAPI, JSX, auth)", "現代中介軟體成長快（Zod、OpenAPI、JSX、認證皆有官方整合）"],
+            right: ["Express has the largest legacy ecosystem; Fastify has a structured plugin model", "Express 擁有最龐大歷史套件；Fastify 外掛架構嚴謹、吞吐量高"],
+          },
+          {
+            aspect: ["Cold start & perf", "冷啟動與效能"],
+            left: ["Near-zero cold start on Edge / Serverless; very fast RegExpRouter", "Edge／Serverless 冷啟動極快，內建高速 RegExpRouter"],
+            right: ["Fastify excels at sustained Node.js throughput; Express is steady but slower", "Fastify 長駐高併發吞吐亮眼；Express 穩定但原始效能較低"],
+          },
+        ],
+        diagrams: [
+          {
+            title: ["Hono vs Express / Fastify architecture", "Hono vs Express / Fastify 架構與部署對比"],
+            caption: [
+              "Single Web Standard TypeScript API deploying anywhere vs battle-tested Node.js HTTP servers for container workloads.",
+              "跨執行環境 Web Standards 輕量框架（支援 Edge 與 RPC）對照經典 Node.js 常駐伺服器生態。",
+            ],
+            image: ["diagrams/hono-vs-express-en.jpg", "diagrams/hono-vs-express.jpg"],
+          },
+        ],
+        verdict: [
+          ["Building a new TypeScript API for Edge / Serverless, Cloudflare Workers, Bun, or wanting built-in end-to-end RPC types → pick Hono.", "新建 TypeScript API、要跑 Edge／Serverless／Bun，或想要內建前後端 RPC 型別推導 ➔ 選 Hono。"],
+          ["Running classic long-lived Node.js containers that rely on legacy middleware (Express) or high-throughput Node JSON APIs (Fastify) → pick Express / Fastify.", "長駐 Node.js 容器、依賴既定 Express 套件生態，或追求高吞吐 Node JSON API ➔ 選 Express／Fastify。"],
         ],
       },
     ] },
