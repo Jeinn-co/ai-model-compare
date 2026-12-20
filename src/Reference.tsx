@@ -27,11 +27,14 @@ function useCurrentStop(stops: readonly Stop[], nav: RefObject<HTMLElement | nul
       frame = 0
       const bar = nav.current
       if (!bar || bar.offsetParent === null) return
-      const line = bar.getBoundingClientRect().bottom + 8
+      const barBottom = bar.getBoundingClientRect().bottom + 8
       let found: string | null = null
       for (const stop of stops) {
         const element = document.getElementById(stop.target)
-        if (element && element.getBoundingClientRect().top <= line) found = stop.target
+        if (!element) continue
+        const clearance = parseFloat(getComputedStyle(element).scrollMarginTop) || 0
+        const line = Math.max(barBottom, clearance + 4)
+        if (element.getBoundingClientRect().top <= line) found = stop.target
       }
       setCurrent(found)
     }
