@@ -28,6 +28,11 @@ function useCurrentStop(stops: readonly Stop[], nav: RefObject<HTMLElement | nul
       const bar = nav.current
       if (!bar || bar.offsetParent === null) return
       const barBottom = bar.getBoundingClientRect().bottom + 8
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4
+      if (atBottom && stops.length > 0) {
+        setCurrent(stops[stops.length - 1].target)
+        return
+      }
       let found: string | null = null
       for (const stop of stops) {
         const element = document.getElementById(stop.target)
@@ -90,6 +95,12 @@ export default function ReferencePage({ t, pageId }: { t: Translate; pageId: Ref
         </ol>
       </nav>
 
+      <ul className="ref-legend ref-page-legend" aria-label={say(["Color key", "顏色說明"])}>
+        {LEGEND.map(([className, color, meaning]) => (
+          <li key={className}><span className={className}>{say(color)}</span>{say([": ", "："])}{say(meaning)}</li>
+        ))}
+      </ul>
+
       {page.sections.map((section) => section.kind === "tools" ? (
         <ToolList key={section.id} t={t} id={anchor(section)} title={say(section.title)}
           note={section.note ? say(section.note) : undefined} groups={section.groups} numbered={section === railSection} />
@@ -132,7 +143,7 @@ function ComparisonList({ t, id, title, note, items }: { t: Translate; id: strin
         <article key={item.id} id={`${id}-${item.id}`} className="ref-comp">
           <h3>{say(item.title)}</h3>
           <p className="ref-comp-summary">{say(item.summary)}</p>
-          <div className="ref-comp-table-wrap">
+          <div className="ref-comp-table-wrap" tabIndex={0} role="region" aria-label={say(item.title)}>
             <table className="ref-comp-table">
               <thead>
                 <tr>
@@ -159,8 +170,8 @@ function ComparisonList({ t, id, title, note, items }: { t: Translate; id: strin
                     <strong>{say(diagram.title)}</strong>
                     <span>{say(diagram.caption)}</span>
                   </figcaption>
-                  <a href={src} target="_blank" rel="noopener noreferrer" title={say(["Open full-size image", "點開檢視原圖"])}>
-                    <img src={src} alt={say(diagram.title)} loading="lazy" />
+                  <a href={src} target="_blank" rel="noopener noreferrer" title={say(["Open full-size image (new tab)", "點開檢視原圖（開新分頁）"])}>
+                    <img src={src} alt={say(diagram.caption)} width={1344} height={756} loading="lazy" />
                   </a>
                 </figure>
               )
@@ -191,13 +202,6 @@ function TermList({ t, id, title, note, groups }: { t: Translate; id: string; ti
         <div>
           <h2 id={titleId}>{title}</h2>
           {note ? <p className="arena-note">{note}</p> : null}
-          {colored ? (
-            <ul className="ref-legend" aria-label={say(["Color key", "顏色說明"])}>
-              {LEGEND.map(([className, color, meaning]) => (
-                <li key={className}><span className={className}>{say(color)}</span>{say([": ", "："])}{say(meaning)}</li>
-              ))}
-            </ul>
-          ) : null}
         </div>
       </div>
       {groups.map((group) => {
@@ -272,11 +276,6 @@ function ToolList({ t, id, title, note, groups, numbered }: { t: Translate; id: 
         <div>
           <h2 id={titleId}>{title}</h2>
           {note ? <p className="arena-note">{note}</p> : null}
-          <ul className="ref-legend" aria-label={say(["Color key", "顏色說明"])}>
-            {LEGEND.map(([className, color, meaning]) => (
-              <li key={className}><span className={className}>{say(color)}</span>{say([": ", "："])}{say(meaning)}</li>
-            ))}
-          </ul>
         </div>
       </div>
       <ol className={numbered ? "ref-pipeline numbered" : "ref-pipeline"}>

@@ -577,6 +577,11 @@ function ScrollToTopButton({ label }: { label: string }) {
       onClick={() => {
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
         window.scrollTo({ top: 0, behavior: reduced ? "instant" : "smooth" })
+        const main = document.querySelector("main")
+        if (main instanceof HTMLElement) {
+          main.tabIndex = -1
+          main.focus({ preventScroll: true })
+        }
       }}
     >
       <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

@@ -50,8 +50,8 @@
 
 .scroll-top {
   position: fixed;
-  right: 24px;
-  bottom: 24px;
+  right: max(24px, env(safe-area-inset-right));
+  bottom: max(24px, env(safe-area-inset-bottom));
   z-index: 20;
   display: grid;
   place-items: center;

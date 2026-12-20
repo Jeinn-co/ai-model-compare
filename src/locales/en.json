@@ -226,7 +226,7 @@
   "view_engineering": "Software engineering",
   "view_devops_intro": "Ship code, keep it running and recover fast when it breaks: the core SRE terms, common tools for build, release, logging, monitoring and on-call, plus common certifications.",
   "view_security_intro": "Weakness lists, security principles and standards, scanning and protection tools in the order they apply from code to production, plus common certifications.",
-  "view_engineering_intro": "Design principles, architecture styles, design patterns and distributed system patterns, plus LLM application patterns, everyday conventions and classic books. Each term links to its original source.",
+  "view_engineering_intro": "Design principles, architecture styles, design patterns and distributed system patterns, plus LLM application patterns, everyday conventions, classic books, architecture comparisons and common certifications. Entries link to official or reference documentation.",
   "ref_tool_count": "{{count}} tools",
   "ref_tool_count_one": "{{count}} tool",
   "ref_item_count": "{{count}} items",

@@ -6,19 +6,18 @@
 
 | 比較維度 | Supabase | Neon |
 | :--- | :--- | :--- |
-| **核心定位** | 開源版 Firebase（PostgreSQL + BaaS 全家桶） | 純 Serverless PostgreSQL 雲端資料庫（2025 年併入 Databricks） |
-| **內建周邊服務** | Auth、Storage、Realtime、Edge Functions、自動生成 REST / GraphQL API | 無（專注於資料庫引擎本身，Auth / Storage 需自行選配） |
-| **底層架構** | 常駐託管實例模式 | 計算（標準 Postgres）與儲存（Rust Pageserver + 物件儲存）分離 |
-| **計費與休眠** | 計算資源多為常駐計費、無冷啟動延遲（免費版長期閒置整台休眠） | 支援 **Scale-to-zero**，閒置自動休眠不計運算費 |
-| **開發測試環境** | 傳統獨立專案／分支管理 | **Copy-on-write 資料庫分支（Branching）**，秒開獨立測試環境 |
-| **ORM 與存取模式** | **雙軌制**：前端 SDK 直走 Auto API + RLS，或後端 ORM 直連 Postgres | **後端單軌**：Next.js 後端經 Drizzle / Prisma + Serverless 驅動連入 |
-| **架構耦合度** | 較高（綁定平台 SDK 與生態） | 低（Auth、Storage 與部署平台皆可自由替換） |
+| **核心定位** | 開源版 Firebase（PostgreSQL＋整合式 BaaS 平台） | 資料庫優先的 Serverless PostgreSQL（2025 年併入 Databricks） |
+| **內建周邊服務** | Auth、Storage、Realtime、Edge Functions、自動生成 REST 與 GraphQL API | 以資料庫為核心，另提供選配 **Neon Auth** 與 **Data API（PostgREST＋RLS）**；不含 Storage、Realtime 與 Edge Functions |
+| **底層架構** | 常駐託管實例模式 | 計算（標準 Postgres）與儲存（Rust Pageserver＋物件儲存）分離 |
+| **計費與分支** | 常駐運算計費、無冷啟動延遲（免費版長期閒置整台休眠）；亦支援 **Database Branching** | 支援 **Scale-to-zero**（閒置不計運算費）＋秒開 **Copy-on-write Branching** |
+| **ORM 與權限控管** | **雙軌制**：前端 SDK 走 Auto API＋RLS，或後端 ORM 直連（高權限角色會繞過 RLS，授權須由後端自行把關） | **後端 ORM 為主**：Next.js 後端經 Drizzle／Prisma＋Serverless 驅動連入；亦可選用 Data API＋Neon Auth |
+| **架構耦合度** | 較高（綁定平台 SDK 與生態），MVP 上線最快 | 較低（Auth、Storage 與部署平台皆可自由替換） |
 
 ---
 
 ## 1. 基礎定位與服務邊界對比
 
-![圖一：基礎定位對比圖](./neon-vs-supabase-overview.jpg)
+![圖一：基礎定位對比圖](../public/diagrams/neon-vs-supabase-overview.jpg)
 
 - **Supabase**：開源版 Firebase（PostgreSQL + BaaS 後端全家桶），內建 Auth、Storage、Realtime、Edge Functions，以及自動生成的 REST / GraphQL API。適合想省去串接工時、快速驗證 MVP 的專案。
 - **Neon**：純 Serverless PostgreSQL 雲端資料庫（2025 年併入 Databricks），將**計算（標準 Postgres）**與**儲存（Rust 重寫的 Pageserver + 物件儲存）**分離，支援 **Scale-to-zero** 與 **Copy-on-write Branching**；不包含驗證或檔案儲存等周邊後端模組。
@@ -27,7 +26,7 @@
 
 ## 2. ORM 資料流向（Drizzle / Prisma）
 
-![圖二：ORM 資料流向圖](./neon-vs-supabase-orm-flow.jpg)
+![圖二：ORM 資料流向圖](../public/diagrams/neon-vs-supabase-orm-flow.jpg)
 
 - **Neon 路線（標準後端單軌）**：
   - `Next.js 後端（Server Actions / API Route）` ➔ `Drizzle / Prisma ORM`（負責型別安全、組裝 SQL、管理連線池）➔ 透過 `@neondatabase/serverless` 等 Serverless 驅動連入 `Neon PostgreSQL`。
@@ -40,7 +39,7 @@
 
 ## 3. 完整上線部署拓撲（Vercel / Zeabur / Render）
 
-![圖三：完整上線部署拓撲圖](./neon-vs-supabase-deployment.jpg)
+![圖三：完整上線部署拓撲圖](../public/diagrams/neon-vs-supabase-deployment.jpg)
 
 - **模組化路線（Next.js + Neon）**：
   - 由 **Vercel / Zeabur / Render** 託管 Next.js 全端應用與 ORM。

@@ -443,7 +443,7 @@ export const DEVOPS_PAGE: RefPage = {
         term("AWS Certified DevOps Engineer – Professional", "https://aws.amazon.com/certification/certified-devops-engineer-professional/", "Professional-level credential for CI/CD, automation, monitoring and incident response at scale on AWS", "在 AWS 上規模化實作 CI/CD、自動化、監控與事故應變的進階認證"),
         term("Google Cloud Professional Cloud Architect", "https://cloud.google.com/learn/certification/cloud-architect", "Designing, developing and managing production workloads on Google Cloud", "在 Google Cloud 上設計、建置與維運正式環境工作負載的認證"),
         term("Google Cloud Professional Cloud DevOps Engineer", "https://cloud.google.com/learn/certification/cloud-devops-engineer", "SRE practices, CI/CD pipelines, observability and incident management on Google Cloud", "在 Google Cloud 上實作 SRE、CI/CD 管線、可觀測性與事故管理的認證"),
-        lowUse(term("Microsoft Certified: DevOps Engineer Expert (AZ-400)", "https://learn.microsoft.com/en-us/credentials/certifications/devops-engineer/", "Release pipelines, IaC, observability and security across Azure and GitHub; requires AZ-104 or AZ-204. Retires February 1, 2027, succeeded by AZ-401.", "橫跨 Azure 與 GitHub 的發布管線、IaC、可觀測性與安全認證，須先取得 AZ-104 或 AZ-204；將於 2027 年 2 月 1 日退役，由 AZ-401 接替。")),
+        lowUse(term("Microsoft Certified: DevOps Engineer Expert (AZ-400)", "https://learn.microsoft.com/en-us/credentials/certifications/devops-engineer/", "Release pipelines, IaC, observability and security across Azure and GitHub; requires AZ-104 (AZ-204 retired July 2026). Retires February 1, 2027, succeeded by AZ-401.", "橫跨 Azure 與 GitHub 的發布管線、IaC、可觀測性與安全認證，須先取得 AZ-104（原前置 AZ-204 已於 2026 年 7 月退役）；將於 2027 年 2 月 1 日退役，由 AZ-401 接替。")),
       ] },
       { id: "k8s-iac", label: ["Kubernetes and infrastructure", "Kubernetes 與基礎設施"], rows: [
         term("CKA (Certified Kubernetes Administrator)", "https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/", "Hands-on CNCF exam covering cluster operations, networking and troubleshooting", "CNCF 實作上機考，涵蓋叢集維運、網路與排錯"),
@@ -1744,10 +1744,11 @@ export const ENGINEERING_PAGE: RefPage = {
             tool("Apifox", "Apifox", "https://apifox.com", "closed", "API design, docs, debugging, mocking and automated tests in one app, compatible with Postman and OpenAPI; the common choice in Chinese-speaking teams. In March 2026 a tampered script on its official CDN made the desktop app steal credentials; update past 2.8.19 and rotate secrets", "整合 API 設計、文件、除錯、Mock 與自動化測試，相容 Postman 與 OpenAPI；華語團隊常用。2026 年 3 月官方 CDN 腳本遭竄改，桌面版會竊取憑證；要更新到 2.8.19 之後並輪替機密"),
           ] },
           { id: "openapi-codegen", label: ["OpenAPI to TypeScript codegen", "OpenAPI 轉 TypeScript 型別與 SDK"], tools: [
-            rising(tool("@hey-api/openapi-ts", "Hey API", "https://github.com/hey-api/openapi-ts", "open", "Modern OpenAPI-to-TS SDK and types generator (closest successor to swagger-typescript-api) with TanStack Query and Zod plugins; outputs types.gen.ts and sdk.gen.ts", "現代 OpenAPI 轉 TS 型別與 SDK 產生器（最接近 swagger-typescript-api 的接班人），產出 types.gen.ts 與 sdk.gen.ts，支援 TanStack Query 與 Zod 外掛")),
+            rising(tool("@hey-api/openapi-ts", "Hey API", "https://github.com/hey-api/hey-api", "open", "Modern OpenAPI-to-TS SDK and types generator (successor to openapi-typescript-codegen) with TanStack Query and Zod plugins; outputs types.gen.ts and sdk.gen.ts", "現代 OpenAPI 轉 TS 型別與 SDK 產生器（openapi-typescript-codegen 接班人），產出 types.gen.ts 與 sdk.gen.ts，支援 TanStack Query 與 Zod 外掛")),
             rising(tool("openapi-typescript", "OpenAPI TS", "https://github.com/openapi-ts/openapi-typescript", "open", "Generates pure TypeScript path and schema types from OpenAPI with zero runtime code; pair with openapi-fetch for type-safe fetch calls", "從 OpenAPI 產出純 TypeScript 路徑與資料型別（零執行期程式碼），常配 openapi-fetch 寫型別安全的原生 fetch")),
+            rising(tool("Kubb", "Kubb", "https://github.com/kubb-labs/kubb", "open", "Modular plugin-based OpenAPI codegen for TypeScript types, HTTP clients, TanStack Query hooks, Zod schemas and mocks", "模組化外掛式 OpenAPI 轉 TS 工具，可依需求產出型別、HTTP 用戶端、TanStack Query hooks、Zod 與假資料")),
             tool("Orval", "Orval", "https://github.com/orval-labs/orval", "open", "Generates TanStack Query / SWR hooks, Axios clients, MSW mocks and Zod schemas from OpenAPI", "從 OpenAPI 一鍵產出 TanStack Query／SWR hooks、Axios 用戶端、MSW 假資料與 Zod 驗證"),
-            lowUse(tool("swagger-typescript-api", "acacode", "https://github.com/acacode/swagger-typescript-api", "open", "Earlier OpenAPI-to-TS client and DTO generator; keep for existing repos, prefer @hey-api/openapi-ts or openapi-typescript for new projects", "上一代 OpenAPI 轉 TS 用戶端與 DTO 產生器；舊專案可繼續沿用，新專案建議改選 @hey-api/openapi-ts 或 openapi-typescript")),
+            tool("swagger-typescript-api", "acacode", "https://github.com/acacode/swagger-typescript-api", "open", "Template-driven OpenAPI-to-TS client and DTO generator; still maintained for existing repos, while new projects often pick @hey-api/openapi-ts or openapi-typescript", "範本導向的 OpenAPI 轉 TS 用戶端與 DTO 產生器；仍在維護適合舊專案沿用，新專案多改選 @hey-api/openapi-ts 或 openapi-typescript"),
           ] },
           { id: "mocks", label: ["Fake APIs and test data", "假 API 與測試資料"], tools: [
             tool("JSON Server", "typicode", "https://github.com/typicode/json-server", "open", "A fake REST API from one JSON file in seconds; good for quick prototypes, while MSW is the usual choice in tests", "用一個 JSON 檔幾秒內生出假 REST API；適合快速原型，測試中多改用 MSW"),
@@ -1806,10 +1807,10 @@ export const ENGINEERING_PAGE: RefPage = {
     { kind: "comparisons", id: "comparisons", title: ["Architecture comparisons", "架構選型對照"], note: ["Side-by-side architecture trade-offs, data flows and production topologies.", "常見技術選型的架構邊界、資料流向與上線部署拓撲對照。"], items: [
       {
         id: "supabase-vs-neon",
-        title: ["Supabase vs Neon", "Supabase vs Neon：核心差異與選型比較"],
+        title: ["Supabase vs Neon", "Supabase vs Neon"],
         summary: [
-          "Both run on PostgreSQL, but their boundaries differ: Supabase is a full BaaS bundle, while Neon is a pure Serverless PostgreSQL engine.",
-          "兩者底層皆為 PostgreSQL，但產品邊界不同：Supabase 是 BaaS 後端全家桶，Neon 是純 Serverless PostgreSQL 資料庫引擎。",
+          "Both run on PostgreSQL, but their scope differs: Supabase is an all-in-one BaaS platform, while Neon is a database-first Serverless PostgreSQL engine.",
+          "兩者底層皆為 PostgreSQL，但定位不同：Supabase 是整合式 BaaS 後端平台，Neon 則是以資料庫為核心的 Serverless PostgreSQL 引擎。",
         ],
         columns: [
           ["Dimension", "比較維度"],
@@ -1819,72 +1820,72 @@ export const ENGINEERING_PAGE: RefPage = {
         table: [
           {
             aspect: ["Positioning", "核心定位"],
-            left: ["Open-source Firebase (PostgreSQL + BaaS bundle)", "開源版 Firebase（PostgreSQL + BaaS 全家桶）"],
-            right: ["Pure Serverless PostgreSQL (acquired by Databricks in 2025)", "純 Serverless PostgreSQL（2025 年併入 Databricks）"],
+            left: ["Open-source Firebase alternative (PostgreSQL + integrated BaaS)", "開源版 Firebase（PostgreSQL＋整合式 BaaS 平台）"],
+            right: ["Database-first Serverless PostgreSQL (acquired by Databricks in 2025)", "資料庫優先的 Serverless PostgreSQL（2025 年併入 Databricks）"],
           },
           {
             aspect: ["Built-in modules", "內建周邊服務"],
-            left: ["Auth, Storage, Realtime, Edge Functions, auto REST / GraphQL API", "Auth、Storage、Realtime、Edge Functions、自動生成 REST / GraphQL API"],
-            right: ["None — database engine only; pick your own Auth and Storage", "無 — 專注資料庫引擎本身，Auth／Storage 自行選配"],
+            left: ["Auth, Storage, Realtime, Edge Functions, auto REST and GraphQL APIs", "Auth、Storage、Realtime、Edge Functions、自動生成 REST 與 GraphQL API"],
+            right: ["Database core plus optional Neon Auth and Data API (PostgREST + RLS); no Storage, Realtime or Edge Functions", "以資料庫為核心，另提供選配 Neon Auth 與 Data API（PostgREST＋RLS）；不含 Storage、Realtime 與 Edge Functions"],
           },
           {
             aspect: ["Architecture", "底層架構"],
-            left: ["Always-on managed Postgres instance (free tier pauses when idle)", "常駐託管實例，無冷啟動延遲（免費版長期閒置整台休眠）"],
-            right: ["Separated compute (Postgres) and Rust Pageserver + object storage", "計算（標準 Postgres）與儲存（Rust Pageserver + 物件儲存）分離"],
+            left: ["Always-on managed Postgres instance (free tier pauses when idle)", "常駐託管實例（免費版長期閒置會整台休眠）"],
+            right: ["Separated compute (Postgres) and Rust Pageserver + object storage", "計算（標準 Postgres）與儲存（Rust Pageserver＋物件儲存）分離"],
           },
           {
-            aspect: ["Billing & dev flow", "計費與分支"],
-            left: ["Mostly always-on compute billing; no cold start", "計算資源多為常駐計費，無冷啟動延遲"],
-            right: ["Scale-to-zero idle billing + instant Copy-on-write branching", "支援 Scale-to-zero 閒置不計運算費 + 秒開 Copy-on-write 分支"],
+            aspect: ["Billing & branching", "計費與分支"],
+            left: ["Always-on compute billing with no cold start; supports Database Branching", "常駐運算計費、無冷啟動延遲；亦支援資料庫分支（Branching）"],
+            right: ["Scale-to-zero idle billing plus instant Copy-on-write branching", "支援 Scale-to-zero 閒置不計運算費，搭配秒開 Copy-on-write 分支"],
           },
           {
-            aspect: ["ORM & data flow", "ORM 與資料流"],
-            left: ["Dual-track: Client SDK via Auto API + RLS, or backend Drizzle / Prisma", "雙軌制：前端 SDK 走 Auto API + RLS，或後端 Drizzle / Prisma 直連"],
-            right: ["Backend single-track: Next.js Server Actions / API + Drizzle / Prisma", "後端單軌：Next.js 後端透過 Drizzle / Prisma + Serverless 驅動連入"],
+            aspect: ["ORM & authorization", "ORM 與權限控管"],
+            left: ["Dual-track: Client SDK via Auto API + RLS, or backend Drizzle / Prisma (direct high-privilege roles bypass RLS, so backend must enforce auth)", "雙軌制：前端 SDK 走 Auto API＋RLS，或後端 Drizzle／Prisma 直連（高權限角色會繞過 RLS，授權須由後端自行把關）"],
+            right: ["Backend ORM (Drizzle / Prisma + serverless driver) is the primary path; optional Data API + Neon Auth also available", "以 Next.js 後端 ORM（Drizzle／Prisma＋Serverless 驅動）為主力，亦可選用 Data API＋Neon Auth"],
           },
           {
             aspect: ["Coupling", "平台耦合度"],
             left: ["Higher (tied to Supabase SDK and ecosystem); fastest to MVP", "較高（綁定平台 SDK 與生態），MVP 上線最快"],
-            right: ["Low (swap Better Auth / Clerk, R2 / S3 freely)", "低（Auth 與 Storage 皆可自由替換，不被單一平台綁定）"],
+            right: ["Lower (easy to pair with Better Auth / Clerk, Cloudflare R2 / S3)", "較低（容易自由搭配 Better Auth／Clerk、Cloudflare R2／S3）"],
           },
         ],
         diagrams: [
           {
-            title: ["1. Positioning and service boundaries", "圖一：基礎定位與服務邊界對比"],
+            title: ["Positioning and service boundaries", "基礎定位與服務邊界對照"],
             caption: [
               "Next.js + Neon keeps each concern modular (DB, Auth, Storage), while Next.js + Supabase consolidates them into one BaaS platform.",
-              "比較 Next.js + Neon（純資料庫・模組化路線）與 Next.js + Supabase（BaaS 全家桶路線）的服務邊界。",
+              "比較 Next.js＋Neon（模組化路線）與 Next.js＋Supabase（整合式 BaaS 路線）的服務邊界。",
             ],
             image: ["diagrams/neon-vs-supabase-overview-en.jpg", "diagrams/neon-vs-supabase-overview.jpg"],
           },
           {
-            title: ["2. ORM data flow (Drizzle / Prisma)", "圖二：ORM 資料流向對比（Drizzle / Prisma）"],
+            title: ["ORM data flow (Drizzle / Prisma)", "ORM 資料流向對照（Drizzle／Prisma）"],
             caption: [
-              "Neon routes all queries through backend ORM + serverless driver; Supabase supports both client SDK (PostgREST + RLS) and direct backend ORM.",
-              "Neon 採標準後端 ORM 單軌；Supabase 支援雙軌制（前端 SDK 走 Auto API + RLS，或後端 ORM 直連底層 Postgres）。",
+              "Backend ORM + serverless driver flow vs Supabase dual-track (Client SDK via PostgREST + RLS, or backend ORM direct to Postgres).",
+              "後端 ORM＋Serverless 驅動路徑，對照 Supabase 雙軌制（前端 SDK 走 Auto API＋RLS，或後端 ORM 直連底層 Postgres）。",
             ],
             image: ["diagrams/neon-vs-supabase-orm-flow-en.jpg", "diagrams/neon-vs-supabase-orm-flow.jpg"],
           },
           {
-            title: ["3. Production deployment topology", "圖三：完整上線部署拓撲（Vercel / Zeabur / Render）"],
+            title: ["Production deployment topology", "完整上線部署拓撲（Vercel／Zeabur／Render）"],
             caption: [
               "With a hosting platform in front: modular deployments fan out to Neon, Auth and R2/S3; all-in-one deployments delegate the backend to Supabase Cloud.",
-              "加入 Vercel / Zeabur / Render 後的實際雲端全貌：模組化路線各司其職，全家桶路線由 Supabase 雲端集中託管後端。",
+              "加入 Vercel／Zeabur／Render 後的雲端全貌：模組化路線各司其職，整合式路線由 Supabase 雲端集中託管後端。",
             ],
             image: ["diagrams/neon-vs-supabase-deployment-en.jpg", "diagrams/neon-vs-supabase-deployment.jpg"],
           },
         ],
         verdict: [
-          ["Want an all-in-one backend with ready-made Auth, Storage and Realtime to ship an MVP fast → pick Supabase.", "想省事、需要現成登入與儲存全家桶、快速驗證 MVP ➔ 選 Supabase。"],
-          ["Already own your backend logic and ORM, and want a clean Serverless PostgreSQL with branching and scale-to-zero → pick Neon.", "已有自建後端與 ORM 習慣、只需要乾淨且具備分支與按量計費特性的純 PostgreSQL ➔ 選 Neon。"],
+          ["Want an integrated backend with ready-made Auth, Storage and Realtime to ship an MVP fast → pick Supabase.", "想省事、需要現成登入、儲存與即時訂閱平台快速驗證 MVP → 選 Supabase。"],
+          ["Already own your backend logic and ORM, and want a clean Serverless PostgreSQL with instant branching and scale-to-zero → pick Neon.", "已有自建後端與 ORM 習慣、只需要乾淨且具秒級分支與按量計費的 Serverless PostgreSQL → 選 Neon。"],
         ],
       },
       {
         id: "drizzle-vs-prisma",
-        title: ["Drizzle ORM vs Prisma", "Drizzle ORM vs Prisma：TypeScript ORM 選型對比"],
+        title: ["Drizzle ORM vs Prisma", "Drizzle ORM vs Prisma"],
         summary: [
-          "The two main TypeScript ORMs take opposite philosophies: Drizzle stays close to SQL with a tiny serverless footprint, while Prisma offers a schema-first workflow and full tooling suite.",
-          "TypeScript 兩大主流 ORM 走相反路線：Drizzle 貼近原生 SQL 且極輕量適合 Serverless／Edge；Prisma 主打 Schema-first 與完整開發工具鏈。",
+          "The two main TypeScript ORMs take different philosophies: Drizzle stays close to SQL with a tiny footprint, while Prisma offers a schema-first workflow and integrated tooling.",
+          "TypeScript 兩大主流 ORM 路線不同：Drizzle 貼近原生 SQL 且極輕量；Prisma 主打 Schema-first 與完整開發工具鏈。",
         ],
         columns: [
           ["Dimension", "比較維度"],
@@ -1894,51 +1895,51 @@ export const ENGINEERING_PAGE: RefPage = {
         table: [
           {
             aspect: ["Design philosophy", "設計哲學"],
-            left: ["SQL-first: if you know SQL, you know Drizzle", "SQL-first：懂 SQL 就能直接寫，抽象層極薄"],
-            right: ["Schema-first: declarative schema.prisma with high-level CRUD API", "Schema-first：用宣告式 schema.prisma 定義模型與高階查詢 API"],
+            left: ["SQL-first: thin abstraction that mirrors SQL plus a relational query API", "SQL-first：抽象層極薄、貼近原生 SQL，亦提供關聯查詢 API"],
+            right: ["Schema-first: declarative schema.prisma with high-level CRUD API (v7 architecture; v8 in RC)", "Schema-first：以宣告式 schema.prisma 定義模型與高階查詢 API（v7 架構，v8 進入 RC）"],
           },
           {
             aspect: ["Schema & codegen", "模型與程式碼生成"],
             left: ["Defined in pure TypeScript; zero codegen step", "純 TypeScript 定義表結構，不需額外 codegen 步驟"],
-            right: ["Defined in .prisma DSL; generates typed Prisma Client on changes", "以 .prisma DSL 定義，變更後產生型別安全的 Prisma Client"],
+            right: ["Defined in .prisma DSL; generates typed Prisma Client on schema changes", "以 .prisma DSL 定義，變更後產生型別安全的 Prisma Client"],
           },
           {
-            aspect: ["Bundle & cold start", "體積與冷啟動"],
-            left: ["~7 KB gzipped, zero binary engine; ideal for Edge and Serverless", "體積約 7 KB、無原生二進位引擎，Edge 與 Serverless 冷啟動極快"],
-            right: ["Heavier runtime footprint (improved with Prisma 6/7 Rust-free adapters)", "執行期體積較大（新版透過無 Rust driver adapter 已大幅改善）"],
+            aspect: ["Bundle & runtime", "體積與執行環境"],
+            left: ["~7 KB gzipped core with no native binary; well suited to Edge and Serverless", "核心約 7 KB（gzipped）、無原生二進位引擎，適合 Edge 與 Serverless"],
+            right: ["Historically heavier; Prisma v7 driver adapters now support Cloudflare Workers and Serverless without the Rust engine", "過去體積較大；Prisma v7 透過無 Rust driver adapter 已支援 Cloudflare Workers 與 Serverless"],
           },
           {
             aspect: ["Migrations & tooling", "遷移與周邊工具"],
-            left: ["Drizzle Kit (SQL migrations) + Drizzle Studio; leaner ecosystem", "Drizzle Kit（SQL 遷移）＋ Drizzle Studio，工具精簡"],
-            right: ["Mature Prisma Migrate, Prisma Studio and broad enterprise adoption", "Prisma Migrate 與 Prisma Studio 成熟完整，中大型團隊採用廣"],
+            left: ["Drizzle Kit (SQL migrations) + Drizzle Studio; leaner ecosystem", "Drizzle Kit（SQL 遷移）＋Drizzle Studio，工具精簡"],
+            right: ["Mature Prisma Migrate, Prisma Studio and broad team adoption", "Prisma Migrate 與 Prisma Studio 成熟完整，中大型團隊採用廣"],
           },
           {
-            aspect: ["Query control", "查詢掌控度"],
-            left: ["1-to-1 SQL mapping; easy to tune complex joins and subqueries", "幾乎 1:1 對應 SQL，複雜 Join 與效能調校直覺"],
-            right: ["Ergonomic nested relations; complex SQL falls back to raw queries", "巢狀關聯查詢非常順手；複雜 SQL 須切回 raw query"],
+            aspect: ["Complex SQL", "複雜 SQL 掌控"],
+            left: ["1-to-1 SQL mapping makes joins, CTEs and query tuning direct", "幾乎 1:1 對應 SQL，複雜 Join、CTE 與效能調校直覺"],
+            right: ["Ergonomic nested relations; complex SQL uses TypedSQL for type-safe raw queries", "巢狀關聯查詢順手；複雜 SQL 可用 TypedSQL 寫型別安全的原生查詢"],
           },
         ],
         diagrams: [
           {
-            title: ["Drizzle ORM vs Prisma workflow", "Drizzle ORM vs Prisma 架構與工作流對比"],
+            title: ["Drizzle ORM vs Prisma workflow", "Drizzle ORM vs Prisma 架構與工作流對照"],
             caption: [
-              "Pure TypeScript SQL-first translation for Edge/Serverless vs declarative schema.prisma with generated client and tooling.",
-              "純 TS 零 Codegen 直譯 SQL（Edge／Serverless 首選）對照 schema.prisma 宣告式模型與完整遷移工具鏈。",
+              "Pure TypeScript SQL-first translation vs declarative schema.prisma with generated client and migration tooling.",
+              "純 TS 零 Codegen 直譯 SQL，對照 schema.prisma 宣告式模型與完整遷移工具鏈。",
             ],
             image: ["diagrams/drizzle-vs-prisma-en.jpg", "diagrams/drizzle-vs-prisma.jpg"],
           },
         ],
         verdict: [
-          ["Deploying to Edge / Serverless (Cloudflare Workers, Neon, Turso) or prefer writing SQL-like TypeScript with zero codegen → pick Drizzle ORM.", "部署在 Edge／Serverless（Cloudflare Workers、Neon、Turso）或習慣 SQL 思維、不想跑 codegen ➔ 選 Drizzle ORM。"],
-          ["Want fast team onboarding, ergonomic nested relations and a mature migration + Studio workflow → pick Prisma.", "追求團隊快速上手、順手的關聯查詢與成熟遷移／Studio 工具鏈 ➔ 選 Prisma。"],
+          ["Deploying to Edge / Serverless or preferring SQL-like TypeScript with zero codegen → pick Drizzle ORM.", "部署在 Edge／Serverless 或習慣 SQL 思維、不想跑 codegen → 選 Drizzle ORM。"],
+          ["Want fast team onboarding, declarative schemas and a mature migration + Studio workflow → pick Prisma.", "追求團隊快速上手、宣告式模型與成熟遷移／Studio 工具鏈 → 選 Prisma。"],
         ],
       },
       {
         id: "hono-vs-express",
-        title: ["Hono vs Express / Fastify", "Hono vs Express / Fastify：TypeScript 後端框架對比"],
+        title: ["Hono vs Express / Fastify", "Hono vs Express / Fastify"],
         summary: [
-          "Hono is built on Web Standards so one codebase runs on Workers, Bun, Deno and Node.js; Express and Fastify are classic Node.js HTTP servers built for long-running containers.",
-          "Hono 建構在 Web Standards 上，一份程式碼可跑遍 Workers、Bun、Deno 與 Node.js；Express 與 Fastify 則是為長駐伺服器打造的經典 Node.js 框架。",
+          "Hono is built on Web Standards so one codebase runs on Workers, Bun, Deno and Node.js; Express and Fastify are classic Node.js HTTP frameworks that also run on Serverless platforms.",
+          "Hono 建構在 Web Standards 上，一份程式碼可跑遍 Workers、Bun、Deno 與 Node.js；Express 與 Fastify 則是經典 Node.js 框架（亦支援 Serverless 部署）。",
         ],
         columns: [
           ["Dimension", "比較維度"],
@@ -1948,8 +1949,8 @@ export const ENGINEERING_PAGE: RefPage = {
         table: [
           {
             aspect: ["Runtime target", "執行環境"],
-            left: ["Multi-runtime: Cloudflare Workers, Bun, Deno, Node.js, Vercel Edge", "跨環境通用：Cloudflare Workers、Bun、Deno、Node.js、Vercel Edge"],
-            right: ["Node.js first (long-running HTTP servers on Docker, VM, K8s)", "以 Node.js 為主（Docker、VM、Render、Kubernetes 長駐服務）"],
+            left: ["Multi-runtime: Cloudflare Workers, Bun, Deno, Node.js, Vercel Functions", "跨環境通用：Cloudflare Workers、Bun、Deno、Node.js、Vercel Functions"],
+            right: ["Node.js first (Docker, VM, Render, K8s; also supported on Vercel Serverless)", "以 Node.js 為主（Docker、VM、Render、Kubernetes；亦支援 Vercel Serverless）"],
           },
           {
             aspect: ["Core API", "底層介面"],
@@ -1959,34 +1960,53 @@ export const ENGINEERING_PAGE: RefPage = {
           {
             aspect: ["TypeScript & RPC", "型別與 RPC"],
             left: ["TS-first with built-in Hono RPC for end-to-end client/server types", "原生 TS 優先，內建 Hono RPC 可直接與前端共享端到端型別"],
-            right: ["Express needs extra setup; Fastify pairs well with JSON Schema / TypeBox", "Express 須自行補型別；Fastify 搭 JSON Schema／TypeBox 效能與驗證強"],
+            right: ["Express needs manual typing; Fastify pairs well with JSON Schema / TypeBox", "Express 須自行補型別；Fastify 搭 JSON Schema／TypeBox 驗證與序列化強"],
           },
           {
             aspect: ["Ecosystem", "生態與套件"],
             left: ["Fast-growing modern middleware (Zod, OpenAPI, JSX, auth)", "現代中介軟體成長快（Zod、OpenAPI、JSX、認證皆有官方整合）"],
-            right: ["Express has the largest legacy ecosystem; Fastify has a structured plugin model", "Express 擁有最龐大歷史套件；Fastify 外掛架構嚴謹、吞吐量高"],
+            right: ["Express has the largest legacy ecosystem; Fastify has a strict plugin architecture", "Express 擁有最龐大歷史套件；Fastify 外掛架構嚴謹、吞吐量高"],
           },
           {
-            aspect: ["Cold start & perf", "冷啟動與效能"],
-            left: ["Near-zero cold start on Edge / Serverless; very fast RegExpRouter", "Edge／Serverless 冷啟動極快，內建高速 RegExpRouter"],
-            right: ["Fastify excels at sustained Node.js throughput; Express is steady but slower", "Fastify 長駐高併發吞吐亮眼；Express 穩定但原始效能較低"],
+            aspect: ["Performance", "效能與啟動"],
+            left: ["Tiny bundle keeps Serverless / Edge cold starts low; fast RegExpRouter", "體積極小讓 Serverless／Edge 冷啟動快，內建高速 RegExpRouter"],
+            right: ["Fastify excels at sustained Node.js throughput; Express is steady and widely known", "Fastify 長駐高併發吞吐亮眼；Express 穩定但原始效能較低"],
           },
         ],
         diagrams: [
           {
-            title: ["Hono vs Express / Fastify architecture", "Hono vs Express / Fastify 架構與部署對比"],
+            title: ["Hono vs Express / Fastify architecture", "Hono vs Express / Fastify 架構與部署對照"],
             caption: [
-              "Single Web Standard TypeScript API deploying anywhere vs battle-tested Node.js HTTP servers for container workloads.",
-              "跨執行環境 Web Standards 輕量框架（支援 Edge 與 RPC）對照經典 Node.js 常駐伺服器生態。",
+              "Multi-runtime Web Standard TypeScript API vs classic Node.js HTTP servers (Express for ecosystem, Fastify for throughput).",
+              "跨執行環境 Web Standards 輕量框架，對照經典 Node.js 伺服器（Express 重生態、Fastify 重吞吐）。",
             ],
             image: ["diagrams/hono-vs-express-en.jpg", "diagrams/hono-vs-express.jpg"],
           },
         ],
         verdict: [
-          ["Building a new TypeScript API for Edge / Serverless, Cloudflare Workers, Bun, or wanting built-in end-to-end RPC types → pick Hono.", "新建 TypeScript API、要跑 Edge／Serverless／Bun，或想要內建前後端 RPC 型別推導 ➔ 選 Hono。"],
-          ["Running classic long-lived Node.js containers that rely on legacy middleware (Express) or high-throughput Node JSON APIs (Fastify) → pick Express / Fastify.", "長駐 Node.js 容器、依賴既定 Express 套件生態，或追求高吞吐 Node JSON API ➔ 選 Express／Fastify。"],
+          ["Building a new TypeScript API for Workers / Bun / Serverless or wanting built-in end-to-end RPC types → pick Hono.", "新建 TypeScript API、要跑 Workers／Bun／Serverless，或想要內建前後端 RPC 型別推導 → 選 Hono。"],
+          ["Relying on legacy Node.js middleware → pick Express; needing high-throughput Node.js JSON APIs with schema validation → pick Fastify.", "依賴既有 Node.js 中介軟體生態 → 選 Express；追求高吞吐與嚴格 Schema 驗證的 Node.js API → 選 Fastify。"],
         ],
       },
+    ] },
+    { kind: "terms", id: "certifications", title: ["Certifications", "專業認證"], note: ["Software engineering relies more on portfolios and system design than exams; these are the main internationally recognized credentials across AI/cloud development, architecture, QA and specific ecosystems.", "軟體工程以作品與系統設計為主，考證風氣不如資安或雲端；以下為 AI／雲端開發、架構、測試與特定生態中較具國際認可度的認證。"], groups: [
+      { id: "ai-cloud-dev", label: ["AI and cloud development", "AI 與雲端應用開發"], rows: [
+        aiNative(term("AWS Certified Generative AI Developer – Professional", "https://aws.amazon.com/certification/certified-generative-ai-developer-professional/", "Professional-level AWS credential for building, integrating and operating production generative AI applications", "AWS 進階級生成式 AI 開發認證，驗證建置、整合與維運正式環境生成式 AI 應用的能力")),
+        aiNative(term("Microsoft Certified: Azure AI Cloud Developer Associate (AI-200)", "https://learn.microsoft.com/en-us/credentials/certifications/azure-ai-cloud-developer/", "Successor to AZ-204 (retired July 2026), covering cloud-native and AI-integrated application development on Azure", "接替已於 2026 年 7 月退役的 AZ-204，涵蓋 Azure 雲端原生與 AI 整合應用開發")),
+        aiNative(term("AWS Certified AI Practitioner", "https://aws.amazon.com/certification/certified-ai-practitioner/", "Foundational awareness credential covering generative AI, foundation models, prompt engineering and responsible AI on AWS", "AWS 基礎認知級 AI 認證，涵蓋生成式 AI、基礎模型、提示工程與負責任的 AI 實務")),
+        term("AWS Certified Developer – Associate", "https://aws.amazon.com/certification/certified-developer-associate/", "Developing, testing and deploying cloud-native applications and serverless workloads on AWS", "在 AWS 上開發、測試與部署雲端原生與 Serverless 應用的認證"),
+      ] },
+      { id: "arch-qa-agile", label: ["Architecture, testing and delivery", "架構、測試與敏捷交付"], rows: [
+        term("TOGAF Enterprise Architecture (Foundation / Practitioner)", "https://www.opengroup.org/certifications/togaf-certification-portfolio", "The Open Group's international framework certification (10th Edition) for enterprise systems architecture", "The Open Group 的國際企業系統架構標準認證（第 10 版，分 Foundation 與 Practitioner）"),
+        term("iSAQB CPSA (Certified Professional for Software Architecture)", "https://www.isaqb.org/certifications/", "Practice-oriented software architecture certification (Foundation, Advanced and Expert) focused on real system design", "偏向工程實務的軟體架構師認證（分 Foundation、Advanced 與 Expert），聚焦實際系統設計與決策"),
+        term("ISTQB Certified Tester (CTFL / Advanced)", "https://www.istqb.org/certifications/", "International software testing and QA certification covering test design, automation and quality engineering", "國際通用的軟體測試與 QA 認證（含 CTFL 基礎與進階），涵蓋測試設計、自動化與品質工程"),
+        term("PSM I (Professional Scrum Master)", "https://www.scrum.org/assessments/professional-scrum-master-i-certification", "Scrum.org's lifetime certification for Scrum and agile software delivery; no mandatory course required", "Scrum.org 頒發的終身有效敏捷交付認證，無須綁定強制課程即可報考"),
+      ] },
+      { id: "ecosystems", label: ["Languages, data and front-end ecosystems", "語言、資料與前端生態"], rows: [
+        term("Oracle Certified Professional: Java SE Developer (SE 21 / 25)", "https://education.oracle.com/java-se-21-developer-professional/pexam_1Z0-830", "Official Oracle credential validating core Java language, concurrency and modern JDK APIs", "Oracle 官方 Java 開發者認證（SE 21／25），驗證語言核心、並發與現代 JDK API 能力"),
+        term("MongoDB Certified Developer Associate", "https://learn.mongodb.com/pages/certification-program", "Official credential covering document data modeling, aggregation pipelines, indexing and CRUD on MongoDB", "MongoDB 官方開發者認證，涵蓋文件資料建模、聚合管線、索引與 CRUD 操作"),
+        term("Certificates.dev (Vue / Nuxt / Angular Certifications)", "https://certificates.dev/", "Practical, code-based front-end certifications: official core-team programs for Vue and Nuxt, plus partner tracks such as Angular", "實作型前端認證平台：Vue 與 Nuxt 為官方核心團隊合作推出，另提供 Angular 等夥伴認證"),
+      ] },
     ] },
   ],
 }
