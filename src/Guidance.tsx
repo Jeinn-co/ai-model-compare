@@ -309,7 +309,7 @@ export default function Guidance({ t, aaRows }: { t: Translate; aaRows: readonly
   )
 }
 
-export function ResidentAgents({ t }: { t: Translate }) {
+function ResidentAgents({ t }: { t: Translate }) {
   const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
   return (
     <section className="arena guidance" aria-labelledby="resident-title">
@@ -365,7 +365,7 @@ const listText = (t: Translate, items: readonly string[]) => items.join(listSepa
 const noteText = (t: Translate, parts: readonly (string | undefined)[]) => parts.filter(Boolean).join(t.language === "zh" ? "；" : "; ")
 
 // Model hosting and API routing share the same columns and keep their own selection notes.
-export function ModelAccess({ t }: { t: Translate }) {
+function ModelAccess({ t }: { t: Translate }) {
   const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
   return (
     <section className="arena guidance" aria-labelledby="model-access-title">
@@ -444,7 +444,7 @@ export function ModelAccess({ t }: { t: Translate }) {
 }
 
 // Well-known agent harnesses grouped by who makes them, with the surfaces each one ships.
-export function Harnesses({ t }: { t: Translate }) {
+function Harnesses({ t }: { t: Translate }) {
   const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
   return (
     <section className="arena guidance" aria-labelledby="harness-title">
@@ -552,7 +552,7 @@ function OpennessTag({ openness, t }: { openness: Openness; t: Translate }) {
 }
 
 // Well-known LLMs, grouped by country and by whether people use them in the cloud or run them locally.
-export function LlmFamilies({ t }: { t: Translate }) {
+function LlmFamilies({ t }: { t: Translate }) {
   const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
   return (
     <section className="arena guidance" aria-labelledby="llm-title">
@@ -609,7 +609,7 @@ export function LlmFamilies({ t }: { t: Translate }) {
 }
 
 // Popular tools to run local models, watch them, and the extras most people add.
-export function LocalTools({ t }: { t: Translate }) {
+function LocalTools({ t }: { t: Translate }) {
   return (
     <ToolTable
       t={t}
@@ -623,7 +623,7 @@ export function LocalTools({ t }: { t: Translate }) {
 }
 
 // Agent frameworks to code agents with, and visual builders to assemble them.
-export function AgentTools({ t }: { t: Translate }) {
+function AgentTools({ t }: { t: Translate }) {
   return (
     <ToolTable
       t={t}
@@ -681,5 +681,18 @@ function ToolTable({ t, id, title, note, nameHeader, groups }: { t: Translate; i
         </table>
       </div>
     </section>
+  )
+}
+
+export function EcosystemSections({ t }: { t: Translate }) {
+  return (
+    <>
+      <ResidentAgents t={t} />
+      <ModelAccess t={t} />
+      <Harnesses t={t} />
+      <LlmFamilies t={t} />
+      <LocalTools t={t} />
+      <AgentTools t={t} />
+    </>
   )
 }

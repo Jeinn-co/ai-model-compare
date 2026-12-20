@@ -7,15 +7,35 @@ import type { Openness, Text, ToolRow } from "./guidance-data"
 // Prefer maintainer documentation, standards and original work for term links.
 // Covers foundations, essential tools, current practice and recent AI developments.
 
-export type TermRow = { name: string; url?: string; note: Text }
+export type TermRow = {
+  name: string
+  url?: string
+  note: Text
+  lowUse?: true
+  aiReplaceable?: true
+  aiNative?: true
+  rising?: true
+}
 export type TermGroup = { id: string; label: Text; rows: readonly TermRow[] }
 export type ToolPart = { id: string; label: Text; note?: Text; tools: readonly ToolRow[] }
 // A tool group contains either its own tools or named parts of the same stage or topic.
 export type ToolGroup = { id: string; label: Text; note?: Text } & ({ tools: readonly ToolRow[] } | { parts: readonly ToolPart[] })
 export const groupTools = (group: ToolGroup) => "parts" in group ? group.parts.flatMap((part) => part.tools) : group.tools
+export type ComparisonTableRow = { aspect: Text; left: Text; right: Text }
+export type ComparisonDiagram = { title: Text; caption: Text; image: Text }
+export type ComparisonItem = {
+  id: string
+  title: Text
+  summary: Text
+  columns: readonly [Text, Text, Text]
+  table: readonly ComparisonTableRow[]
+  diagrams: readonly ComparisonDiagram[]
+  verdict: readonly Text[]
+}
 export type RefSection =
   | { kind: "terms"; id: string; title: Text; note?: Text; groups: readonly TermGroup[] }
   | { kind: "tools"; id: string; title: Text; note?: Text; groups: readonly ToolGroup[] }
+  | { kind: "comparisons"; id: string; title: Text; note?: Text; items: readonly ComparisonItem[] }
 export type RefPageId = "devops" | "security" | "engineering"
 // rail: the section whose groups form a numbered sequence at the top of the page; without it the
 // page opens with an unnumbered map of its sections, because they are not steps.
@@ -24,13 +44,13 @@ export type RefPage = { id: RefPageId; rail?: { section: string }; mapLabel: Tex
 const term = (name: string, url: string | undefined, en: string, zh: string): TermRow => ({ name, url, note: [en, zh] })
 const tool = (name: string, owner: string, url: string, openness: Openness, en: string, zh: string): ToolRow => ({ name, owner, url, openness, note: [en, zh] })
 // Definitely past its peak: listed so readers recognize it, shown in gray.
-const lowUse = (row: ToolRow): ToolRow => ({ ...row, lowUse: true })
+const lowUse = <T extends ToolRow | TermRow>(row: T): T => ({ ...row, lowUse: true })
 // Unrelated to AI and on the way down: listed because readers still meet it, shown in light yellow.
-const aiReplaceable = (row: ToolRow): ToolRow => ({ ...row, aiReplaceable: true })
+const aiReplaceable = <T extends ToolRow | TermRow>(row: T): T => ({ ...row, aiReplaceable: true })
 // AI-native, works very well with AI, shown in blue.
-const aiNative = (row: ToolRow): ToolRow => ({ ...row, aiNative: true })
+const aiNative = <T extends ToolRow | TermRow>(row: T): T => ({ ...row, aiNative: true })
 // Set to take off with strong momentum, AI or not, shown in light red. Light red wins over blue.
-const rising = (row: ToolRow): ToolRow => ({ ...row, rising: true })
+const rising = <T extends ToolRow | TermRow>(row: T): T => ({ ...row, rising: true })
 
 export const DEVOPS_PAGE: RefPage = {
   id: "devops",
@@ -241,7 +261,7 @@ export const DEVOPS_PAGE: RefPage = {
             tool("Netlify", "Netlify", "https://www.netlify.com", "closed", "Git-based hosting for static sites and front ends, with serverless functions and preview deploys", "以 Git 部署靜態網站與前端，附 serverless 函式與預覽部署"),
             tool("Fly.io", "Fly.io", "https://fly.io", "closed", "Runs containers in regions worldwide, close to users", "把容器部署到全球多個區域，靠近使用者執行"),
             tool("Firebase", "Google", "https://firebase.google.com", "closed", "Google's app backend: auth, Firestore database, hosting and push notifications; common in mobile apps", "Google 的 App 後端：登入、Firestore 資料庫、託管與推播，行動 App 常用"),
-            tool("Supabase", "Supabase", "https://github.com/supabase/supabase", "open", "Open Firebase alternative built on Postgres: database, auth, storage and edge functions", "以 Postgres 為核心的開源 Firebase 替代品：資料庫、登入、儲存與邊緣函式"),
+            tool("Supabase", "Supabase", "https://github.com/supabase/supabase", "open", "Open Firebase alternative (PostgreSQL + BaaS bundle): always-on managed Postgres with Auth, Storage, Realtime, Edge Functions and auto-generated REST/GraphQL APIs", "開源版 Firebase（PostgreSQL + BaaS 全家桶）：常駐託管 Postgres，內建 Auth、Storage、Realtime、Edge Functions 與自動生成的 REST／GraphQL API"),
             tool("Render", "Render", "https://render.com", "closed", "Deploys web services, workers, cron jobs and Postgres from Git", "從 Git 部署網頁服務、背景工作、排程與 Postgres"),
             rising(tool("Railway", "Railway", "https://railway.com", "closed", "Deploys apps and databases from Git with usage-based pricing", "從 Git 部署應用與資料庫，依用量計費")),
             rising(tool("Coolify", "coollabsio", "https://github.com/coollabsio/coolify", "open", "Self-hosted PaaS: deploy apps, databases and containers to your own servers with a Git push, like a self-run Vercel or Heroku", "自架 PaaS：在自己的主機上以 Git push 部署應用、資料庫與容器，像自己架的 Vercel 或 Heroku")),
@@ -414,6 +434,21 @@ export const DEVOPS_PAGE: RefPage = {
             tool("LitmusChaos", "LitmusChaos", "https://github.com/litmuschaos/litmus", "open", "CNCF chaos engineering framework for Kubernetes", "CNCF 的 Kubernetes 混沌工程框架"),
             tool("AWS Fault Injection Service", "Amazon", "https://aws.amazon.com/fis/", "closed", "Managed fault injection for EC2, ECS, EKS and RDS", "對 EC2、ECS、EKS、RDS 的託管故障注入"),
           ] },
+      ] },
+    ] },
+    { kind: "terms", id: "certifications", title: ["Certifications", "專業認證"], note: ["Common credentials for cloud architecture, Kubernetes and infrastructure automation.", "雲端架構、Kubernetes 與基礎設施自動化常見的專業認證。"], groups: [
+      { id: "cloud", label: ["Cloud platforms", "雲端平台"], rows: [
+        aiNative(term("Microsoft Certified: Agentic DevOps Engineer Expert (AZ-401)", "https://techcommunity.microsoft.com/blog/skills-hub-blog/new-microsoft-certified-agentic-devops-engineer-expert/4528356", "Successor to AZ-400 (currently Beta), covering AI-assisted and agentic DevOps workflows across Azure and GitHub", "AZ-400 的接替認證（目前 Beta），涵蓋 Azure 與 GitHub 的 AI 輔助與代理式 DevOps 流程")),
+        term("AWS Certified Solutions Architect – Associate", "https://aws.amazon.com/certification/certified-solutions-architect-associate/", "Associate-level credential for designing resilient, cost-effective architectures on AWS", "在 AWS 上設計高可用且具成本效益架構的 Associate 級認證"),
+        term("AWS Certified DevOps Engineer – Professional", "https://aws.amazon.com/certification/certified-devops-engineer-professional/", "Professional-level credential for CI/CD, automation, monitoring and incident response at scale on AWS", "在 AWS 上規模化實作 CI/CD、自動化、監控與事故應變的進階認證"),
+        term("Google Cloud Professional Cloud Architect", "https://cloud.google.com/learn/certification/cloud-architect", "Designing, developing and managing production workloads on Google Cloud", "在 Google Cloud 上設計、建置與維運正式環境工作負載的認證"),
+        term("Google Cloud Professional Cloud DevOps Engineer", "https://cloud.google.com/learn/certification/cloud-devops-engineer", "SRE practices, CI/CD pipelines, observability and incident management on Google Cloud", "在 Google Cloud 上實作 SRE、CI/CD 管線、可觀測性與事故管理的認證"),
+        lowUse(term("Microsoft Certified: DevOps Engineer Expert (AZ-400)", "https://learn.microsoft.com/en-us/credentials/certifications/devops-engineer/", "Release pipelines, IaC, observability and security across Azure and GitHub; requires AZ-104 or AZ-204. Retires February 1, 2027, succeeded by AZ-401.", "橫跨 Azure 與 GitHub 的發布管線、IaC、可觀測性與安全認證，須先取得 AZ-104 或 AZ-204；將於 2027 年 2 月 1 日退役，由 AZ-401 接替。")),
+      ] },
+      { id: "k8s-iac", label: ["Kubernetes and infrastructure", "Kubernetes 與基礎設施"], rows: [
+        term("CKA (Certified Kubernetes Administrator)", "https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/", "Hands-on CNCF exam covering cluster operations, networking and troubleshooting", "CNCF 實作上機考，涵蓋叢集維運、網路與排錯"),
+        term("CKAD (Certified Kubernetes Application Developer)", "https://training.linuxfoundation.org/certification/certified-kubernetes-application-developer-ckad/", "Hands-on CNCF exam focused on designing, building and deploying apps on Kubernetes", "CNCF 實作上機考，聚焦在 Kubernetes 上設計、建置與部署應用"),
+        term("HashiCorp Certified: Terraform Associate", "https://developer.hashicorp.com/certifications/terraform-associate", "Core Infrastructure as Code workflows, state management and modules with Terraform", "驗證 Terraform 的基礎設施即程式碼流程、state 管理與模組化能力"),
       ] },
     ] },
   ],
@@ -760,6 +795,23 @@ export const SECURITY_PAGE: RefPage = {
         tool("Mimecast", "Mimecast", "https://www.mimecast.com", "closed", "Cloud email security, archiving and continuity", "雲端郵件安全、封存與持續運作"),
         tool("Microsoft Defender for Office 365", "Microsoft", "https://learn.microsoft.com/en-us/defender-office-365/", "closed", "Phishing and malware protection built into Microsoft 365 email", "Microsoft 365 郵件內建的釣魚與惡意程式防護"),
         aiNative(tool("Abnormal", "Abnormal AI", "https://abnormal.ai", "closed", "AI email security that learns normal behavior to catch business email compromise", "以 AI 學習正常往來行為，攔截商務郵件詐騙（BEC）")),
+      ] },
+    ] },
+    { kind: "terms", id: "certifications", title: ["Certifications", "專業認證"], note: ["Common personnel credentials across security fundamentals, ISMS auditing, management, offensive testing and cloud security.", "涵蓋資安基礎、ISMS 稽核、管理、實戰攻防與雲端安全的常見人員證照。"], groups: [
+      { id: "general-audit", label: ["General, management and audit", "通用、管理與稽核"], rows: [
+        rising(term("ISO/IEC 27001:2022 Lead Auditor", "https://members.quality.org/ss/SelfService/Joining_Forms/IRCA/Audit_Log_help.aspx", "Accredited 5-day course and exam issue a training certificate; formal Lead Auditor registration (such as CQI/IRCA or Exemplar Global) additionally requires documented audit experience", "完成認可機構的 5 天培訓與考試可取得課程結業證書；正式註冊為主導稽核員（如 CQI/IRCA 或 Exemplar Global）另須具備稽核實績與工作經驗")),
+        term("CompTIA Security+", "https://www.comptia.org/en-us/certifications/security/", "Vendor-neutral baseline covering threats, cryptography, identity and security operations; no mandatory experience prerequisite (two years recommended)", "廠商中立的資安技術基礎認證，涵蓋威脅、加密、身分驗證與維運；無強制年資門檻（官方建議兩年相關經驗）"),
+        term("CISSP (Certified Information Systems Security Professional)", "https://www.isc2.org/certifications/cissp", "Senior security architecture and management credential from ISC2; requires 5 years of paid work experience across at least 2 of 8 domains (1-year waiver for a degree or approved credential)", "ISC2 的資深資安架構與管理證照，須具備 8 個領域中至少 2 個、累計 5 年支薪工作經驗（學位或認可證照可抵 1 年）"),
+        term("CISM (Certified Information Security Manager)", "https://www.isaca.org/credentialing/cism", "ISACA certification for security governance, risk and incident program management; requires 5 years of security experience including 3 in management (waivers apply; exam can be taken first)", "ISACA 的管理導向證照，聚焦資安治理、風險控管與事件應變制度；取證須 5 年資安經驗（含 3 年管理，可抵免且可先考）"),
+        term("CISA (Certified Information Systems Auditor)", "https://www.isaca.org/credentialing/cisa", "ISACA credential for IT auditing, controls and assurance; requires 5 years of relevant experience (waivers apply; exam can be taken first)", "ISACA 的資訊系統稽核證照，著重內控審查與合規確信；取證須 5 年相關經驗（可抵免且可先考）"),
+        term("iPAS Information Security Engineer (Taiwan)", "https://www.ipas.org.tw/", "National certification from Taiwan's Ministry of Economic Affairs (Associate and Intermediate levels); recognized in Taiwan only", "台灣經濟部主辦的資訊安全工程師能力鑑定（分初級與中級），僅限台灣承認"),
+      ] },
+      { id: "offensive-cloud", label: ["Hands-on offensive and cloud", "實戰攻防與雲端"], rows: [
+        rising(term("CCSP (Certified Cloud Security Professional)", "https://www.isc2.org/certifications/ccsp", "Vendor-neutral cloud security architecture, governance and operations credential from ISC2; requires 5 years of IT experience (3 in security, 1 in cloud; CISSP satisfies the requirement)", "ISC2 廠商中立的雲端安全架構、治理與維運證照；須 5 年 IT 經驗（含 3 年資安、1 年雲端；持有 CISSP 可直接符合）")),
+        rising(term("CKS (Certified Kubernetes Security Specialist)", "https://training.linuxfoundation.org/certification/certified-kubernetes-security-specialist/", "Hands-on CNCF exam on cluster hardening, supply chains and runtime security; requires having passed CKA (need not be active)", "CNCF 實作上機考，聚焦叢集強化、供應鏈與執行期安全；曾通過 CKA 即可報考（過期亦符合資格）")),
+        term("OSCP (OffSec Certified Professional)", "https://www.offsec.com/courses/pen-200/", "23h 45m hands-on penetration testing exam plus 24 hours for the written report; passing awards lifetime OSCP and a 3-year OSCP+", "23 小時 45 分鐘實作滲透測試加上 24 小時書面報告；通過同時取得終身 OSCP 與三年期 OSCP+"),
+        term("AWS Certified Security – Specialty", "https://aws.amazon.com/certification/certified-security-specialty/", "Cloud IAM, encryption, logging, incident response and infrastructure protection on AWS", "驗證 AWS 雲端身分權限、加密、日誌、事件應變與基礎設施防護能力"),
+        aiReplaceable(term("CEH (Certified Ethical Hacker)", "https://www.eccouncil.org/train-certify/certified-ethical-hacker-ceh/", "EC-Council certification covering ethical hacking concepts, attack phases and tools via a multiple-choice exam (with an optional hands-on CEH Practical track)", "EC-Council 的滲透與攻防概念證照，涵蓋攻擊階段與常見工具，以選擇題為主（另有選配實作版 CEH Practical）")),
       ] },
     ] },
   ],
@@ -1351,7 +1403,7 @@ export const ENGINEERING_PAGE: RefPage = {
             tool("Microsoft SQL Server", "Microsoft", "https://www.microsoft.com/en-us/sql-server", "closed", "Microsoft's relational database, common in .NET and enterprise systems", "微軟的關聯式資料庫，.NET 與企業系統常用"),
             tool("Oracle Database", "Oracle", "https://www.oracle.com/database/", "closed", "The long-time enterprise database in banks, telecoms and ERP", "銀行、電信與 ERP 長年使用的企業資料庫"),
             tool("Amazon Aurora", "Amazon", "https://aws.amazon.com/rds/aurora/", "closed", "AWS's MySQL- and PostgreSQL-compatible database whose storage scales on its own", "AWS 相容 MySQL 與 PostgreSQL 的資料庫，儲存自動擴展"),
-            rising(tool("Neon", "Databricks", "https://neon.com", "closed", "Serverless PostgreSQL with branching and scale to zero; Databricks acquired it in 2025", "可分支、可縮到零的無伺服器 PostgreSQL；2025 年由 Databricks 收購")),
+            rising(tool("Neon", "Databricks", "https://neon.com", "closed", "Pure Serverless PostgreSQL with separated compute and Rust Pageserver storage, scale-to-zero and copy-on-write branching; acquired by Databricks in 2025", "純 Serverless PostgreSQL，計算與 Rust Pageserver 儲存分離，支援縮到零與 Copy-on-write 分支；2025 年併入 Databricks")),
             tool("PlanetScale", "PlanetScale", "https://planetscale.com", "closed", "Managed MySQL on Vitess, now also PostgreSQL, with safe schema-change workflows", "以 Vitess 為基礎的託管 MySQL，現也支援 PostgreSQL，附安全的結構變更流程"),
             tool("CockroachDB", "Cockroach Labs", "https://github.com/cockroachdb/cockroach", "partial", "PostgreSQL-compatible distributed SQL that survives node and region failures", "可撐過節點與區域故障、相容 PostgreSQL 的分散式 SQL"),
             tool("TiDB", "PingCAP", "https://github.com/pingcap/tidb", "open", "Distributed MySQL-compatible database", "相容 MySQL 的分散式資料庫"),
@@ -1744,6 +1796,83 @@ export const ENGINEERING_PAGE: RefPage = {
         aiReplaceable(tool("Microsoft Visio", "Microsoft", "https://www.microsoft.com/en-us/microsoft-365/visio/flowchart-software", "closed", "Microsoft's long-standing diagramming app", "微軟的老牌繪圖應用")),
         tool("Lucidchart", "Lucid", "https://www.lucidchart.com", "closed", "Online diagramming for flowcharts, org charts and architecture", "線上繪製流程圖、組織圖與架構圖"),
       ] },
+    ] },
+    { kind: "comparisons", id: "comparisons", title: ["Architecture comparisons", "架構選型對照"], note: ["Side-by-side architecture trade-offs, data flows and production topologies.", "常見技術選型的架構邊界、資料流向與上線部署拓撲對照。"], items: [
+      {
+        id: "supabase-vs-neon",
+        title: ["Supabase vs Neon", "Supabase vs Neon：核心差異與選型比較"],
+        summary: [
+          "Both run on PostgreSQL, but their boundaries differ: Supabase is a full BaaS bundle, while Neon is a pure Serverless PostgreSQL engine.",
+          "兩者底層皆為 PostgreSQL，但產品邊界不同：Supabase 是 BaaS 後端全家桶，Neon 是純 Serverless PostgreSQL 資料庫引擎。",
+        ],
+        columns: [
+          ["Dimension", "比較維度"],
+          ["Supabase", "Supabase"],
+          ["Neon", "Neon"],
+        ],
+        table: [
+          {
+            aspect: ["Positioning", "核心定位"],
+            left: ["Open-source Firebase (PostgreSQL + BaaS bundle)", "開源版 Firebase（PostgreSQL + BaaS 全家桶）"],
+            right: ["Pure Serverless PostgreSQL (acquired by Databricks in 2025)", "純 Serverless PostgreSQL（2025 年併入 Databricks）"],
+          },
+          {
+            aspect: ["Built-in modules", "內建周邊服務"],
+            left: ["Auth, Storage, Realtime, Edge Functions, auto REST / GraphQL API", "Auth、Storage、Realtime、Edge Functions、自動生成 REST / GraphQL API"],
+            right: ["None — database engine only; pick your own Auth and Storage", "無 — 專注資料庫引擎本身，Auth／Storage 自行選配"],
+          },
+          {
+            aspect: ["Architecture", "底層架構"],
+            left: ["Always-on managed Postgres instance (free tier pauses when idle)", "常駐託管實例，無冷啟動延遲（免費版長期閒置整台休眠）"],
+            right: ["Separated compute (Postgres) and Rust Pageserver + object storage", "計算（標準 Postgres）與儲存（Rust Pageserver + 物件儲存）分離"],
+          },
+          {
+            aspect: ["Billing & dev flow", "計費與分支"],
+            left: ["Mostly always-on compute billing; no cold start", "計算資源多為常駐計費，無冷啟動延遲"],
+            right: ["Scale-to-zero idle billing + instant Copy-on-write branching", "支援 Scale-to-zero 閒置不計運算費 + 秒開 Copy-on-write 分支"],
+          },
+          {
+            aspect: ["ORM & data flow", "ORM 與資料流"],
+            left: ["Dual-track: Client SDK via Auto API + RLS, or backend Drizzle / Prisma", "雙軌制：前端 SDK 走 Auto API + RLS，或後端 Drizzle / Prisma 直連"],
+            right: ["Backend single-track: Next.js Server Actions / API + Drizzle / Prisma", "後端單軌：Next.js 後端透過 Drizzle / Prisma + Serverless 驅動連入"],
+          },
+          {
+            aspect: ["Coupling", "平台耦合度"],
+            left: ["Higher (tied to Supabase SDK and ecosystem); fastest to MVP", "較高（綁定平台 SDK 與生態），MVP 上線最快"],
+            right: ["Low (swap Better Auth / Clerk, R2 / S3 freely)", "低（Auth 與 Storage 皆可自由替換，不被單一平台綁定）"],
+          },
+        ],
+        diagrams: [
+          {
+            title: ["1. Positioning and service boundaries", "圖一：基礎定位與服務邊界對比"],
+            caption: [
+              "Next.js + Neon keeps each concern modular (DB, Auth, Storage), while Next.js + Supabase consolidates them into one BaaS platform.",
+              "比較 Next.js + Neon（純資料庫・模組化路線）與 Next.js + Supabase（BaaS 全家桶路線）的服務邊界。",
+            ],
+            image: ["diagrams/neon-vs-supabase-overview-en.jpg", "diagrams/neon-vs-supabase-overview.jpg"],
+          },
+          {
+            title: ["2. ORM data flow (Drizzle / Prisma)", "圖二：ORM 資料流向對比（Drizzle / Prisma）"],
+            caption: [
+              "Neon routes all queries through backend ORM + serverless driver; Supabase supports both client SDK (PostgREST + RLS) and direct backend ORM.",
+              "Neon 採標準後端 ORM 單軌；Supabase 支援雙軌制（前端 SDK 走 Auto API + RLS，或後端 ORM 直連底層 Postgres）。",
+            ],
+            image: ["diagrams/neon-vs-supabase-orm-flow-en.jpg", "diagrams/neon-vs-supabase-orm-flow.jpg"],
+          },
+          {
+            title: ["3. Production deployment topology", "圖三：完整上線部署拓撲（Vercel / Zeabur / Render）"],
+            caption: [
+              "With a hosting platform in front: modular deployments fan out to Neon, Auth and R2/S3; all-in-one deployments delegate the backend to Supabase Cloud.",
+              "加入 Vercel / Zeabur / Render 後的實際雲端全貌：模組化路線各司其職，全家桶路線由 Supabase 雲端集中託管後端。",
+            ],
+            image: ["diagrams/neon-vs-supabase-deployment-en.jpg", "diagrams/neon-vs-supabase-deployment.jpg"],
+          },
+        ],
+        verdict: [
+          ["Want an all-in-one backend with ready-made Auth, Storage and Realtime to ship an MVP fast → pick Supabase.", "想省事、需要現成登入與儲存全家桶、快速驗證 MVP ➔ 選 Supabase。"],
+          ["Already own your backend logic and ORM, and want a clean Serverless PostgreSQL with branching and scale-to-zero → pick Neon.", "已有自建後端與 ORM 習慣、只需要乾淨且具備分支與按量計費特性的純 PostgreSQL ➔ 選 Neon。"],
+        ],
+      },
     ] },
   ],
 }

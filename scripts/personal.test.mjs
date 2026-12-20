@@ -11,7 +11,7 @@ const agent = { schema_version: 1, roles: Object.fromEntries(Object.keys(previou
 const usage = {
   schema_version: 1,
   daily: [{ provider: "codex", model: "GPT-6.2 Sol", label: "GPT-6.2-Sol", effort: "high" },
-    { provider: "gemini", model: "Gemini 4 Hydrogen", effort: "high" }],
+    { provider: "gemini", model: "Gemini Hydrogen", effort: "high" }],
   excludedGeminiPicks: ["gemini-4-argon"],
 }
 
@@ -20,7 +20,8 @@ test("Notion model IDs become the names the report and page already use", () => 
   assert.equal(displayModel("claude-sonnet-5-5"), "Sonnet 5.5")
   assert.equal(displayModel("gpt-6.2-sol"), "GPT-6.2-Sol")
   assert.equal(displayModel("gpt-6-astra"), "GPT-6-Astra")
-  assert.equal(displayModel("gemini-4-argon"), "Gemini 4 Argon")
+  assert.equal(displayModel("gemini-4-argon"), "Gemini Argon")
+  assert.equal(displayModel("gemini-helium"), "Gemini Helium")
   assert.equal(displayModel("gemini-3.8-flash"), "Gemini 3.8 Flash")
   assert.equal(displayModel("something-new"), "something-new")
 })
@@ -30,8 +31,8 @@ test("roles come only from the s-agent block and keep their names", () => {
   withLegacy.roles.planner = { codex: pick("gpt-6.2-sol"), claude: pick("claude-opus-5-5"), gemini: pick("gemini-4-neon") }
   const next = buildPersonal([withLegacy, usage], previous)
   assert.deepEqual(next.roles.reviewer, { ...previous.roles.reviewer,
-    models: { anth: ["Opus 5.5", "high"], oai: ["GPT-6.2-Sol", "high"], gemini: ["Gemini 4 Argon", "high"] } })
-  assert.deepEqual(next.roles.security.models.gemini, ["Gemini 4 Carbon", "high"])
+    models: { anth: ["Opus 5.5", "high"], oai: ["GPT-6.2-Sol", "high"], gemini: ["Gemini Argon", "high"] } })
+  assert.deepEqual(next.roles.security.models.gemini, ["Gemini Carbon", "high"])
   assert.deepEqual(Object.keys(next.roles), ["reviewer", "security"])
   assert.deepEqual(next.daily, usage.daily)
   assert.deepEqual(Object.keys(next), ["daily", "roles", "excludedGeminiPicks", "keyShare"])
@@ -57,8 +58,8 @@ test("a Gemini role shows its configured effort with no optional range", () => {
   const hydrogen = structuredClone(agent)
   hydrogen.roles.reviewer.gemini = pick("gemini-4-hydrogen", "medium")
   const next = buildPersonal([hydrogen, usage], previous)
-  assert.deepEqual(next.roles.reviewer.models.gemini, ["Gemini 4 Hydrogen", "medium"])
-  assert.deepEqual(next.roles.security.models.gemini, ["Gemini 4 Carbon", "high"])
+  assert.deepEqual(next.roles.reviewer.models.gemini, ["Gemini Hydrogen", "medium"])
+  assert.deepEqual(next.roles.security.models.gemini, ["Gemini Carbon", "high"])
   assert.deepEqual(next.roles.reviewer.models.oai, ["GPT-6.2-Sol", "high"])
 })
 

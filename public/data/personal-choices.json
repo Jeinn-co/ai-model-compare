@@ -59,8 +59,8 @@
   ],
   "keyShare": {
     "tag": {
-      "en": "2026-12-12 to 12-18",
-      "zh": "2026-12-12 ～ 12-18"
+      "en": "2026-12-13 to 12-19",
+      "zh": "2026-12-13 ～ 12-19"
     },
     "items": [
       {
@@ -69,28 +69,8 @@
           "zh": "OpenAI"
         },
         "body": {
-          "en": "On Dec 12 Taiwan time, GPT-6.3 Astra began rolling out in ChatGPT and Codex and became available in the API. On Dec 14, OpenAI announced a unified ChatGPT interface and a shared ChatGPT–Codex usage allowance, and began rolling out Skydive, which can operate apps in real time on eligible macOS accounts. On Dec 17, a ChatGPT app for Apple Watch let Plus, Pro and Business users message or call their dot; it is not available in Enterprise, Edu, Healthcare or SSO workspaces. Codex CLI 0.179.0 now asks for separate approval before it retries a sandboxed command without restrictions.",
-          "zh": "12/12（台灣時間）GPT-6.3 Astra 開始在 ChatGPT 與 Codex 陸續推出，API 同步開放。12/14 OpenAI 宣布整合 ChatGPT 的 Chat 與 Work 介面，讓 ChatGPT 與 Codex 共用用量額度，並開始向符合資格的 macOS 使用者推出能即時操作應用程式的 Skydive。12/17 推出 Apple Watch 版 ChatGPT，Plus、Pro 與 Business 使用者可在手錶上和自己的 dot 傳訊或通話；Enterprise、Edu、Healthcare 與需要 SSO 的工作區不適用。Codex CLI 0.179.0 要在解除沙箱限制重試指令前，另外取得核准。"
-        }
-      },
-      {
-        "lead": {
-          "en": "Claude",
-          "zh": "Claude"
-        },
-        "body": {
-          "en": "On Dec 15, Claude Code added voice conversations in beta on web and desktop for Pro, Max, Ultra and Team. On Dec 16, OpenTelemetry tracing for the Claude Platform became generally available. On Dec 17, Claude Sheets became generally available and began rolling out on all plans, including Free. Whiteboards left beta for all plans, and Motion became generally available on Team and Enterprise. Quick write began rolling out in beta on Free, Pro, Max and Ultra: it lets you dictate into other apps through Claude Desktop on macOS, Windows and Linux (X11).",
-          "zh": "12/15 Claude Code 在網頁與桌面版推出語音對話測試版，開放給 Pro、Max、Ultra 與 Team。12/16 Claude Platform 的 OpenTelemetry 追蹤功能正式開放。12/17 Claude Sheets 正式開放，陸續推出到包含 Free 在內的所有方案；Whiteboards 結束測試、開放所有方案；Motion 在 Team 與 Enterprise 正式開放。Quick write 測試版陸續推出給 Free、Pro、Max 與 Ultra，可透過 macOS、Windows 與 Linux（X11）的 Claude Desktop 在其他應用程式中語音輸入。"
-        }
-      },
-      {
-        "lead": {
-          "en": "Antigravity",
-          "zh": "Antigravity"
-        },
-        "body": {
-          "en": "On Dec 15, Antigravity CLI 1.5.31 fixed repeated rewrites of background-task logs that could lead to excessive disk writes. Google also reported that its free Antigravity research pilot had onboarded more than 10,000 researchers. On Dec 16, CLI 1.5.32 added support for enforcing organization controls through MDM. On Dec 17, CLI 1.6.0 added Agent View, a full-screen list of conversations grouped by status such as Needs you, and a shared local server that keeps turns running after you detach. App 2.42.0 added 16 partner plugins and split settings into sections.",
-          "zh": "12/15 Antigravity CLI 1.5.31 修正背景任務反覆重寫日誌、造成大量磁碟寫入的問題；Google 也公布 Antigravity 免費研究試辦計畫已有逾 1 萬名研究人員加入。12/16 CLI 1.5.32 支援透過 MDM 套用組織管控。12/17 CLI 1.6.0 新增 Agent View，以全螢幕依「Needs you」等狀態分組列出對話，並新增共用的本機伺服器，離開工作階段後任務仍會繼續執行。App 2.42.0 新增 16 個合作夥伴外掛，設定頁改為分區顯示。"
+          "en": "On Dec 14, OpenAI announced a unified ChatGPT interface and a shared ChatGPT–Codex usage allowance, and began rolling out Skydive, which can operate apps in real time on eligible macOS accounts. On Dec 17, a ChatGPT app for Apple Watch let Plus, Pro and Business users message or call their dot (excluding Enterprise, Edu, Healthcare and SSO workspaces), and Codex CLI 0.179.0 began asking for separate approval before retrying a sandboxed command without restrictions. On Dec 18, OpenAI introduced GPT-Live-1.2 with full-duplex video in ChatGPT Voice, letting the model listen, speak and see concurrently.",
+          "zh": "12/14 OpenAI 宣布整合 ChatGPT 的 Chat 與 Work 介面，讓 ChatGPT 與 Codex 共用用量額度，並開始向符合資格的 macOS 帳號推出能即時操作應用程式的 Skydive。12/17 推出 Apple Watch 版 ChatGPT，Plus、Pro 與 Business 使用者可在手錶上和自己的 dot 傳訊或通話（Enterprise、Edu、Healthcare 與 SSO 工作區不適用）；Codex CLI 0.179.0 在解除沙箱限制重試指令前需另外取得核准。12/18 推出支援全雙工視訊的 GPT-Live-1.2，讓 ChatGPT 語音能同時聽、說與即時看畫面。"
         }
       },
       {
@@ -99,8 +79,28 @@
           "zh": "Gemini"
         },
         "body": {
-          "en": "On Dec 15, computer use in the Gemini app for Mac stopped being limited to paid plans: free users can let Gemini work with local files, desktop apps and websites on a separate virtual screen. It is rolling out in the US, in English, for personal Google accounts aged 18 and older. The Mac app can also connect to Apple Mail, Notes, Reminders, Calendar and Messages.",
-          "zh": "12/15 Mac 版 Gemini 應用程式的「操作電腦」功能不再限付費方案，免費使用者也能讓 Gemini 在獨立的虛擬螢幕上處理本機檔案、電腦版應用程式與網頁。目前在美國推出、僅支援英文，須為年滿 18 歲的個人 Google 帳戶。Mac 版也能連結 Apple 郵件、備忘錄、提醒事項、行事曆與訊息。"
+          "en": "On Dec 15, computer use in the Gemini app for Mac opened to free personal Google accounts (18+, US, English), and the Mac app added connections to Apple Mail, Notes, Reminders, Calendar and Messages. On Dec 18, Google launched Gemini Helium (`gemini-helium`) across the Gemini API, Google AI Studio, Gemini app, Search and Antigravity at $1.50/$7.50 per 1M tokens, matching Hydrogen's top intelligence with over 40% fewer output tokens at default thinking and adding a `minimal` thinking level.",
+          "zh": "12/15 Mac 版 Gemini 應用程式的「操作電腦」功能開放給免費個人 Google 帳戶（美國、英文、年滿 18 歲），並支援連結 Apple 郵件、備忘錄、提醒事項、行事曆與訊息。12/18 Google 正式發佈 Gemini Helium（`gemini-helium`），同步上架 Gemini API、Google AI Studio、Gemini App、Search 與 Antigravity，定價維持每百萬 tokens $1.50/$7.50，預設思考等級下智力追平 Hydrogen 且輸出 token 少逾 40%，另新增 `minimal` 思考等級。"
+        }
+      },
+      {
+        "lead": {
+          "en": "Antigravity",
+          "zh": "Antigravity"
+        },
+        "body": {
+          "en": "On Dec 15, Antigravity CLI 1.5.31 fixed repeated background-task log rewrites and Google reported over 10,000 researchers in its free research pilot. On Dec 16, CLI 1.5.32 added MDM organization controls. On Dec 17, CLI 1.6.0 added Agent View and a shared local server that keeps turns running after detaching, and App 2.42.0 added 16 partner plugins. On Dec 18, Gemini Helium launched in Antigravity as the high-frequency workhorse for parallel subagents and `/swarm`, and CLI 1.6.1 (Dec 19 Taiwan time) added Agent Plugins 1.1.0 and portable `hooks.json` support in local sessions.",
+          "zh": "12/15 Antigravity CLI 1.5.31 修正背景任務反覆重寫日誌的問題，Google 也公布免費研究試辦計畫已有逾 1 萬名研究人員加入。12/16 CLI 1.5.32 支援透過 MDM 套用組織管控。12/17 CLI 1.6.0 新增 Agent View 與離開後仍續跑的共用本機伺服器，App 2.42.0 新增 16 個合作夥伴外掛。12/18 Gemini Helium 上線 Antigravity 接棒高頻開發、平行子代理與 `/swarm`；CLI 1.6.1（台灣時間 12/19）新增本機工作階段的 Agent Plugins 1.1.0 與跨平台 `hooks.json` 支援。"
+        }
+      },
+      {
+        "lead": {
+          "en": "Claude",
+          "zh": "Claude"
+        },
+        "body": {
+          "en": "On Dec 15, Claude Code added voice conversations in beta on web and desktop for Pro, Max, Ultra and Team. On Dec 16, OpenTelemetry tracing for the Claude Platform became generally available. On Dec 17, Claude Sheets and Whiteboards became GA on all plans, Motion became GA on Team and Enterprise, and Quick write dictation began rolling out in beta on Claude Desktop. On Dec 18, Anthropic added saved logins for cloud browser tasks (beta), remote MCP tool images on the Messages API (beta), and file transfers with connectors (GA).",
+          "zh": "12/15 Claude Code 在網頁與桌面版推出語音對話測試版（Pro、Max、Ultra、Team）。12/16 Claude Platform 的 OpenTelemetry 追蹤正式開放。12/17 Claude Sheets 與 Whiteboards 全面開放所有方案，Motion 於 Team 與 Enterprise 正式開放，Claude Desktop 開始推出 Quick write 語音輸入測試版。12/18 推出雲端瀏覽器任務保存登入（測試版）、Messages API 透過遠端 MCP 回傳圖片（測試版），以及連接器檔案傳輸正式開放。"
         }
       },
       {
@@ -109,8 +109,8 @@
           "zh": "Grok Build"
         },
         "body": {
-          "en": "On Dec 16, Grok Build added Windows cloud agents in beta, declarative environments, incremental environment builds and custom access roles for teams and organizations. Grok says the updates are available on all paid plans.",
-          "zh": "12/16 Grok Build 新增 Windows 雲端代理測試版、以程式碼定義執行環境、增量建置，以及團隊與組織可自訂的存取角色。Grok 表示所有付費方案都能使用這些功能。"
+          "en": "On Dec 16, Grok Build added Windows cloud agents in beta, declarative environments, incremental environment builds and custom access roles for teams and organizations on all paid plans.",
+          "zh": "12/16 Grok Build 在所有付費方案推出 Windows 雲端代理測試版、宣告式環境定義、增量建置，以及團隊與組織可自訂的存取角色。"
         }
       },
       {
@@ -119,18 +119,18 @@
           "zh": "Muse Code"
         },
         "body": {
-          "en": "On Dec 16, Muse Code 1.5.0 added image creation and editing with Muse Image 2 and video creation with Muse Video 2. Generated images now show inline in Ghostty, Kitty, iTerm2 and WezTerm, and a new gamedev skill is available to everyone. Meta also published a Unity workflow that pairs Muse Code with Meta VR CLI, which gives it access to Meta XR developer documentation.",
-          "zh": "12/16 Muse Code 1.5.0 可用 Muse Image 2 產生與編輯圖片、用 Muse Video 2 製作影片，生成的圖片會直接顯示在 Ghostty、Kitty、iTerm2 與 WezTerm 終端機中，新的遊戲開發技能也開放給所有人。Meta 同日公布 Unity 教學，示範搭配 Meta VR CLI 查閱 Meta XR 開發文件。"
+          "en": "On Dec 16, Muse Code 1.5.0 added Muse Image 2 and Muse Video 2 creation with inline terminal image display in Ghostty, Kitty, iTerm2 and WezTerm, plus a public gamedev skill and a Unity workflow with Meta VR CLI.",
+          "zh": "12/16 Muse Code 1.5.0 支援以 Muse Image 2 產圖與編修、Muse Video 2 製片，並於 Ghostty、Kitty、iTerm2、WezTerm 終端機內嵌顯示圖片；同步開放遊戲開發技能與搭配 Meta VR CLI 的 Unity 工作流。"
         }
       }
     ],
     "sources": [
       {
         "label": {
-          "en": "GPT-6.3 Astra launch",
-          "zh": "GPT-6.3 Astra 發佈"
+          "en": "GPT-Live-1.2 launch",
+          "zh": "GPT-Live-1.2 發佈"
         },
-        "url": "https://openai.com/index/introducing-gpt-6-3-astra/"
+        "url": "https://openai.com/index/introducing-gpt-live-1-2/"
       },
       {
         "label": {
@@ -155,66 +155,31 @@
       },
       {
         "label": {
-          "en": "Claude Code voice beta",
-          "zh": "Claude Code 語音測試版"
+          "en": "Introducing Gemini Helium",
+          "zh": "Gemini Helium 發佈"
         },
-        "url": "https://claude.com/changelog/voice-conversations-in-claude-code"
+        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/"
       },
       {
         "label": {
-          "en": "Claude Platform OpenTelemetry",
-          "zh": "Claude Platform 的 OpenTelemetry"
+          "en": "Gemini Helium in Antigravity",
+          "zh": "Antigravity 中的 Gemini Helium"
         },
-        "url": "https://claude.com/changelog/opentelemetry-for-claude-platform-is-generally-available"
+        "url": "https://antigravity.google/blog/gemini-helium-in-google-antigravity/"
       },
       {
         "label": {
-          "en": "Claude Sheets GA",
-          "zh": "Claude Sheets 正式開放"
+          "en": "Gemini app release notes",
+          "zh": "Gemini 應用程式版本說明"
         },
-        "url": "https://claude.com/changelog/claude-sheets-is-generally-available"
+        "url": "https://gemini.google/release-notes/"
       },
       {
         "label": {
-          "en": "Claude Whiteboards GA",
-          "zh": "Claude Whiteboards 正式開放"
+          "en": "Antigravity CLI 1.6.1",
+          "zh": "Antigravity CLI 1.6.1"
         },
-        "url": "https://claude.com/changelog/claude-whiteboards-is-now-generally-available"
-      },
-      {
-        "label": {
-          "en": "Claude Motion GA",
-          "zh": "Claude Motion 正式開放"
-        },
-        "url": "https://claude.com/changelog/claude-motion-is-now-generally-available"
-      },
-      {
-        "label": {
-          "en": "Claude quick write beta",
-          "zh": "Claude Quick write 測試版"
-        },
-        "url": "https://claude.com/changelog/dictate-with-quick-write"
-      },
-      {
-        "label": {
-          "en": "Antigravity CLI 1.5.31",
-          "zh": "Antigravity CLI 1.5.31"
-        },
-        "url": "https://github.com/google-antigravity/antigravity-cli/releases/tag/1.5.31"
-      },
-      {
-        "label": {
-          "en": "Antigravity CLI 1.5.32",
-          "zh": "Antigravity CLI 1.5.32"
-        },
-        "url": "https://github.com/google-antigravity/antigravity-cli/releases/tag/1.5.32"
-      },
-      {
-        "label": {
-          "en": "Gemini 4 research pilot",
-          "zh": "Gemini 4 研究試辦計畫"
-        },
-        "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-4-accelerating-science/"
+        "url": "https://github.com/google-antigravity/antigravity-cli/releases/tag/1.6.1"
       },
       {
         "label": {
@@ -232,10 +197,24 @@
       },
       {
         "label": {
-          "en": "Gemini app release notes",
-          "zh": "Gemini 應用程式版本說明"
+          "en": "Claude changelog",
+          "zh": "Claude 更新紀錄"
         },
-        "url": "https://gemini.google/release-notes/"
+        "url": "https://claude.com/changelog"
+      },
+      {
+        "label": {
+          "en": "Claude saved logins for browser tasks",
+          "zh": "Claude 瀏覽器任務保存登入"
+        },
+        "url": "https://claude.com/changelog/saved-logins-for-browser-tasks"
+      },
+      {
+        "label": {
+          "en": "Claude MCP tool images",
+          "zh": "Claude MCP 工具圖片"
+        },
+        "url": "https://claude.com/changelog/mcp-tool-images-on-the-messages-api"
       },
       {
         "label": {
@@ -250,13 +229,6 @@
           "zh": "Muse Code 更新紀錄"
         },
         "url": "https://dev.meta.ai/docs/muse-code/changelog"
-      },
-      {
-        "label": {
-          "en": "Muse Code and Meta VR CLI in Unity",
-          "zh": "Unity 的 Muse Code 與 Meta VR CLI"
-        },
-        "url": "https://developers.meta.com/vr/blog/muse-code-meta-vr-cli-unity/"
       }
     ],
     "signals": {
@@ -283,8 +255,8 @@
         },
         {
           "lead": {
-            "en": "Gemini 4 Cobalt",
-            "zh": "Gemini 4 Cobalt"
+            "en": "Gemini Cobalt",
+            "zh": "Gemini Cobalt"
           },
           "body": {
             "en": "The name `gemini-4-cobalt-eap` appears in test code in Google's Android appfunctions repository.",
@@ -319,8 +291,8 @@
         },
         {
           "label": {
-            "en": "Gemini 4 Cobalt test code",
-            "zh": "Gemini 4 Cobalt 測試程式碼"
+            "en": "Gemini Cobalt test code",
+            "zh": "Gemini Cobalt 測試程式碼"
           },
           "url": "https://github.com/android/appfunctions/blob/19833c58c565b9f5e59d1066d00f06eec880c4ca/agent/app/src/test/java/com/example/appfunctions/agent/data/GeminiProviderImplTest.kt"
         },

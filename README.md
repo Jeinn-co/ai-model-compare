@@ -101,6 +101,10 @@ A tool gets one colour only: red wins over blue and grey wins over yellow. Each 
 
 All three pages live in [src/reference-data.ts](src/reference-data.ts) as `[English, Traditional Chinese]` pairs and render through [src/Reference.tsx](src/Reference.tsx).
 
+Additional standalone comparison notes:
+
+- [docs/supabase-vs-neon.md](docs/supabase-vs-neon.md) — Supabase vs Neon positioning, architecture, Next.js integration, and selection guide.
+
 ## Quick start
 
 Requires Node.js 18 or newer.
@@ -217,6 +221,7 @@ src/Arena.tsx         LMArena human-preference table under the chart
 src/Chart.tsx         SVG scatter/line chart (Y vs. cost; some sources can switch Y)
 src/bench.ts          Shared types, sources, colours, model lines, menu order, default ticks, formatting
 src/logos.ts          Product marks for the chips (LobeHub Icons, MIT)
+docs/supabase-vs-neon.md  Supabase vs Neon architecture and selection comparison
 ```
 
 ## Changing which models are shown

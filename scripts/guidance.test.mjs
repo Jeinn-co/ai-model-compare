@@ -67,10 +67,10 @@ test("the price table lists current models that have a list price, new ones incl
   prices.current.gemini.push("gemini-fixture")
   prices.models.gemini["gemini-fixture"] = { input: 2, output: 9 }
   const rows = priceRows(renderGuidance({ prices }))
-  assert.ok(!rows.some((row) => row.includes("Gemini 4 Carbon")))
+  assert.ok(!rows.some((row) => row.includes("Gemini Carbon")))
   const fixture = rows.find((row) => row.includes("Gemini Fixture"))
   assert.ok(fixture && fixture.includes(">$2<") && fixture.includes(">$9<") && fixture.includes("Not stated"))
-  const hydrogen = rows.find((row) => row.includes("Gemini 4 Hydrogen"))
+  const hydrogen = rows.find((row) => row.includes("Gemini Hydrogen"))
   assert.ok(hydrogen.includes(">$1.50<") && hydrogen.includes(">$7.50<"))
 })
 
@@ -97,7 +97,7 @@ test("Gemini guidance shows current rates and keeps API-callable models", () => 
   for (const language of ["en", "zh"]) {
     const promotionLabel = language === "zh" ? "5 折" : "50% off"
     const markup = renderGuidance({ language })
-    assert.match(markup, /Gemini 4 Argon/)
+    assert.match(markup, /Gemini Argon/)
     assert.match(markup, /Gemini 3\.8 Flash/)
     const bodies = [...markup.matchAll(/<tbody>([\s\S]*?)<\/tbody>/g)]
     const body = guidanceBody(markup)
@@ -105,9 +105,9 @@ test("Gemini guidance shows current rates and keeps API-callable models", () => 
     const gemini = [...body.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].at(-1)[1]
     const rows = [...gemini.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map(match => match[1])
     for (const [model, input, output] of [
-      ["Gemini 4 Hydrogen", "$1.50", "$7.50"],
-      ["Gemini 4 Carbon", "$4", "$20"],
-      ["Gemini 4 Neon", "$3", "$15"],
+      ["Gemini Hydrogen", "$1.50", "$7.50"],
+      ["Gemini Carbon", "$4", "$20"],
+      ["Gemini Neon", "$3", "$15"],
     ]) {
       const row = rows.find(row => row.includes(model + (language === "zh" ? "：" : ":")))
       // Prices live only in the price table below, not in the guidance description.

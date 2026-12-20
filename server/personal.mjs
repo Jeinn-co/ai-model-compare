@@ -1,3 +1,5 @@
+import { displayGeminiId } from "./gemini.mjs"
+
 // My usage choices and the role table, read from the owner's Notion config page through the
 // official API (NOTION_TOKEN, an integration the page is shared with). The S-Agent block is
 // the only source of role models, the same one s-agent dispatches from; the My usage block
@@ -45,16 +47,13 @@ function validateKeyShare(share) {
   }
 }
 
-// claude-opus-5-5 -> "Opus 5.5", gpt-6.2-sol -> "GPT-6.2-Sol", gemini-4-argon -> "Gemini 4 Argon"
+// claude-opus-5-5 -> "Opus 5.5", gpt-6.2-sol -> "GPT-6.2-Sol", gemini-4-argon -> "Gemini Argon"
 export function displayModel(id) {
   const claude = id.match(/^claude-([a-z]+)-(\d+)-(\d+)$/)
   if (claude) return `${title(claude[1])} ${claude[2]}.${claude[3]}`
   const gpt = id.match(/^gpt-(\d+(?:\.\d+)?)-([a-z]+)$/)
   if (gpt) return `GPT-${gpt[1]}-${title(gpt[2])}`
-  const geminiElement = id.match(/^gemini-(?:4-)?(carbon|argon|neon|helium|hydrogen)$/)
-  if (geminiElement) return `Gemini ${title(geminiElement[1])}`
-  const gemini = id.match(/^gemini-(?:(\d+(?:\.\d+)?)-)?([a-z-]+)$/)
-  if (gemini) return gemini[1] ? `Gemini ${gemini[1]} ${gemini[2].split("-").map(title).join("-")}` : `Gemini ${gemini[2].split("-").map(title).join("-")}`
+  if (id.startsWith("gemini-")) return displayGeminiId(id)
   return id
 }
 

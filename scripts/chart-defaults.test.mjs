@@ -53,8 +53,8 @@ test("API defaults use the table's model/effort records, not personal picks or g
   const { data } = harness()
   assert.equal(data.isApiDefaultEffort("Opus 5.5", "Medium"), true)
   assert.equal(data.isApiDefaultEffort("Opus 5.5", "High"), false)
-  assert.equal(data.isApiDefaultEffort("Gemini 4 Hydrogen", "High"), true)
-  assert.equal(data.isApiDefaultEffort("Gemini 4 Carbon", "Medium"), true)
+  assert.equal(data.isApiDefaultEffort("Gemini Hydrogen", "High"), true)
+  assert.equal(data.isApiDefaultEffort("Gemini Carbon", "Medium"), true)
   assert.equal(data.isApiDefaultEffort("Gemini 3.8 Flash", "Medium"), true)
   assert.equal(data.isApiDefaultEffort("GPT-6 Astra", "High"), false)
   assert.equal(data.isApiDefaultEffort("GPT-6 Astra", "Medium"), true)
@@ -67,7 +67,7 @@ test("API defaults use the table's model/effort records, not personal picks or g
 
 test("regular choices remain limited to the confirmed My usage entries", () => {
   const { data } = harness()
-  for (const [model, effort] of [["Opus 5.5", "Medium"], ["GPT-6.2 Sol", "Medium"], ["Gemini 4 Neon", "Medium"]]) {
+  for (const [model, effort] of [["Opus 5.5", "High"], ["GPT-6.2 Sol", "High"], ["Gemini Neon", "Medium"]]) {
     assert.equal(data.isDailyChoice(model, effort), true)
     assert.equal(data.isDailyChoice(model, "Extra High"), false)
   }
@@ -75,9 +75,9 @@ test("regular choices remain limited to the confirmed My usage entries", () => {
 
 test("personal effort identifiers match the benchmark's Extra High label", () => {
   const { data } = harness()
-  data.DAILY_CHOICES.find(choice => choice.model === "Gemini 4 Neon").effort = "xhigh"
-  assert.equal(data.isDailyChoice("Gemini 4 Neon", "Extra High"), true)
-  assert.equal(data.isDailyChoice("Gemini 4 Neon", "Medium"), false)
+  data.DAILY_CHOICES.find(choice => choice.model === "Gemini Neon").effort = "xhigh"
+  assert.equal(data.isDailyChoice("Gemini Neon", "Extra High"), true)
+  assert.equal(data.isDailyChoice("Gemini Neon", "Medium"), false)
 })
 
 test("regular, default and combined markers have distinct shapes on every axis in both languages", () => {

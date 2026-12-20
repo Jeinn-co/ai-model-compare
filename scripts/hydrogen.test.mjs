@@ -25,9 +25,9 @@ test("Hydrogen catalog and rate math include thinking and cached input without i
 
 test("all loaders recognize Hydrogen names; AA keeps efforts separate and rejects unknown prices", () => {
   for (const alias of ["Gemini 4 Hydrogen", "gemini-4-hydrogen", "Google Gemini 4 Hydrogen", "gemini-4-hydrogen-preview"]) {
-    assert.equal(modelName(alias), "Gemini 4 Hydrogen")
+    assert.equal(modelName(alias), "Gemini Hydrogen")
   }
-  const release = { slug: "gemini-4-hydrogen", model: "Gemini 4 Hydrogen" }
+  const release = { slug: "gemini-4-hydrogen", model: "Gemini Hydrogen" }
   // Synthetic parser fixtures only: these numbers are not published evaluations.
   const variant = { id: "7b805dbb-e77a-4d0a-892e-165f922f786c", release,
     intelligenceIndex: 1, intelligenceIndexCostPerTask: { cost: { total: 9 } },
@@ -39,11 +39,11 @@ test("all loaders recognize Hydrogen names; AA keeps efforts separate and reject
   assert.deepEqual(releaseRows(JSON.stringify({ id: variant.id, slug: "missing", ...variant, effort: { level: 40 }, intelligenceIndex: null }), release), [])
   assert.deepEqual(releaseRows(JSON.stringify({ id: variant.id, slug: "wrong-price", ...variant, effort: { level: 40 }, price1mInputTokens: null }), release), [])
   const table = "<table><tr><th>Model</th></tr><tr><td>1</td><td>gemini-4-hydrogen-xhigh</td><td>1</td><td>x</td><td>x</td><td>9</td><td>2</td><td>3</td></tr></table>"
-  assert.equal(cursorRows(table)[0].label, "Gemini 4 Hydrogen Extra High")
+  assert.equal(cursorRows(table)[0].label, "Gemini Hydrogen Extra High")
   assert.equal(arenaRows("text", [{ model_name: "gemini-4-hydrogen", rating: 1 }])[0].provider, "gemini")
   const terminal = { id: variant.id, leaderboard_id: variant.id, metadata: { model_display: { label: "gemini-4-hydrogen" },
     reasoning_effort: "xhigh" }, metrics: { accuracy: 1, n_trials: 2, total_cost_usd: 18 } }
-  assert.equal(terminalRows(JSON.stringify(terminal))[0].label, "Gemini 4 Hydrogen Extra High")
+  assert.equal(terminalRows(JSON.stringify(terminal))[0].label, "Gemini Hydrogen Extra High")
 })
 
 test("snapshots publish the model catalog without fabricated rows, and dry runs preserve files", async () => {
@@ -55,7 +55,7 @@ test("snapshots publish the model catalog without fabricated rows, and dry runs 
   await runSnapshot(options)
   const written = JSON.parse(await readFile(join(dir, "aa.json"), "utf8"))
   assert.ok(written.models.some((m) => m.id === "gemini-4-hydrogen"))
-  assert.ok(!written.rows.some((r) => r.model === "Gemini 4 Hydrogen"))
+  assert.ok(!written.rows.some((r) => r.model === "Gemini Hydrogen"))
   await writeFile(join(dir, "aa.json"), JSON.stringify(written))
   const before = await readFile(join(dir, "aa.json"), "utf8")
   await runSnapshot({ ...options, dryRun: true, sources: { aa: async () => ({ ...payload, rows: [{ score: 2 }] }) } })

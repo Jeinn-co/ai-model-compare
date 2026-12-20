@@ -19,7 +19,7 @@ const currentGeminiModels = catalog.models.filter(({ id }) => !comparisonRetirem
 
 // Whole-dollar prices drop the cents ($4), others keep two places ($1.50), like the Claude rows.
 const usd = (amount: number) => `$${Number.isInteger(amount) ? amount : amount.toFixed(2)}`
-// gemini-4-neon -> "Gemini 4 Neon", for a new model the catalog does not describe yet.
+// gemini-4-neon -> "Gemini 4 Neon", fallback for a new model the catalog does not describe yet.
 const geminiName = (id: string) => id.split("-").map((word) => word[0].toUpperCase() + word.slice(1)).join(" ")
 
 type ListPrice = {
@@ -435,7 +435,11 @@ export const DAILY_CHOICES: readonly { provider: string; model: string; effort: 
 
 const normalizeEffort = (effort: string | null) => effort?.toLowerCase().replace(/extra[ -]?high/, "xhigh")
 
-const normalizeModel = (model: string) => model.replace(/^Gemini 4 (Carbon|Argon|Neon|Helium|Hydrogen)$/i, "Gemini $1")
+const GEMINI_ELEMENTS = catalog.models
+  .map((m) => m.model.match(/^Gemini ([A-Za-z]+)$/)?.[1])
+  .filter((el): el is string => Boolean(el))
+const GEMINI_4_ELEMENT_RE = new RegExp(`^Gemini 4 (${GEMINI_ELEMENTS.join("|")})$`, "i")
+const normalizeModel = (model: string) => model.replace(GEMINI_4_ELEMENT_RE, "Gemini $1")
 
 export function isDailyChoice(model: string, effort: string | null): boolean {
   const canonical = normalizeModel(model)

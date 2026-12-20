@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { objects, page } from "./aa.mjs"
-import { GEMINI_MODELS, geminiListPrice } from "./gemini.mjs"
+import { GEMINI_MODELS, geminiListPrice, modelName } from "./gemini.mjs"
 
 const SCORES = "https://epoch.ai/data/eci_scores.csv"
 const PRICES = "https://artificialanalysis.ai/models"
@@ -62,19 +62,20 @@ export function timelineRows(scores, releases, prices, now = Date.now()) {
   for (const score of scores) {
     const provider = providerOf(score.Organization ?? "")
     if (!provider || !/^\d{4}-\d{2}-\d{2}$/.test(score.date) || score.date < since || numeric(score.eci) == null) continue
-    const name = score["Display name"] || score.Model
-    const id = keyOf(score.Model)
+    const name = modelName(score["Display name"] || score.Model)
+    const id = keyOf(modelName(score.Model))
     const price = prices.get(id)
     rows.set(id, { id, name, provider, releasedAt: score.date, eci: numeric(score.eci),
       eciLow: numeric(score.eci_ci_low), eciHigh: numeric(score.eci_ci_high),
       inputPrice: price?.inputPrice ?? null, outputPrice: price?.outputPrice ?? null })
   }
   for (const release of releases) {
-    const id = keyOf(release.name)
+    const name = modelName(release.name)
+    const id = keyOf(name)
     const price = prices.get(id)
     const provider = providerOf(release.creator?.name ?? "")
     if (rows.has(id) || !provider || !price || !/^\d{4}-\d{2}-\d{2}$/.test(release.releaseDate) || release.releaseDate < since) continue
-    rows.set(id, { id, name: release.name, provider, releasedAt: release.releaseDate,
+    rows.set(id, { id, name, provider, releasedAt: release.releaseDate,
       eci: null, eciLow: null, eciHigh: null, ...price })
   }
   return [...rows.values()].sort((a, b) => a.releasedAt.localeCompare(b.releasedAt) || a.name.localeCompare(b.name))
@@ -103,21 +104,21 @@ export async function loadTimeline({ force = false } = {}) {
       if (item.slug && item.name && item.releaseDate && providerOf(item.creator?.name ?? "")) releases.set(item.slug, item)
     }
     if (!releases.size || !priceItems.length) throw new Error("AA returned no model metadata")
-    const relevant = new Set(scores.map((score) => keyOf(score.Model)))
+    const relevant = new Set(scores.map((score) => keyOf(modelName(score.Model))))
     const prices = new Map()
     for (const release of releases.values()) {
       const price = releasePrices(priceItems, release.slug)
-      if (price) prices.set(keyOf(release.name), price)
+      if (price) prices.set(keyOf(modelName(release.name)), price)
     }
     const since = new Date(Date.now() - 730 * 86_400_000).toISOString().slice(0, 10)
     const queue = [...releases.values()].filter((release) => release.releaseDate >= since &&
-      relevant.has(keyOf(release.name)) && !prices.has(keyOf(release.name)))
+      relevant.has(keyOf(modelName(release.name))) && !prices.has(keyOf(modelName(release.name))))
     await Promise.all(Array.from({ length: 4 }, async () => {
       for (let release = queue.shift(); release; release = queue.shift()) {
         try {
           const items = objects(await page(`${RELEASES}/${release.slug}`), PREFIX)
           const price = releasePrices(items, release.slug)
-          if (price) prices.set(keyOf(release.name), price)
+          if (price) prices.set(keyOf(modelName(release.name)), price)
         } catch { /* An unverified price stays missing. */ }
       }
     }))

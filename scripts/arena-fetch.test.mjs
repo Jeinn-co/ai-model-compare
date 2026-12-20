@@ -34,7 +34,7 @@ test("published Parquet is parsed, filtered to overall, and sorted without the q
     return new Response(fixture)
   })
   const rows = await api.loadArenaRows("text")
-  assert.deepEqual(rows.map(row => row.name), ["GPT-6.1 Sol (Max)", "Gemini 4 Hydrogen (High)"])
+  assert.deepEqual(rows.map(row => row.name), ["GPT-6.1 Sol (Max)", "Gemini Hydrogen (High)"])
   assert.equal(rows[1].score, 10)
 })
 
@@ -71,7 +71,7 @@ test("partial recovery keeps the old arena and conservatively retains the prior 
   assert.equal(data.changed, true)
   assert.equal(data.fetchedAt, stale.fetchedAt)
   assert.equal(data.rows[0].name, "Old text")
-  assert.ok(data.rows.some(row => row.arena === "webdev" && row.name === "Gemini 4 Hydrogen (High)"))
+  assert.ok(data.rows.some(row => row.arena === "webdev" && row.name === "Gemini Hydrogen (High)"))
 })
 
 test("complete failure without any backup rejects instead of producing empty fresh data", async (t) => {

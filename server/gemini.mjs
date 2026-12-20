@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs"
 export const GEMINI_MODELS = JSON.parse(readFileSync(new URL("../public/data/gemini-models.json", import.meta.url), "utf8")).models
 
 // List prices come from prices.json, which the snapshot refreshes before the loaders run, so it
-// is read on each call. "Gemini 4 Hydrogen" -> gemini-4-hydrogen.
+// is read on each call. "Gemini Hydrogen" -> gemini-4-hydrogen.
 const PRICES = new URL("../public/data/prices.json", import.meta.url)
 export const geminiId = (name) => {
   const lower = name.toLowerCase()
@@ -17,8 +17,23 @@ export function geminiListPrice(id) {
 }
 
 // Match display names and API IDs, including source-specific punctuation/build suffixes.
-// Google dropped the generation number ("4") from element-named Gemini models.
-const GEMINI_ELEMENTS = ["Carbon", "Argon", "Neon", "Helium", "Hydrogen"]
+// Google dropped the generation number ("4") from element-named Gemini models; derive the
+// element list from gemini-models.json so adding a new element requires no regex edit here.
+const GEMINI_ELEMENTS = GEMINI_MODELS
+  .map((m) => m.model.match(/^Gemini ([A-Za-z]+)$/)?.[1])
+  .filter(Boolean)
+
+export function displayGeminiId(id) {
+  const hit = GEMINI_MODELS.find((m) => m.id === id)
+  if (hit) return hit.model
+  const title = (word) => word[0].toUpperCase() + word.slice(1)
+  const numbered = id.match(/^gemini-(\d+(?:\.\d+)?)-([a-z-]+)$/)
+  if (numbered) return `Gemini ${numbered[1]} ${numbered[2].split("-").map(title).join("-")}`
+  const plain = id.match(/^gemini-([a-z-]+)$/)
+  if (plain) return `Gemini ${plain[1].split("-").map(title).join("-")}`
+  return id
+}
+
 export function modelName(name) {
   let out = name
   for (const el of GEMINI_ELEMENTS) {

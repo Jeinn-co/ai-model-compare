@@ -332,39 +332,53 @@
 
 /* Well known but little used now: same link, muted ink. The legend under the section title explains it. */
 .ref-tools a.low-use,
+.ref-term-name a.low-use,
+.ref-term-name .low-use,
 .ref-legend .low-use {
   color: #8a94a3;
 }
 
 :root[data-theme="dark"] .ref-tools a.low-use,
+:root[data-theme="dark"] .ref-term-name a.low-use,
+:root[data-theme="dark"] .ref-term-name .low-use,
 :root[data-theme="dark"] .ref-legend .low-use {
   color: #8f9bb0;
 }
 
 /* Built around AI or for working with AI agents: accent-colored text. */
 .ref-tools a.ai-native,
+.ref-term-name a.ai-native,
+.ref-term-name .ai-native,
 .ref-legend .ai-native {
   color: var(--accent);
 }
 
 /* Likely to become much more widely used: light red text. */
 .ref-tools a.rising,
+.ref-term-name a.rising,
+.ref-term-name .rising,
 .ref-legend .rising {
   color: #e06666;
 }
 
 :root[data-theme="dark"] .ref-tools a.rising,
+:root[data-theme="dark"] .ref-term-name a.rising,
+:root[data-theme="dark"] .ref-term-name .rising,
 :root[data-theme="dark"] .ref-legend .rising {
   color: #fca5a5;
 }
 
 /* AI is making it less necessary: light yellow text. */
 .ref-tools a.ai-replaceable,
+.ref-term-name a.ai-replaceable,
+.ref-term-name .ai-replaceable,
 .ref-legend .ai-replaceable {
   color: #c99a06;
 }
 
 :root[data-theme="dark"] .ref-tools a.ai-replaceable,
+:root[data-theme="dark"] .ref-term-name a.ai-replaceable,
+:root[data-theme="dark"] .ref-term-name .ai-replaceable,
 :root[data-theme="dark"] .ref-legend .ai-replaceable {
   color: #fde68a;
 }
@@ -442,4 +456,149 @@
   .ref-part {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Architecture comparisons: compact table, clickable full-width diagrams, and a short verdict. */
+.ref-comp {
+  max-width: 64rem;
+}
+
+.ref-comp + .ref-comp {
+  margin-top: 40px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+
+.ref-comp h3 {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.ref-comp h3::before {
+  content: "";
+  flex: none;
+  width: 4px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--rail);
+}
+
+.ref-comp-summary {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.ref-comp-table-wrap {
+  overflow-x: auto;
+  margin-bottom: 24px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.ref-comp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+.ref-comp-table th,
+.ref-comp-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.ref-comp-table thead th {
+  color: var(--ink);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+
+.ref-comp-table tbody th {
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ref-comp-table tbody td {
+  color: var(--muted);
+}
+
+.ref-comp-table tbody tr:last-child th,
+.ref-comp-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ref-comp-diagrams {
+  display: grid;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.ref-comp-figure {
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ink) 2%, transparent);
+}
+
+.ref-comp-figure figcaption {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.ref-comp-figure figcaption strong {
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.ref-comp-figure figcaption span {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.ref-comp-figure a {
+  display: block;
+}
+
+.ref-comp-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.ref-comp-verdict {
+  padding: 14px 18px;
+  border-left: 3px solid var(--rail);
+  border-radius: 0 8px 8px 0;
+  background: color-mix(in srgb, var(--rail) 7%, transparent);
+}
+
+.ref-comp-verdict strong {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.ref-comp-verdict ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.65;
 }

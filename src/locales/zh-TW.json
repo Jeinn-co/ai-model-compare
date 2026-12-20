@@ -92,7 +92,6 @@
   "guidance_gemini_api_pricing": "Gemini API 定價",
   "guidance_claude_pricing": "Claude 定價",
   "guidance_claude_effort": "Claude effort",
-  "guidance_gpt_6_2_astra": "GPT-6.2 Astra",
   "guidance_gpt_6_2_sol": "GPT-6.2 Sol",
   "guidance_gpt_6_astra": "GPT-6 Astra",
   "guidance_gpt_6_1_sol": "GPT-6.1 Sol",
@@ -225,9 +224,10 @@
   "view_devops": "DevOps／SRE",
   "view_security": "資安",
   "view_engineering": "軟體工程",
-  "view_devops_intro": "把程式碼送上線、讓它穩定運作、出事時快速復原：SRE 的基本名詞，加上建置發佈、Log 收集、監控與值班的常用工具。",
-  "view_security_intro": "弱點清單、資安原則與標準，以及從寫程式到正式環境依序使用的掃描與防護工具。",
+  "view_devops_intro": "把程式碼送上線、讓它穩定運作、出事時快速復原：SRE 的基本名詞、建置發佈、Log 收集、監控與值班的常用工具，以及常見專業認證。",
+  "view_security_intro": "弱點清單、資安原則與標準、從寫程式到正式環境依序使用的掃描與防護工具，以及常見專業認證。",
   "view_engineering_intro": "設計原則、架構風格、設計模式與分散式系統模式，加上 LLM 應用模式、開發慣例和經典書籍。每個名詞連到原始出處。",
   "ref_tool_count": "{{count}} 個工具",
-  "ref_item_count": "{{count}} 項"
+  "ref_item_count": "{{count}} 項",
+  "scroll_to_top": "回到頂部"
 }

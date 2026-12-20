@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { Suspense, lazy, useEffect, useMemo, useState } from "react"
 import {
   APP_VERSION,
   REPO_URL,
@@ -27,14 +27,15 @@ import {
 import { createTranslator, initialLanguage, LANGUAGE_KEY, type Language } from "./language"
 import { applyTheme, initialTheme, THEME_KEY, type Theme } from "./theme"
 import Arena from "./Arena"
-import Guidance, { AgentTools, Harnesses, LlmFamilies, LocalTools, ModelAccess, ResidentAgents } from "./Guidance"
+import Guidance, { EcosystemSections } from "./Guidance"
 import { comparisonRetirement } from "./model-retirements"
 import Chart from "./Chart"
 import Legend from "./Legend"
-import Timeline from "./Timeline"
-import ReferencePage from "./Reference"
-import { REF_PAGES, type RefPageId } from "./reference-data"
+import type { RefPageId } from "./reference-data"
 import "./views.css"
+
+const Timeline = lazy(() => import("./Timeline"))
+const ReferencePage = lazy(() => import("./Reference"))
 
 type View = "compare" | "timeline" | RefPageId
 
@@ -126,7 +127,8 @@ function saveVisibility(providers: ReadonlySet<ProviderId>, ticks: Ticks) {
 
 export default function App() {
   const [view, setView] = useState<View>(initialView)
-  const [compareStarted, setCompareStarted] = useState(() => initialView() === "compare")
+  const [visitedViews, setVisitedViews] = useState<ReadonlySet<View>>(() => new Set([initialView()]))
+  const compareStarted = visitedViews.has("compare")
   const [language, setLanguage] = useState<Language>(initialLanguage)
   const [theme, setTheme] = useState<Theme>(initialTheme)
   const t = useMemo(() => createTranslator(language), [language])
@@ -171,7 +173,7 @@ export default function App() {
     const sync = () => {
       const next = initialView()
       setView(next)
-      if (next === "compare") setCompareStarted(true)
+      setVisitedViews((prev) => prev.has(next) ? prev : new Set([...prev, next]))
       setSource(initialSource())
       setYAxis(initialYAxis())
     }
@@ -190,7 +192,7 @@ export default function App() {
     if (next === view) return
     window.history.pushState(null, "", viewUrl(next))
     setView(next)
-    if (next === "compare") setCompareStarted(true)
+    setVisitedViews((prev) => prev.has(next) ? prev : new Set([...prev, next]))
   }
 
   useEffect(() => {
@@ -381,15 +383,21 @@ export default function App() {
         ))}
       </nav>
 
-      <div hidden={view !== "timeline"}>
-        <Timeline language={language} active={view === "timeline"} />
-      </div>
-
-      {REF_VIEWS.map((id) => (
-        <div key={id} hidden={view !== id}>
-          <ReferencePage t={t} page={REF_PAGES[id]} />
+      {visitedViews.has("timeline") ? (
+        <div hidden={view !== "timeline"}>
+          <Suspense fallback={null}>
+            <Timeline language={language} active={view === "timeline"} />
+          </Suspense>
         </div>
-      ))}
+      ) : null}
+
+      {REF_VIEWS.map((id) => visitedViews.has(id) ? (
+        <div key={id} hidden={view !== id}>
+          <Suspense fallback={null}>
+            <ReferencePage t={t} pageId={id} />
+          </Suspense>
+        </div>
+      ) : null)}
 
       {compareStarted ? <div hidden={view !== "compare"}>
 
@@ -532,17 +540,7 @@ export default function App() {
 
       <Arena t={t} />
 
-      <ResidentAgents t={t} />
-
-      <ModelAccess t={t} />
-
-      <Harnesses t={t} />
-
-      <LlmFamilies t={t} />
-
-      <LocalTools t={t} />
-
-      <AgentTools t={t} />
+      <EcosystemSections t={t} />
 
       <footer className="foot">
         <span>
@@ -552,6 +550,39 @@ export default function App() {
         <a href={REPO_URL}>{REPO_URL.replace(/^https:\/\//, "")}</a>
       </footer>
       </div> : null}
+
+      <ScrollToTopButton label={t("scroll_to_top")} />
     </main>
+  )
+}
+
+function ScrollToTopButton({ label }: { label: string }) {
+  const [visible, setVisible] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setVisible(window.scrollY > 320)
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
+  }, [])
+
+  if (!visible) return null
+
+  return (
+    <button
+      type="button"
+      className="scroll-top"
+      aria-label={label}
+      title={label}
+      onClick={() => {
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        window.scrollTo({ top: 0, behavior: reduced ? "instant" : "smooth" })
+      }}
+    >
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M10 15V5" />
+        <path d="M5 10l5-5 5 5" />
+      </svg>
+    </button>
   )
 }

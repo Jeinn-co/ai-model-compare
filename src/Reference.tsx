@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type MouseEvent, type RefObject } from "react"
 import type { Text, ToolRow } from "./guidance-data"
 import type { Translate } from "./language"
-import { groupTools, type RefPage, type RefSection, type TermGroup, type ToolGroup } from "./reference-data"
+import { REF_PAGES, groupTools, type ComparisonItem, type RefPageId, type RefSection, type TermGroup, type ToolGroup } from "./reference-data"
 import "./reference.css"
 
 // Jump within the page without touching the URL: a #hash change fires popstate, which the app
@@ -49,7 +49,8 @@ function useCurrentStop(stops: readonly Stop[], nav: RefObject<HTMLElement | nul
 }
 
 // One reference page: a nav that stays at the top while reading, then each section as a list: tools as a pipeline, terms one per line.
-export default function ReferencePage({ t, page }: { t: Translate; page: RefPage }) {
+export default function ReferencePage({ t, pageId }: { t: Translate; pageId: RefPageId }) {
+  const page = REF_PAGES[pageId]
   const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
   const anchor = (section: RefSection) => `${page.id}-${section.id}`
   const railSection = page.rail ? page.sections.find((section) => section.id === page.rail?.section) : undefined
@@ -89,6 +90,9 @@ export default function ReferencePage({ t, page }: { t: Translate; page: RefPage
       {page.sections.map((section) => section.kind === "tools" ? (
         <ToolList key={section.id} t={t} id={anchor(section)} title={say(section.title)}
           note={section.note ? say(section.note) : undefined} groups={section.groups} numbered={section === railSection} />
+      ) : section.kind === "comparisons" ? (
+        <ComparisonList key={section.id} t={t} id={anchor(section)} title={say(section.title)}
+          note={section.note ? say(section.note) : undefined} items={section.items} />
       ) : (
         <TermList key={section.id} t={t} id={anchor(section)} title={say(section.title)}
           note={section.note ? say(section.note) : undefined} groups={section.groups} />
@@ -104,17 +108,15 @@ function useStableStops(stops: Stop[], key: string) {
 }
 
 function countRows(section: RefSection) {
-  return section.kind === "tools"
-    ? section.groups.reduce((sum, group) => sum + groupTools(group).length, 0)
-    : section.groups.reduce((sum, group) => sum + group.rows.length, 0)
+  if (section.kind === "tools") return section.groups.reduce((sum, group) => sum + groupTools(group).length, 0)
+  if (section.kind === "comparisons") return section.items.length
+  return section.groups.reduce((sum, group) => sum + group.rows.length, 0)
 }
 
-// Terms as a plain list, one per line: the name, then what it means.
-function TermList({ t, id, title, note, groups }: { t: Translate; id: string; title: string; note?: string; groups: readonly TermGroup[] }) {
+function ComparisonList({ t, id, title, note, items }: { t: Translate; id: string; title: string; note?: string; items: readonly ComparisonItem[] }) {
   const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
   const titleId = `${id}-title`
-  // A section with one group needs no group heading: the section title already names it.
-  const grouped = groups.length > 1
+  const base = import.meta.env.BASE_URL
   return (
     <section className="arena guidance" aria-labelledby={titleId}>
       <div className="arena-head">
@@ -123,26 +125,105 @@ function TermList({ t, id, title, note, groups }: { t: Translate; id: string; ti
           {note ? <p className="arena-note">{note}</p> : null}
         </div>
       </div>
-      {groups.map((group) => (
-        <div key={group.id} id={`${id}-${group.id}`} className="ref-term-group">
-          {grouped ? <h3>{say(group.label)}</h3> : null}
-          <ul className={grouped ? "ref-term-list nested" : "ref-term-list"}>
-            {group.rows.map((row) => (
-              <li key={row.name}>
-                <span className="ref-term-name">
-                  {row.url ? <a href={row.url} target="_blank" rel="noopener noreferrer">{row.name}</a> : row.name}
-                </span>
-                {say([": ", "："])}
-                {say(row.note)}
-              </li>
-            ))}
-          </ul>
-        </div>
+      {items.map((item) => (
+        <article key={item.id} id={`${id}-${item.id}`} className="ref-comp">
+          <h3>{say(item.title)}</h3>
+          <p className="ref-comp-summary">{say(item.summary)}</p>
+          <div className="ref-comp-table-wrap">
+            <table className="ref-comp-table">
+              <thead>
+                <tr>
+                  {item.columns.map((col) => <th key={col[0]} scope="col">{say(col)}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {item.table.map((row) => (
+                  <tr key={row.aspect[0]}>
+                    <th scope="row">{say(row.aspect)}</th>
+                    <td>{say(row.left)}</td>
+                    <td>{say(row.right)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="ref-comp-diagrams">
+            {item.diagrams.map((diagram) => {
+              const src = `${base}${say(diagram.image)}`
+              return (
+                <figure key={diagram.image[0]} className="ref-comp-figure">
+                  <figcaption>
+                    <strong>{say(diagram.title)}</strong>
+                    <span>{say(diagram.caption)}</span>
+                  </figcaption>
+                  <a href={src} target="_blank" rel="noopener noreferrer" title={say(["Open full-size image", "點開檢視原圖"])}>
+                    <img src={src} alt={say(diagram.title)} loading="lazy" />
+                  </a>
+                </figure>
+              )
+            })}
+          </div>
+          <div className="ref-comp-verdict">
+            <strong>{say(["Selection takeaway", "一句話選型結論"])}</strong>
+            <ul>
+              {item.verdict.map((line) => <li key={line[0]}>{say(line)}</li>)}
+            </ul>
+          </div>
+        </article>
       ))}
     </section>
   )
 }
 
+// Terms as a plain list, one per line: the name, then what it means.
+function TermList({ t, id, title, note, groups }: { t: Translate; id: string; title: string; note?: string; groups: readonly TermGroup[] }) {
+  const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
+  const titleId = `${id}-title`
+  // A section with one group needs no group heading: the section title already names it.
+  const grouped = groups.length > 1
+  const colored = groups.some((group) => group.rows.some((row) => markClass(row) !== undefined))
+  return (
+    <section className="arena guidance" aria-labelledby={titleId}>
+      <div className="arena-head">
+        <div>
+          <h2 id={titleId}>{title}</h2>
+          {note ? <p className="arena-note">{note}</p> : null}
+          {colored ? (
+            <ul className="ref-legend" aria-label={say(["Color key", "顏色說明"])}>
+              {LEGEND.map(([className, color, meaning]) => (
+                <li key={className}><span className={className}>{say(color)}</span>{say([": ", "："])}{say(meaning)}</li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      </div>
+      {groups.map((group) => {
+        const rows = colored ? [...group.rows].sort((a, b) => rank(a) - rank(b)) : group.rows
+        return (
+          <div key={group.id} id={`${id}-${group.id}`} className="ref-term-group">
+            {grouped ? <h3>{say(group.label)}</h3> : null}
+            <ul className={grouped ? "ref-term-list nested" : "ref-term-list"}>
+              {rows.map((row) => (
+                <li key={row.name}>
+                  <span className="ref-term-name">
+                    {row.url ? (
+                      <a href={row.url} target="_blank" rel="noopener noreferrer" className={markClass(row)}
+                        title={markTitle(row) ? say(markTitle(row)!) : undefined}>{row.name}</a>
+                    ) : <span className={markClass(row)}>{row.name}</span>}
+                  </span>
+                  {say([": ", "："])}
+                  {say(row.note)}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      })}
+    </section>
+  )
+}
+
+type Momentum = Pick<ToolRow, "lowUse" | "aiReplaceable" | "aiNative" | "rising">
 const LOW_USE: Text = ["definitely past its peak", "確定過氣了"]
 const AI_REPLACEABLE: Text = ["unrelated to AI and on the way down", "和 AI 無關，也在走下坡"]
 const AI_NATIVE: Text = ["AI-native, works very well with AI", "AI 原生，和 AI 很搭"]
@@ -156,14 +237,14 @@ const LEGEND: readonly (readonly [string, Text, Text])[] = [
   ["ai-replaceable", ["Light yellow", "淡黃色"], AI_REPLACEABLE],
   ["low-use", ["Gray", "灰色"], LOW_USE],
 ]
-// One color per tool. Gray wins over light yellow; light red wins over blue.
-const markClass = (tool: ToolRow) =>
-  tool.lowUse ? "low-use" : tool.aiReplaceable ? "ai-replaceable" : tool.rising ? "rising" : tool.aiNative ? "ai-native" : undefined
-const markTitle = (tool: ToolRow) =>
-  tool.lowUse ? LOW_USE : tool.aiReplaceable ? AI_REPLACEABLE : tool.rising ? RISING : tool.aiNative ? AI_NATIVE : undefined
-// Order within a group: light red (rising), blue (AI-native), plain, light yellow (AI-replaceable), gray (low-use).
-const rank = (tool: ToolRow) =>
-  tool.lowUse ? 4 : tool.aiReplaceable ? 3 : tool.rising ? 0 : tool.aiNative ? 1 : 2
+// One color per item. Gray wins over light yellow; light red wins over blue.
+const markClass = (item: Momentum) =>
+  item.lowUse ? "low-use" : item.aiReplaceable ? "ai-replaceable" : item.rising ? "rising" : item.aiNative ? "ai-native" : undefined
+const markTitle = (item: Momentum) =>
+  item.lowUse ? LOW_USE : item.aiReplaceable ? AI_REPLACEABLE : item.rising ? RISING : item.aiNative ? AI_NATIVE : undefined
+// Order within a group: light red (rising), blue (AI-native), plain, light yellow (ai-replaceable), gray (low-use).
+const rank = (item: Momentum) =>
+  item.lowUse ? 4 : item.aiReplaceable ? 3 : item.rising ? 0 : item.aiNative ? 1 : 2
 
 // Tools as a pipeline: each group is a stop on a vertical line, in the order work flows, with the
 // tool names run together as one line. Numbered stops repeat the rail's numbers.
