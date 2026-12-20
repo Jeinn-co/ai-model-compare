@@ -229,6 +229,5 @@
   "view_engineering_intro": "設計原則、架構風格、設計模式與分散式系統模式，加上 LLM 應用模式、開發慣例、經典書籍、架構選型對照與常見專業認證，附官方或參考資料連結。",
   "ref_tool_count": "{{count}} 個工具",
   "ref_item_count": "{{count}} 項",
-  "more_models": "更多模型",
   "scroll_to_top": "回到頂部"
 }

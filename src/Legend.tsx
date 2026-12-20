@@ -38,7 +38,7 @@ function modelsOf(rows: Row[], provider: ProviderId) {
 }
 
 export default function Legend({ t, rows, previous, hiddenProviders, hiddenModels, onToggleProvider, onSetModels }: Props) {
-  const [open, setOpen] = useState<ProviderId | "more" | null>(null)
+  const [open, setOpen] = useState<ProviderId | null>(null)
   const menuRef = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
@@ -75,13 +75,9 @@ export default function Legend({ t, rows, previous, hiddenProviders, hiddenModel
     }
   }, [open])
 
-  const extendedAvailable = PROVIDERS.filter((provider) => provider.extended && modelsOf(rows, provider.id).length > 0)
-  const extendedEnabled = extendedAvailable.filter((provider) => !hiddenProviders.has(provider.id)).length
-  const shownProviders = PROVIDERS.filter((provider) => !provider.extended || !hiddenProviders.has(provider.id))
-
   return (
     <div className="legend" role="group" aria-label={t("visible_providers")}>
-      {shownProviders.map((provider) => {
+      {PROVIDERS.map((provider) => {
         const models = modelsOf(rows, provider.id)
         if (models.length === 0) return null
         const total = models.reduce((sum, item) => sum + item.points, 0)
@@ -179,41 +175,6 @@ export default function Legend({ t, rows, previous, hiddenProviders, hiddenModel
           </div>
         )
       })}
-      {extendedAvailable.length > 0 ? (
-        <div className={open === "more" ? "chip-group open" : "chip-group"}>
-          <button
-            type="button"
-            className={extendedEnabled > 0 ? "chip" : "chip off"}
-            aria-haspopup="true"
-            aria-expanded={open === "more"}
-            aria-controls="models-more"
-            onClick={() => setOpen(open === "more" ? null : "more")}
-          >
-            {t("more_models")}
-            {extendedEnabled > 0 ? <span className="count">{`${extendedEnabled}/${extendedAvailable.length}`}</span> : null}
-            <span aria-hidden="true"> ▾</span>
-          </button>
-          {open === "more" ? (
-            <div className="menu" id="models-more" role="group" aria-label={t("more_models")} ref={menuRef}>
-              {extendedAvailable.map((provider) => {
-                const count = modelsOf(rows, provider.id).reduce((sum, item) => sum + item.points, 0)
-                return (
-                  <label key={provider.id} className="menu-row menu-item">
-                    <input
-                      type="checkbox"
-                      checked={!hiddenProviders.has(provider.id)}
-                      onChange={() => onToggleProvider(provider.id)}
-                    />
-                    <span className="swatch" style={{ background: provider.color }} />
-                    <span className="menu-name">{provider.name}</span>
-                    <span className="count">{count}</span>
-                  </label>
-                )
-              })}
-            </div>
-          ) : null}
-        </div>
-      ) : null}
     </div>
   )
 }
