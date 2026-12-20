@@ -1,6 +1,6 @@
 import type { Translate } from "./language"
 import { useEffect, useState } from "react"
-import { providerById, type StoredProviderId } from "./bench"
+import { findProviderById, type StoredProviderId } from "./bench"
 import { comparisonRetirement } from "./model-retirements"
 
 type ArenaId = "text" | "webdev"
@@ -101,7 +101,7 @@ export default function Arena({ t }: { t: Translate }) {
                   <td className="num">{row.rank}</td>
                   <td>
                     <span className="arena-model">
-                      <span className="swatch" style={{ background: providerById(row.provider).color }} />
+                      <span className="swatch" style={{ background: findProviderById(row.provider)?.color ?? "var(--muted)" }} />
                       {row.name}
                     </span>
                   </td>

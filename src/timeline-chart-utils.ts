@@ -53,6 +53,12 @@ export function timelineColor(provider: string) {
   if (lower.includes("google") || lower === "gemini") return COLORS[2]
   if (lower.includes("meta") || lower === "muse") return COLORS[3]
   if (lower.includes("xai") || lower.includes("x.ai") || lower === "grok") return COLORS[4]
+  if (lower.includes("deepseek")) return "#4d6bfe"
+  if (lower.includes("alibaba") || lower.includes("qwen")) return "#ff6a00"
+  if (lower.includes("moonshot") || lower.includes("kimi")) return "#0ea5e9"
+  if (lower.includes("minimax")) return "#e11d48"
+  if (lower.includes("z.ai") || lower.includes("zhipu") || lower.includes("glm")) return "#0d9488"
+  if (lower.includes("mistral")) return "#f59e0b"
   let hash = 0
   for (const char of provider) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
   return COLORS[hash % COLORS.length]

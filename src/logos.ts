@@ -7,7 +7,7 @@ import metaColor from "./assets/marks/meta-color.svg"
 export type AgentMark = { src: string; adaptive?: boolean } | { d: string; viewBox?: string }
 
 // Official product marks (LobeHub Icons *-color); low-contrast marks turn white in dark theme.
-export const AGENT_MARKS: Record<ProviderId, AgentMark> = {
+export const AGENT_MARKS: Partial<Record<ProviderId, AgentMark>> = {
   claude: { src: claudeCodeColor },
   codex: { src: codexColor, adaptive: true },
   // Grok Build retained the Cursor cube: https://apps.apple.com/us/app/grok-build/id6767085653

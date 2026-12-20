@@ -187,7 +187,7 @@ export default function Guidance({ t, aaRows }: { t: Translate; aaRows: readonly
                 <tr role="row">
                   <th className="guidance-cli" scope="rowgroup" colSpan={2} role="rowheader">
                     <span className="arena-model">
-                      <Mark {...AGENT_MARKS[provider]} />
+                      {AGENT_MARKS[provider] ? <Mark {...AGENT_MARKS[provider]!} /> : null}
                       {cli.name}
                       <code className="effort-term">{cli.cli}</code>
                     </span>

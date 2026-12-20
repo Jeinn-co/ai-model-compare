@@ -1,11 +1,13 @@
 import { Suspense, lazy, useEffect, useMemo, useState } from "react"
 import {
   APP_VERSION,
+  EXTENDED_PROVIDERS,
   REPO_URL,
   SOURCES,
   SOURCE_AXES,
   Y_AXES,
   defaultTicked,
+  findProviderById,
   formatCost,
   formatLatency,
   formatSteps,
@@ -15,7 +17,6 @@ import {
   formatVerbosity,
   modelLine,
   previousGenerations,
-  providerById,
   sourceMeta,
   yValue,
   type ProviderId,
@@ -81,10 +82,10 @@ function initialYAxis(): YAxis {
 // shared by every source, so switching source keeps the same models checked; `seen` marks
 // the models already given a default, so a model that shows up later starts unticked.
 // Storage can be missing or blocked (private window, preview), so every access is guarded.
-const STORAGE_KEY = "ai-model-compare:visibility:v4"
-const PREVIOUS_KEY = "ai-model-compare:visibility:v3"
-// v2 kept ticks per source; its Artificial Analysis ticks (the default source) carry over.
-const LEGACY_KEY = "ai-model-compare:visibility:v2"
+const STORAGE_KEY = "ai-model-compare:visibility:v5"
+const PREVIOUS_KEY = "ai-model-compare:visibility:v4"
+// v3/v2 kept earlier visibility shapes; extended families always start hidden on upgrade.
+const LEGACY_KEY = "ai-model-compare:visibility:v3"
 
 type Ticks = { hidden: ReadonlySet<string>; seen: ReadonlySet<string> }
 
@@ -94,23 +95,24 @@ function loadVisibility(): { providers: ProviderId[]; ticks: Ticks } {
     const current = window.localStorage.getItem(STORAGE_KEY)
     const previous = current ?? window.localStorage.getItem(PREVIOUS_KEY)
     const data = JSON.parse(previous ?? window.localStorage.getItem(LEGACY_KEY) ?? "{}")
-    const saved = previous ? data : data.sources?.aa
-    const ticks = Array.isArray(saved?.hidden) && Array.isArray(saved?.seen)
-      ? { hidden: new Set<string>(saved.hidden), seen: new Set<string>(saved.seen) }
+    const ticks = Array.isArray(data?.hidden) && Array.isArray(data?.seen)
+      ? { hidden: new Set<string>(data.hidden), seen: new Set<string>(data.seen) }
       : empty
     const stored: StoredProviderId[] = Array.isArray(data.providers) ? data.providers : []
-    const providers = stored.filter((id) => id !== "cursor")
-    const grokHidden = providers.includes("grok")
-    if (current || grokHidden === stored.includes("cursor")) return { providers, ticks }
-    // Preserve the hidden side of the old two-chip selection as individual model ticks.
-    const prefix = grokHidden ? "Grok " : "Composer "
-    const hidden = [...ticks.seen].filter((model) => model.startsWith(prefix))
-    return {
-      providers: providers.filter((id) => id !== "grok"),
-      ticks: { ...ticks, hidden: new Set([...ticks.hidden, ...hidden]) },
+    const providers = stored
+      .filter((id) => id !== "cursor")
+      .map((id) => findProviderById(id)?.id)
+      .filter((id): id is ProviderId => id !== undefined)
+    // On a fresh browser or upgrade from v4/v3, start with extended families hidden.
+    if (!current) {
+      return {
+        providers: [...new Set([...providers, ...EXTENDED_PROVIDERS])],
+        ticks,
+      }
     }
+    return { providers, ticks }
   } catch {
-    return { providers: [], ticks: empty }
+    return { providers: [...EXTENDED_PROVIDERS], ticks: empty }
   }
 }
 
@@ -223,7 +225,10 @@ export default function App() {
           if (!response.ok || !body.rows?.length) throw new Error(body.error ?? String(response.status))
           const rows = body.rows
             .filter((row) => !comparisonRetirement(row.model))
-            .map((row): Row => ({ ...row, provider: providerById(row.provider).id }))
+            .flatMap((row): Row[] => {
+              const provider = findProviderById(row.provider)
+              return provider ? [{ ...row, provider: provider.id }] : []
+            })
           const next = { rows, fetchedAt: body.fetchedAt ?? null, version: body.version ?? null }
           setLoaded((current) => ({ ...current, [id]: body.changed === false && current[id] ? current[id] : next }))
           setErrors((current) => ({ ...current, [id]: undefined }))

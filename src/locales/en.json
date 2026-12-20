@@ -231,5 +231,6 @@
   "ref_tool_count_one": "{{count}} tool",
   "ref_item_count": "{{count}} items",
   "ref_item_count_one": "{{count}} item",
+  "more_models": "More models",
   "scroll_to_top": "Back to top"
 }

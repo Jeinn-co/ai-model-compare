@@ -1,9 +1,22 @@
 import { version } from "../package.json"
 import { models as geminiModels } from "../public/data/gemini-models.json"
 
-export type ProviderId = "claude" | "codex" | "grok" | "muse" | "gemini"
+export type ProviderId =
+  | "claude"
+  | "codex"
+  | "grok"
+  | "muse"
+  | "gemini"
+  | "deepseek"
+  | "qwen"
+  | "kimi"
+  | "minimax"
+  | "glm"
+  | "mistral"
 // Published snapshots and browser preferences can still contain the former Composer group.
 export type StoredProviderId = ProviderId | "cursor"
+
+export const EXTENDED_PROVIDERS: readonly ProviderId[] = ["deepseek", "qwen", "kimi", "minimax", "glm", "mistral"]
 
 export type Row = {
   rank: number
@@ -47,6 +60,7 @@ export const PROVIDERS: readonly {
   name: string
   creator: string
   color: string
+  extended?: true
 }[] = [
   // Official colours that do not clash with each other: Claude #D97757 (product and
   // company), OpenAI green #10A37F (Codex's own mark is blue-violet, which would clash),
@@ -57,6 +71,12 @@ export const PROVIDERS: readonly {
   { id: "gemini", name: "Antigravity", creator: "Google DeepMind", color: "#3186ff" },
   { id: "grok", name: "Grok Build", creator: "xAI", color: "var(--brand-grok)" },
   { id: "muse", name: "Muse Code", creator: "Meta", color: "#9553ff" },
+  { id: "deepseek", name: "DeepSeek", creator: "DeepSeek", color: "#4d6bfe", extended: true },
+  { id: "qwen", name: "Qwen", creator: "Alibaba", color: "#ff6a00", extended: true },
+  { id: "kimi", name: "Kimi", creator: "Moonshot AI", color: "#0ea5e9", extended: true },
+  { id: "minimax", name: "MiniMax", creator: "MiniMax", color: "#e11d48", extended: true },
+  { id: "glm", name: "GLM", creator: "Z.ai", color: "#0d9488", extended: true },
+  { id: "mistral", name: "Mistral", creator: "Mistral AI", color: "#f59e0b", extended: true },
 ]
 
 export function compareCreators(a: string, b: string) {
@@ -119,19 +139,48 @@ export const APP_VERSION = version
 
 export const REPO_URL = "https://github.com/Jeinn-co/ai-model-compare"
 
+export function findProviderById(id: string) {
+  return PROVIDERS.find((item) => item.id === (id === "cursor" ? "grok" : id))
+}
+
 export function providerById(id: StoredProviderId) {
-  const found = PROVIDERS.find((item) => item.id === (id === "cursor" ? "grok" : id))
+  const found = findProviderById(id)
   if (!found) throw new Error(id)
   return found
 }
 
 // A model's line and version: "GPT-6.1 Sol" -> Sol 6.1, "Opus 5.5" -> Opus 5.5,
 // "Grok 4.20 0309 v2" -> Grok 4.2, "Gemini 3.5 Flash-Lite" -> Gemini Flash-Lite 3.5,
-// "Muse Spark" -> Muse Spark 0. Versions compare as decimals, so Grok 4.20 (March)
-// sits below Grok 4.7 (September); build dates and "v2" tags are not part of the line.
+// "Qwen4 Max" -> Qwen Max 4, "DeepSeek V4.1 Flash 1214" -> DeepSeek Flash 4.1,
+// "Kimi K3.1 Pro" -> Kimi Pro 3.1, "MiniMax-M4" -> MiniMax 4, "GLM-5.4" -> GLM 5.4.
+const stripBuildDate = (text: string) =>
+  text.replace(/\s*\(\d{4}\)\s*$/g, "").replace(/(?:^|[-\s])\d{4}$/g, "").trim()
+
 export function modelLine(model: string) {
   const gpt = model.match(/^GPT-(\d+(?:\.\d+)?) (\w+)$/)
   if (gpt) return { line: gpt[2], version: parseFloat(gpt[1]) }
+  const qwen = model.match(/^Qwen(\d+(?:\.\d+)?)[-\s]+(.+)$/i)
+  if (qwen) return { line: `Qwen ${stripBuildDate(qwen[2])}`.trim(), version: parseFloat(qwen[1]) }
+  const deepseek = model.match(/^DeepSeek\s+V(\d+(?:\.\d+)?)(?:[-\s]+(.+))?$/i)
+  if (deepseek) {
+    const rest = deepseek[2] ? stripBuildDate(deepseek[2]) : ""
+    return { line: rest ? `DeepSeek ${rest}` : "DeepSeek", version: parseFloat(deepseek[1]) }
+  }
+  const kimi = model.match(/^Kimi\s+K(\d+(?:\.\d+)?)(?:[-\s]+(.+))?$/i)
+  if (kimi) {
+    const rest = kimi[2] ? stripBuildDate(kimi[2]) : ""
+    return { line: rest ? `Kimi ${rest}` : "Kimi", version: parseFloat(kimi[1]) }
+  }
+  const minimax = model.match(/^MiniMax[-\s]+M(\d+(?:\.\d+)?)(?:[-\s]+(.+))?$/i)
+  if (minimax) {
+    const rest = minimax[2] ? stripBuildDate(minimax[2]) : ""
+    return { line: rest ? `MiniMax ${rest}` : "MiniMax", version: parseFloat(minimax[1]) }
+  }
+  const glm = model.match(/^GLM[-\s]+(\d+(?:\.\d+)?)(?:[-\s]+(.+))?$/i)
+  if (glm) {
+    const rest = glm[2] ? stripBuildDate(glm[2]) : ""
+    return { line: rest ? `GLM ${rest}` : "GLM", version: parseFloat(glm[1]) }
+  }
   const tokens = model.split(/\s+/)
   const at = tokens.findIndex((token) => /^\d+(?:\.\d+)?$/.test(token))
   const version = at >= 0 ? parseFloat(tokens[at]) : 0
@@ -276,6 +325,12 @@ const LINE_ORDER = [
   "Muse Wonder", "Muse Spark", "Muse Spark Open", "Muse Glimmer", "Muse Ember",
   ...GEMINI_LINES,
   "Composer",
+  "DeepSeek Pro", "DeepSeek Flash", "DeepSeek",
+  "Qwen Max", "Qwen 35B A3B",
+  "Kimi Pro", "Kimi",
+  "MiniMax",
+  "GLM", "GLM Flash",
+  "Mistral Large", "Mistral Flash", "Mistral Nano",
 ]
 
 export const modelLineRank = (line: string) => (LINE_ORDER.includes(line) ? LINE_ORDER.indexOf(line) : LINE_ORDER.length)

@@ -10,7 +10,7 @@ import { loadTbench } from "./tbench.mjs"
 const PAGE = "https://cursor.com/cursorbench"
 const CACHE = join(dirname(fileURLToPath(import.meta.url)), "..", "data", "bench-cache.json")
 // Bump when row parsing or model selection changes, so an unchanged table is parsed again.
-const PARSER = "7"
+const PARSER = "8"
 const EFFORTS = ["Extra High", "Minimal", "Medium", "High", "Low", "Max"]
 
 function decode(value) {
@@ -40,6 +40,12 @@ export function providerOf(model) {
   if (/^(Grok|Composer) /.test(model)) return "grok"
   if (model.startsWith("Muse ")) return "muse"
   if (model.startsWith("Gemini ")) return "gemini"
+  if (/^DeepSeek\b/i.test(model)) return "deepseek"
+  if (/^Qwen/i.test(model)) return "qwen"
+  if (/^Kimi\b/i.test(model)) return "kimi"
+  if (/^MiniMax\b/i.test(model)) return "minimax"
+  if (/^GLM[-\s]/i.test(model)) return "glm"
+  if (/^Mistral\b/i.test(model)) return "mistral"
   return null
 }
 

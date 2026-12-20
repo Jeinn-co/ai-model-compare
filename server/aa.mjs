@@ -7,7 +7,7 @@ import { providerOf, shownModels } from "./bench.mjs"
 const BASE = "https://artificialanalysis.ai/models/releases"
 const CACHE = join(dirname(fileURLToPath(import.meta.url)), "..", "data", "aa-cache.json")
 // AA pages are large and slow; reuse a fetch for this long before asking again.
-const PARSER_VERSION = 3
+const PARSER_VERSION = 4
 const TTL_MS = 6 * 60 * 60 * 1000
 const EFFORT_BY_LEVEL = { 10: "Minimal", 20: "Low", 30: "Medium", 40: "High", 50: "Extra High", 60: "Max" }
 
