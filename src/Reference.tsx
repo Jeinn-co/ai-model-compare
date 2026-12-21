@@ -109,8 +109,7 @@ export default function ReferencePage({ t, pageId }: { t: Translate; pageId: Ref
           note={section.note ? say(section.note) : undefined} items={section.items} />
       ) : (
         <TermList key={section.id} t={t} id={anchor(section)} title={say(section.title)}
-          note={section.note ? say(section.note) : undefined}
-          source={section.source ? { label: say(section.source.label), url: section.source.url } : undefined} groups={section.groups} />
+          note={section.note ? say(section.note) : undefined} groups={section.groups} />
       ))}
     </div>
   )
@@ -191,11 +190,11 @@ function ComparisonList({ t, id, title, note, items }: { t: Translate; id: strin
 }
 
 // Terms as a plain list, one per line: the name, then what it means.
-function TermList({ t, id, title, note, source, groups }: { t: Translate; id: string; title: string; note?: string; source?: { label: string; url: string }; groups: readonly TermGroup[] }) {
+function TermList({ t, id, title, note, groups }: { t: Translate; id: string; title: string; note?: string; groups: readonly TermGroup[] }) {
   const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
   const titleId = `${id}-title`
   // A section with one group needs no group heading: the section title already names it.
-  const grouped = groups.length > 1
+  const grouped = groups.length > 1 || groups.some((group) => group.source)
   const colored = groups.some((group) => group.rows.some((row) => markClass(row) !== undefined))
   return (
     <section className="arena guidance" aria-labelledby={titleId}>
@@ -210,26 +209,27 @@ function TermList({ t, id, title, note, source, groups }: { t: Translate; id: st
         return (
           <div key={group.id} id={`${id}-${group.id}`} className="ref-term-group">
             {grouped ? <h3>{say(group.label)}</h3> : null}
+            {group.note ? <p className="ref-stage-note">{say(group.note)}</p> : null}
             <ul className={grouped ? "ref-term-list nested" : "ref-term-list"}>
               {rows.map((row) => (
                 <li key={row.name}>
                   <span className="ref-term-name">
                     {row.url ? (
                       <a href={row.url} target="_blank" rel="noopener noreferrer" className={markClass(row)}
-                        title={markTitle(row) ? say(markTitle(row)!) : undefined}>{row.name}</a>
-                    ) : <span className={markClass(row)}>{row.name}</span>}
+                        title={markTitle(row) ? say(markTitle(row)!) : undefined}>{row.label ? say(row.label) : row.name}</a>
+                    ) : <span className={markClass(row)}>{row.label ? say(row.label) : row.name}</span>}
                   </span>
                   {say([": ", "："])}
                   {say(row.note)}
                 </li>
               ))}
             </ul>
+            {group.source ? (
+              <p className="ref-stage-note">{say(["Source: ", "出處："])}<a href={group.source.url} target="_blank" rel="noopener noreferrer">{say(group.source.label)}</a></p>
+            ) : null}
           </div>
         )
       })}
-      {source ? (
-        <p className="arena-note">{say(["Reference video: ", "參考影片："])}<a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a></p>
-      ) : null}
     </section>
   )
 }

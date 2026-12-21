@@ -9,6 +9,8 @@ import type { Openness, Text, ToolRow } from "./guidance-data"
 
 export type TermRow = {
   name: string
+  // Shown instead of name when set; name stays the stable key.
+  label?: Text
   url?: string
   note: Text
   lowUse?: true
@@ -16,7 +18,7 @@ export type TermRow = {
   aiNative?: true
   rising?: true
 }
-export type TermGroup = { id: string; label: Text; rows: readonly TermRow[] }
+export type TermGroup = { id: string; label: Text; note?: Text; source?: { label: Text; url: string }; rows: readonly TermRow[] }
 export type ToolPart = { id: string; label: Text; note?: Text; tools: readonly ToolRow[] }
 // A tool group contains either its own tools or named parts of the same stage or topic.
 export type ToolGroup = { id: string; label: Text; note?: Text } & ({ tools: readonly ToolRow[] } | { parts: readonly ToolPart[] })
@@ -33,7 +35,7 @@ export type ComparisonItem = {
   verdict: readonly Text[]
 }
 export type RefSection =
-  | { kind: "terms"; id: string; title: Text; note?: Text; source?: { label: Text; url: string }; groups: readonly TermGroup[] }
+  | { kind: "terms"; id: string; title: Text; note?: Text; groups: readonly TermGroup[] }
   | { kind: "tools"; id: string; title: Text; note?: Text; groups: readonly ToolGroup[] }
   | { kind: "comparisons"; id: string; title: Text; note?: Text; items: readonly ComparisonItem[] }
 export type RefPageId = "agents" | "devops" | "security" | "engineering"
@@ -42,6 +44,7 @@ export type RefPageId = "agents" | "devops" | "security" | "engineering"
 export type RefPage = { id: RefPageId; rail?: { section: string }; mapLabel: Text; sections: readonly RefSection[] }
 
 const term = (name: string, url: string | undefined, en: string, zh: string): TermRow => ({ name, url, note: [en, zh] })
+const termL = (name: Text, url: string | undefined, en: string, zh: string): TermRow => ({ name: name[0], label: name, url, note: [en, zh] })
 const tool = (name: string, owner: string, url: string, openness: Openness, en: string, zh: string): ToolRow => ({ name, owner, url, openness, note: [en, zh] })
 // Definitely past its peak: listed so readers recognize it, shown in gray.
 const lowUse = <T extends ToolRow | TermRow>(row: T): T => ({ ...row, lowUse: true })
@@ -2168,24 +2171,6 @@ export const AGENTS_PAGE: RefPage = {
         term("pass@k and pass^k", "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents", "pass@k is the chance at least one of k tries succeeds; pass^k is the chance all k succeed, which is what a production agent needs", "pass@k 是 k 次嘗試至少成功一次的機率；pass^k 是 k 次全部成功的機率，正式環境的代理要看的是後者"),
       ] },
     ] },
-    { kind: "terms", id: "ten-changes", title: ["10 changes inside companies (Nate B Jones)", "企業內部的 10 個變化（Nate B Jones）"], note: ["From \"How To Survive The Next Year Of AI At Work\" (2026-12-01), drawn from hundreds of hours of his notes on conversations inside companies. US companies blamed AI for more than 121,000 announced job cuts through October, yet the bigger change is quieter: the first draft gets cheap, while deciding, handling exceptions, running agents and owning the result grow.", "出自〈How To Survive The Next Year Of AI At Work〉（2026-12-01），整理自他數百小時的企業內部對話筆記。美國企業截至 10 月把超過 12.1 萬個裁員歸因於 AI，但更大的變化更安靜：初稿變便宜，判斷、處理例外、讓代理持續運作與為結果負責的份量變重。"], source: { label: ["Nate B Jones, How To Survive The Next Year Of AI At Work. 10 Changes I'm Seeing Inside Companies (YouTube, 2026-12-01)", "Nate B Jones〈How To Survive The Next Year Of AI At Work. 10 Changes I'm Seeing Inside Companies〉（YouTube，2026-12-01）"], url: "https://www.youtube.com/watch?v=GHqxg1NWgZE" }, groups: [
-      { id: "reshaped", label: ["Work being reshaped", "工作與流程的結構重塑"], rows: [
-        term("1. Jobs disappear before anyone applies", undefined, "Deferred hiring: a founder's plan went from one hire to zero because AI took the information-gathering layer. What still blocks automation is high-quality judgment, so show what an AI research summary missed and why it matters", "延後招聘：創辦人的招募計畫從 1 人變 0 人，因為資訊收集這一層交給了 AI。卡住全面自動化的是高品質判斷，所以要能指出 AI 研究摘要漏了什麼、為何重要"),
-        term("2. Using AI won't protect a reassignable job", undefined, "A virtual assistant already using Perplexity was still let go because an agent could cover enough of her work. Value moves to half-formed requests, spotting problems early and owning exceptions; getting agents through real edge cases is taking thousands of engineers", "已在用 Perplexity 的虛擬助理仍被解約，因為代理能接手夠多工作。價值轉到接住模糊需求、提早發現問題與扛下例外；讓代理處理真實的邊緣案例，正耗掉上千名工程師"),
-        term("3. AI experience means different things at different companies", undefined, "In Ramp's October data, the median company spent about $16 per employee per month on AI; the top 1% spent a median above $10,000. Same title, very different expectations, so learn how the target team already uses AI", "Ramp 10 月數據：中位數企業每位員工每月 AI 支出約 16 美元，前 1% 的中位數超過 1 萬美元。同職稱、期待天差地遠，要先弄清目標團隊怎麼用 AI"),
-      ] },
-      { id: "growing", label: ["Where the work is growing", "需求正在成長的領域"], rows: [
-        term("4. Multi-agent systems create infrastructure engineering work", undefined, "At 100x or 10,000x agents: which agent may change a customer record or commit code, what happens in a race condition, can you find a misbehaving agent and stop it, can you recover a process that failed halfway. Permissions, data, security and load must treat agents as first-class citizens", "代理放大到百倍、萬倍時：哪個代理能改客戶資料或提交程式碼、競態條件怎麼辦、能否找到做錯事的代理並停下它、流程中途失敗能否復原。權限、資料、資安與負載都要把代理當一等公民重新設計"),
-        term("5. Product teams need faster decisions", undefined, "Engineers can build fast, but humans still cannot agree on vague asks like add an agent. Push requests down to the flow: what changes, the business need, how it works in code and what is out of scope; that matters more than vibe coding", "工程做得很快，卡在人對「加個代理」這類模糊需求對不齊。要把需求壓到具體流程：改什麼、商業需求、程式怎麼做、哪些不做；這比 vibe coding 重要"),
-        term("6. Domain experience can qualify you for an AI job", undefined, "Legal engineers bridged lawyers and engineers at a legal AI company. Hot areas sit outside coding where good results are verifiable, such as legal, health and customer service, and as post-training and harnesses get cheaper these roles spread beyond Silicon Valley", "法律 AI 公司的法律工程師在律師與工程師之間轉譯。熱門領域在寫程式以外、好壞可驗證的地方，如法律、醫療與客服；後訓練與 harness 變便宜後，這類職位會擴散到矽谷以外"),
-        term("7. Maintaining agents can outgrow building them", undefined, "He has heard of plans for a million agents in a medium-sized company in 2027. A retailer's agent merged product size pages, then nobody could say whether it was their agent; tracing such changes and keeping systems reliable is growing work", "他聽過 2027 年中型公司要部署一百萬個代理的規劃。零售商的代理合併了商品尺寸頁，事後沒人答得出「是不是你的代理改的」；追蹤這類變更、維持系統可靠是正在變大的工作"),
-      ] },
-      { id: "talent", label: ["Hiring bar rewritten", "面試與人才門檻重寫"], rows: [
-        term("8. Prepare to interview with and without AI", undefined, "Live interviews often need explicit permission to use AI, while Canva runs an AI-assisted engineering assessment. Either way, direct the model and explain the trade-offs without leaning on AI", "現場面試常需明確許可才能用 AI，Canva 則有 AI 輔助的工程評測。無論哪種，都要能指揮模型，並在不靠 AI 的情況下講清取捨"),
-        term("9. Juniors who use AI to investigate", undefined, "Some teams now prefer juniors who ask better questions and try more; the implicit ask is to help the team change how it works. Other companies lean toward seniors", "部分團隊偏好提問好、願意嘗試的新人，隱性期待是幫團隊改變工作方式；也有公司反過來偏重資深"),
-        term("10. Seniors have to show what their experience adds", undefined, "AI use is table stakes. Seniors are hired for leverage: bringing clarity to agents, people and projects, and owning, often defining, the ROI of an AI rollout", "會用 AI 只是基本。資深人才的價值在槓桿：為代理、團隊與專案帶來清晰度，並為 AI 導入的 ROI 負責，常常還要自己定義它"),
-      ] },
-    ] },
     { kind: "tools", id: "tools", title: ["Tools", "工具"], note: ["Frameworks to write agents, then the infrastructure that routes, runs, isolates, remembers, authorizes and observes them.", "先是撰寫代理的框架，再是負責路由、執行、隔離、記憶、授權與觀測的基礎架構。"], groups: [
       { id: "agent-frameworks", label: ["Agent frameworks", "AI 代理框架"], tools: [
         aiNative(tool("LangGraph", "LangChain", "https://github.com/langchain-ai/langgraph", "open", "Agents as stateful graphs with checkpoints, human-in-the-loop and durable runs; the most used agent runtime", "以有狀態圖建構代理，支援檢查點、人工介入與持久執行；使用最廣的代理執行框架")),
@@ -2317,6 +2302,20 @@ export const AGENTS_PAGE: RefPage = {
           ["Use a microVM for code from users or the open web; a hardened container is enough for your own trusted tools.", "執行使用者或網路來源的程式碼用 microVM；只跑自家可信工具時，強化過的容器就夠了。"],
         ],
       },
+    ] },
+    { kind: "terms", id: "references", title: ["Other references", "其它參考"], note: ["Talks and write-ups worth knowing, each summarized with its source", "值得一看的演講與文章，各附重點與出處"], groups: [
+      { id: "ten-changes", label: ["10 changes inside companies", "企業內部的 10 個變化"], note: ["From \"How To Survive The Next Year Of AI At Work\" (2026-12-01), drawn from hundreds of hours of his notes on conversations inside companies. US companies blamed AI for more than 121,000 announced job cuts through October, yet the bigger change is quieter: the first draft gets cheap, while deciding, handling exceptions, running agents and owning the result grow.", "出自〈How To Survive The Next Year Of AI At Work〉（2026-12-01），整理自他數百小時的企業內部對話筆記。美國企業截至 10 月把超過 12.1 萬個已宣布的裁員歸因於 AI，但更大的變化更安靜：初稿變便宜，判斷、處理例外、讓代理持續運作與為結果負責的份量變重。"], source: { label: ["Nate B Jones, How To Survive The Next Year Of AI At Work. 10 Changes I'm Seeing Inside Companies (YouTube, 2026-12-01)", "Nate B Jones〈How To Survive The Next Year Of AI At Work. 10 Changes I'm Seeing Inside Companies〉（YouTube，2026-12-01）"], url: "https://www.youtube.com/watch?v=GHqxg1NWgZE" }, rows: [
+        termL(["1. Jobs disappear before anyone applies", "1. 職缺在開放前就消失"], undefined, "Deferred hiring: a founder's plan went from one hire to zero because AI took the information-gathering layer. What stops him automating more is high-quality judgment, so show what an AI research summary missed and why it matters", "延後招聘：創辦人的招募計畫從 1 人變 0 人，因為資訊收集這一層交給了 AI。限制他進一步自動化的是高品質判斷，所以要能指出 AI 研究摘要漏了什麼、為何重要"),
+        termL(["2. Using AI won't protect a reassignable job", "2. 會用 AI 保不住可被取代的工作"], undefined, "A virtual assistant already using Perplexity was given 30 days' notice because her employer believed an agent could handle enough of the work. Value moves to half-formed requests, spotting problems early and owning exceptions; getting agents through real edge cases is taking thousands of engineers", "已在用 Perplexity 的虛擬助理仍收到 30 天解約通知，因為雇主認為代理能接手夠多工作。價值轉到接住模糊需求、提早發現問題與扛下例外；讓代理處理真實的邊緣案例，正耗掉上千名工程師"),
+        termL(["3. AI experience means different things at different companies", "3. AI 經驗在不同公司意義不同"], undefined, "In Ramp's October data, the median company paying for AI spent about $16 per employee per month; among the top 1% of spenders the median was above $10,000. Same title, very different expectations, so learn how the target team already uses AI", "Ramp 10 月數據：有付費用 AI 的企業，中位數每位員工每月約 16 美元；支出前 1% 的企業，中位數超過 1 萬美元。同職稱、期待天差地遠，要先弄清目標團隊怎麼用 AI"),
+        termL(["4. Multi-agent systems create infrastructure engineering work", "4. 多代理系統帶來基礎架構工程"], undefined, "At 100x or 10,000x agents: which agent may change a customer record or commit code, what happens in a race condition, can you find a misbehaving agent and stop it, can you recover a process that failed halfway. Permissions, data, security and load must treat agents as first-class citizens", "代理放大到百倍、萬倍時：哪個代理能改客戶資料或提交程式碼、競態條件怎麼辦、能否找到做錯事的代理並停下它、流程中途失敗能否復原。權限、資料、資安與負載都要把代理當一等公民重新設計"),
+        termL(["5. Product teams need faster decisions", "5. 產品團隊要更快做決定"], undefined, "Engineers can build fast, but humans still cannot agree on vague asks like add an agent. Push requests down to the flow: what changes, the business need, how it works in code and what is out of scope; that matters more than vibe coding", "工程做得很快，卡在人對「加個代理」這類模糊需求對不齊。要把需求壓到具體流程：改什麼、商業需求、程式怎麼做、哪些不做；這比 vibe coding 重要"),
+        termL(["6. Domain experience can qualify you for an AI job", "6. 領域經驗也能換到 AI 職位"], undefined, "Legal engineers bridged lawyers and engineers at a legal AI company. Hot areas sit outside coding where good results are verifiable, such as legal, some health work and customer service, and as post-training and harnesses get cheaper these roles spread beyond Silicon Valley", "法律 AI 公司的法律工程師在律師與工程師之間轉譯。熱門領域在寫程式以外、好壞可驗證的地方，如法律、部分醫療場景與客服；後訓練與 harness 變便宜後，這類職位會擴散到矽谷以外"),
+        termL(["7. Maintaining agents can outgrow building them", "7. 維運代理可能比打造更費工"], undefined, "He has heard of plans for a million agents in a medium-sized company in 2027. A retailer's agent merged product size pages, then people asked whether it was their agent, and expanding into another country made the person responsible harder to find; tracing such changes and keeping systems reliable is growing work", "他聽過 2027 年中型公司要部署一百萬個代理的規劃。零售商的代理合併了商品尺寸頁，隨後有人問「是不是你的代理改的」，跨國擴張後資料更不一致，負責人更難找；追蹤這類變更、維持系統可靠是正在變大的工作"),
+        termL(["8. Prepare to interview with and without AI", "8. 準備有 AI 與沒 AI 的面試"], undefined, "Live interviews need explicit permission to use AI, while Canva runs an AI-assisted engineering assessment. Either way, direct the model and explain the trade-offs without leaning on AI", "現場面試需明確許可才能用 AI，Canva 則有 AI 輔助的工程評測。無論哪種，都要能指揮模型，並在不靠 AI 的情況下講清取捨"),
+        termL(["9. Juniors who use AI to investigate", "9. 用 AI 追根究柢的新人"], undefined, "Some teams now prefer juniors who ask better questions and try more; the implicit ask is to help the team change how it works. Other companies lean toward seniors", "部分團隊偏好提問好、願意嘗試的新人，隱性期待是幫團隊改變工作方式；也有公司反過來偏重資深"),
+        termL(["10. Seniors have to show what their experience adds", "10. 資深人才要證明經驗的槓桿"], undefined, "AI use is table stakes. Seniors are hired for leverage: bringing clarity to agents, people and projects, and owning, often defining, the ROI of an AI rollout", "會用 AI 只是基本。資深人才的價值在槓桿：為代理、團隊與專案帶來清晰度，並為 AI 導入的 ROI 負責，常常還要自己定義它"),
+      ] },
     ] },
   ],
 }
