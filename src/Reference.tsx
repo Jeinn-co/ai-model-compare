@@ -109,7 +109,8 @@ export default function ReferencePage({ t, pageId }: { t: Translate; pageId: Ref
           note={section.note ? say(section.note) : undefined} items={section.items} />
       ) : (
         <TermList key={section.id} t={t} id={anchor(section)} title={say(section.title)}
-          note={section.note ? say(section.note) : undefined} groups={section.groups} />
+          note={section.note ? say(section.note) : undefined}
+          source={section.source ? { label: say(section.source.label), url: section.source.url } : undefined} groups={section.groups} />
       ))}
     </div>
   )
@@ -190,7 +191,7 @@ function ComparisonList({ t, id, title, note, items }: { t: Translate; id: strin
 }
 
 // Terms as a plain list, one per line: the name, then what it means.
-function TermList({ t, id, title, note, groups }: { t: Translate; id: string; title: string; note?: string; groups: readonly TermGroup[] }) {
+function TermList({ t, id, title, note, source, groups }: { t: Translate; id: string; title: string; note?: string; source?: { label: string; url: string }; groups: readonly TermGroup[] }) {
   const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
   const titleId = `${id}-title`
   // A section with one group needs no group heading: the section title already names it.
@@ -226,6 +227,9 @@ function TermList({ t, id, title, note, groups }: { t: Translate; id: string; ti
           </div>
         )
       })}
+      {source ? (
+        <p className="arena-note">{say(["Reference video: ", "參考影片："])}<a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a></p>
+      ) : null}
     </section>
   )
 }
