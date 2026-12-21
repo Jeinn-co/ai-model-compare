@@ -4,7 +4,7 @@ A small chart of **score vs. cost per task** for coding AI models, from the [Art
 
 **Live:** https://jeinn-co.github.io/ai-model-compare/ (every source checked every 8 hours; data published only when it changes)
 
-The top navigation switches between **Performance & cost** (the existing charts), **Release trends** (`?view=timeline`) and three reference pages: **DevOps/SRE** (`?view=devops`), **Security** (`?view=security`) and **Software engineering** (`?view=engineering`), described under [Reference pages](#reference-pages). Release trends fixes the X axis to each model's release date. Its Y axis switches between General ECI scores and standard API prices in USD per million tokens (`?view=timeline&metric=cost`). Each price line connects Input and Output; the marked middle point is their arithmetic mean, `(Input + Output) / 2`, using a linear axis. This is an equal-token price comparison, separate from the per-task costs in the existing view.
+The top navigation switches between **Performance & cost** (the existing charts), **Release trends** (`?view=timeline`) and four reference pages: **Multi-agent infrastructure** (`?view=agents`), the main one, then **DevOps/SRE** (`?view=devops`), **Security** (`?view=security`) and **Software engineering** (`?view=engineering`) as background, described under [Reference pages](#reference-pages). Release trends fixes the X axis to each model's release date. Its Y axis switches between General ECI scores and standard API prices in USD per million tokens (`?view=timeline&metric=cost`). Each price line connects Input and Output; the marked middle point is their arithmetic mean, `(Input + Output) / 2`, using a linear axis. This is an equal-token price comparison, separate from the per-task costs in the existing view.
 
 **Release-trend interaction:** hover anywhere along a model's price line to reveal all three horizontal dashed guides. The nearest Input, Mean or Output tick and its guide/value are black; the other two are grey. Prices appear outside the Y axis and the full release date appears below the X axis. A shaded region runs from the Y axis to the model's line, fading downward from 0.1 opacity at the highest price to 0 at the lowest. ECI mode shows a single score point and its axis guides. Clicking a model pins its details; keyboard focus also exposes its values.
 
@@ -77,7 +77,11 @@ AA lists GPT-6.1 Sol, GPT-6 Sol, GPT-6 Astra and GPT-6 Luna, which CursorBench d
 
 ## Reference pages
 
-The DevOps/SRE, Security and Software engineering pages are curated, bilingual references: core concepts first, then tools grouped by the stage or topic they serve. Each page keeps to the classics, the must-knows and the frontier that has already arrived, including AI. Software engineering covers the front end in the most depth.
+The reference pages are curated, bilingual references. Each opens with an overview: what the field is, where it is heading, how to approach it, its risks and its open debates. Core concepts follow, then tools grouped by the stage or topic they serve. Each page keeps to the classics, the must-knows and the frontier that has already arrived, including AI.
+
+Multi-agent infrastructure (infrastructure engineering for multi-agent systems, 多代理系統的基礎架構工程) is the main page. It covers orchestration patterns, protocols (MCP, A2A, AG-UI), durable execution, sandboxes, memory, agent identity and observability, then the tools for each: agent frameworks, AI and agent gateways, durable runtimes and managed agent platforms, sandboxes, memory layers, identity and agent observability. It closes with two comparisons: orchestrator–workers vs handoffs, and container vs microVM sandboxes. Agent-specific entries live only here, not on the other pages.
+
+DevOps/SRE, Security and Software engineering are the background. Software engineering covers the front end in the most depth.
 
 Each tool shows its owner, whether it is open source, partly open or closed, and a one-line note (also shown on hover). One colour marks where it is heading:
 
@@ -99,11 +103,11 @@ A tool gets one colour only: red wins over blue and grey wins over yellow. Each 
 - A tool's country of origin or source of capital does not count against it.
 - Owners are the GitHub profile or organization behind an open-source repo, and the company for a closed product. Acquisitions go in the note.
 
-All three pages live in [src/reference-data.ts](src/reference-data.ts) as `[English, Traditional Chinese]` pairs and render through [src/Reference.tsx](src/Reference.tsx).
+All four pages live in [src/reference-data.ts](src/reference-data.ts) as `[English, Traditional Chinese]` pairs and render through [src/Reference.tsx](src/Reference.tsx).
 
 Additional standalone comparison notes:
 
-- [docs/supabase-vs-neon.md](docs/supabase-vs-neon.md) — Supabase vs Neon positioning, architecture, Next.js integration, and selection guide.
+- [docs/supabase-vs-neon.md](docs/supabase-vs-neon.md) — Supabase vs Neon as full Postgres backends: services, branching, realtime, functions, regions and a selection guide (checked 2026-12-22).
 
 ## Quick start
 

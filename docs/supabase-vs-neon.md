@@ -1,56 +1,49 @@
-# Supabase vs Neon：架構對比、ORM 資料流與部署拓撲
+# Supabase vs Neon
 
-兩者底層皆為 **PostgreSQL**，但產品邊界不同：**Supabase 是 BaaS 後端全家桶，Neon 是純 Serverless PostgreSQL 資料庫引擎。**
+兩者現在都是完整的 PostgreSQL 後端，具備登入、儲存、即時與函式。差異已從「做多少」轉為「怎麼做」：Supabase 是提供專屬運算資源的成熟平台；Neon 走 Serverless 路線，後端可分支、閒置可縮到零，但後端服務都還很新。
 
-## 快速對照表
+資料查證日期：2026-12-22。
+
+## 對照表
 
 | 比較維度 | Supabase | Neon |
 | :--- | :--- | :--- |
-| **核心定位** | 開源版 Firebase（PostgreSQL＋整合式 BaaS 平台） | 資料庫優先的 Serverless PostgreSQL（2025 年併入 Databricks） |
-| **內建周邊服務** | Auth、Storage、Realtime、Edge Functions、自動生成 REST 與 GraphQL API | 以資料庫為核心，另提供選配 **Neon Auth** 與 **Data API（PostgREST＋RLS）**；不含 Storage、Realtime 與 Edge Functions |
-| **底層架構** | 常駐託管實例模式 | 計算（標準 Postgres）與儲存（Rust Pageserver＋物件儲存）分離 |
-| **計費與分支** | 常駐運算計費、無冷啟動延遲（免費版長期閒置整台休眠）；亦支援 **Database Branching** | 支援 **Scale-to-zero**（閒置不計運算費）＋秒開 **Copy-on-write Branching** |
-| **ORM 與權限控管** | **雙軌制**：前端 SDK 走 Auto API＋RLS，或後端 ORM 直連（高權限角色會繞過 RLS，授權須由後端自行把關） | **後端 ORM 為主**：Next.js 後端經 Drizzle／Prisma＋Serverless 驅動連入；亦可選用 Data API＋Neon Auth |
-| **架構耦合度** | 較高（綁定平台 SDK 與生態），MVP 上線最快 | 較低（Auth、Storage 與部署平台皆可自由替換） |
+| 核心定位 | 開源的 Postgres 開發平台，最早的「Postgres 版 Firebase」；成熟、獨立營運 | 以 Lakebase Postgres 為核心、為應用與代理設計的 Serverless 後端；2025 年起屬於 Databricks |
+| 後端服務 | Auth、Storage、Realtime、Edge Functions、Data API（REST 與 GraphQL）、Queues 與 Cron | Managed Better Auth、Data API、相容 S3 的 Object Storage、Functions、Realtime 與 AI Gateway，全部在一個 `neon.ts` 宣告 |
+| 運算與儲存 | 每個專案預設一個主要 Postgres，付費方案可用唯讀副本。免費專案低活動量持續 7 天後暫停。OrioleDB 公開測試中。Multigres 私有 alpha 提供三節點高可用、自動容錯切換與連線池，分片仍在規劃中 | 運算與持久儲存分離，閒置時可縮到零，重啟也不會遺失資料 |
+| 分支 | 每個分支是一個新資料庫，帶 schema，可加入種子資料，也可不接 Git。預設不含正式資料；有 PITR 加購功能時，可在 Dashboard 選擇 Include data 複製正式資料 | 預設以 copy-on-write 分叉 Postgres 資料與 Object Storage，也支援僅含 schema 的資料庫分支。每個分支在自己的網址執行獨立 Functions，並擁有獨立 Auth 環境 |
+| 即時 | 已正式推出：透過 WebSocket 提供資料庫變更、廣播與在線狀態（Multigres alpha 尚不支援） | 四個支援的 AWS 區域測試中：支援唯讀且結果具確定性的即時 SELECT 查詢（含 join 與彙總），不支援 `now()`、`gen_random_uuid()` 等函式，需為整個專案啟用邏輯複寫 |
+| 函式 | 以 Deno 執行的 Edge Functions，短時執行、靠近使用者 | 長時間執行的 Node.js 24 或 Python 3.14 函式，與資料同區，支援 WebSocket 與 SSE。首位元組回應時間、串流心跳間隔及 `waitUntil` 各有 15 分鐘上限 |
+| 成熟度與區域 | 核心服務成熟，託管區域皆有提供，核心後端服務可用 Docker 自架。託管分支、Management API 與託管備份屬於雲端平台功能，自架版本不提供 | Object Storage、Functions 與 AI Gateway 只在四個 AWS 區域提供（含新加坡）；Realtime 測試期間免費 |
+| 後端 ORM | Drizzle 或 Prisma 直連或經 Supavisor。資料表擁有者（如 `postgres`）及具 `BYPASSRLS` 權限的角色（如 `service_role`）預設繞過 RLS。授權取決於資料庫角色，繞過 RLS 時須由後端把關 | Drizzle 或 Prisma 經 serverless 驅動連線，同一份程式碼在每個分支都能用。預設擁有者角色 `neondb_owner` 會繞過 RLS。授權取決於資料庫角色，繞過 RLS 時須由後端把關 |
 
----
+## 圖解
 
-## 1. 基礎定位與服務邊界對比
+![圖一：兩個完整的 Postgres 後端](../public/diagrams/neon-vs-supabase-overview.jpg)
 
-![圖一：基礎定位對比圖](../public/diagrams/neon-vs-supabase-overview.jpg)
+![圖二：分支方式對照](../public/diagrams/neon-vs-supabase-branching.jpg)
 
-- **Supabase**：開源版 Firebase（PostgreSQL + BaaS 後端全家桶），內建 Auth、Storage、Realtime、Edge Functions，以及自動生成的 REST / GraphQL API。適合想省去串接工時、快速驗證 MVP 的專案。
-- **Neon**：純 Serverless PostgreSQL 雲端資料庫（2025 年併入 Databricks），將**計算（標準 Postgres）**與**儲存（Rust 重寫的 Pageserver + 物件儲存）**分離，支援 **Scale-to-zero** 與 **Copy-on-write Branching**；不包含驗證或檔案儲存等周邊後端模組。
+![圖三：Next.js 部署方式](../public/diagrams/neon-vs-supabase-deployment.jpg)
 
----
+## 選型結論
 
-## 2. ORM 資料流向（Drizzle / Prisma）
+- 今天就需要正式等級的登入、儲存與即時，在託管區域皆可使用，或保留核心服務自架選項 → 選 Supabase。
+- 要閒置縮到零、連資料、檔案與函式一起分支的預覽環境，或與資料同區的長時間代理函式，且能接受 Realtime 仍在測試、只有四個區域 → 選 Neon。
 
-![圖二：ORM 資料流向圖](../public/diagrams/neon-vs-supabase-orm-flow.jpg)
+## 來源
 
-- **Neon 路線（標準後端單軌）**：
-  - `Next.js 後端（Server Actions / API Route）` ➔ `Drizzle / Prisma ORM`（負責型別安全、組裝 SQL、管理連線池）➔ 透過 `@neondatabase/serverless` 等 Serverless 驅動連入 `Neon PostgreSQL`。
-  - 所有資料庫存取權限與商業邏輯集中在後端程式碼內，好測試、好追蹤。
-- **Supabase 路線（雙軌制）**：
-  - **軌道 A（前端直連）**：前端透過 `Supabase Client SDK` 直走 `Auto API (PostgREST)`，由資料庫層的 **RLS（Row Level Security）** 控管權限。
-  - **軌道 B（後端 ORM）**：一樣可在 Next.js 後端掛 `Drizzle / Prisma ORM` 直連底層 `PostgreSQL`（經 Supavisor 連線池或直連字串），兩軌共享同一份資料。
-
----
-
-## 3. 完整上線部署拓撲（Vercel / Zeabur / Render）
-
-![圖三：完整上線部署拓撲圖](../public/diagrams/neon-vs-supabase-deployment.jpg)
-
-- **模組化路線（Next.js + Neon）**：
-  - 由 **Vercel / Zeabur / Render** 託管 Next.js 全端應用與 ORM。
-  - 對外各自串接 **Neon**（閒置自動 Scale-to-zero 省運算費）、第三方 **Auth**（Better Auth / Auth.js / Clerk）與 **Storage**（Cloudflare R2 / AWS S3）。
-- **全家桶路線（Next.js + Supabase）**：
-  - **Vercel / Zeabur / Render** 主要託管 Next.js 前端介面（與少量輕量 API）。
-  - 登入驗證、檔案儲存、即時訂閱、Edge Functions 與資料庫全數集中於 **Supabase 雲端平台**，帳號與維運介面最集中。
-
----
-
-## 4. 一句話選型結論
-
-- 想省事、需要現成登入與儲存全家桶 ➔ 選 **Supabase**。
-- 已有自建後端與 ORM 習慣、只需要乾淨且具備分支與按量計費特性的純 PostgreSQL ➔ 選 **Neon**。
+- Neon 後端總覽：https://neon.com/docs/get-started/backend-overview
+- Neon Realtime（beta）：https://neon.com/docs/realtime/overview
+- Neon Functions 執行限制：https://neon.com/docs/compute/functions/reference/runtime-limits
+- Neon 架構：https://neon.com/docs/introduction/architecture-overview
+- Supabase 更新紀錄：https://supabase.com/changelog
+- Supabase OrioleDB 與 Multigres：https://supabase.com/blog/select-2026-scale-without-limits
+- Supabase Multigres 私有 alpha：https://supabase.com/blog/multigres-private-alpha
+- Supabase Multigres 功能與限制：https://supabase.com/docs/guides/database/multigres
+- Supabase 免費專案暫停：https://supabase.com/docs/guides/platform/free-project-pausing
+- Supabase 唯讀副本：https://supabase.com/docs/guides/database/replication/read-replicas
+- Supabase 分支與 Include data：https://supabase.com/docs/guides/deployment/branching/dashboard
+- Neon schema-only 分支：https://neon.com/docs/changelog/2026-12-18
+- Supabase 自架：https://supabase.com/docs/guides/self-hosting
+- Supabase RLS：https://supabase.com/docs/guides/database/postgres/row-level-security
+- Neon RLS 與 Serverless Driver：https://neon.com/docs/serverless/serverless-driver-configuration

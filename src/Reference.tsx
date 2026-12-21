@@ -161,7 +161,7 @@ function ComparisonList({ t, id, title, note, items }: { t: Translate; id: strin
               </tbody>
             </table>
           </div>
-          <div className="ref-comp-diagrams">
+          {item.diagrams.length > 0 ? <div className="ref-comp-diagrams">
             {item.diagrams.map((diagram) => {
               const src = `${base}${say(diagram.image)}`
               return (
@@ -176,7 +176,7 @@ function ComparisonList({ t, id, title, note, items }: { t: Translate; id: strin
                 </figure>
               )
             })}
-          </div>
+          </div> : null}
           <div className="ref-comp-verdict">
             <strong>{say(["Selection takeaway", "一句話選型結論"])}</strong>
             <ul>

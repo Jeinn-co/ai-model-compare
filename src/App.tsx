@@ -40,13 +40,14 @@ const ReferencePage = lazy(() => import("./Reference"))
 
 type View = "compare" | "timeline" | RefPageId
 
-const VIEWS: readonly View[] = ["compare", "timeline", "devops", "security", "engineering"]
-const REF_VIEWS: readonly RefPageId[] = ["devops", "security", "engineering"]
-const VIEW_TAB = { compare: "performance_and_cost", timeline: "release_trends", devops: "view_devops", security: "view_security", engineering: "view_engineering" } as const
-const VIEW_INTRO = { devops: "view_devops_intro", security: "view_security_intro", engineering: "view_engineering_intro" } as const
+const VIEWS: readonly View[] = ["compare", "timeline", "agents", "devops", "security", "engineering"]
+const REF_VIEWS: readonly RefPageId[] = ["agents", "devops", "security", "engineering"]
+const VIEW_TAB = { compare: "performance_and_cost", timeline: "release_trends", agents: "view_agents", devops: "view_devops", security: "view_security", engineering: "view_engineering" } as const
+const VIEW_INTRO = { agents: "view_agents_intro", devops: "view_devops_intro", security: "view_security_intro", engineering: "view_engineering_intro" } as const
 const VIEW_TITLE: Record<View, string> = {
   compare: "AI Model Compare — Score vs. Cost",
   timeline: "AI Model Compare — Release trends",
+  agents: "AI Model Compare — Multi-agent infrastructure",
   devops: "AI Model Compare — DevOps / SRE",
   security: "AI Model Compare — Security",
   engineering: "AI Model Compare — Software engineering",
