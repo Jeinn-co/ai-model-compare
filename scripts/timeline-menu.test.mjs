@@ -54,8 +54,8 @@ test("release periods move a week at a time over 26 weeks and default to the las
 test("every creator keeps its known series in tier order, including unscored new models", () => {
   const expected = {
     Anthropic: ["Claude Fable", "Claude Opus", "Claude Sonnet", "Claude Haiku"],
-    "Google DeepMind": ["Gemini Carbon", "Gemini Argon", "Gemini Hydrogen", "Gemini Flash", "Gemini Flash-Lite"],
-    Meta: ["Muse Wonder", "Muse Spark", "Muse Spark Open", "Muse Ember"],
+    "Google DeepMind": ["Gemini Carbon", "Gemini Argon", "Gemini Neon", "Gemini Helium", "Gemini Hydrogen", "Gemini Flash", "Gemini Flash-Lite"],
+    Meta: ["Muse Wonder", "Muse Spark", "Muse Spark Open", "Muse Glimmer", "Muse Ember"],
     OpenAI: ["Astra", "Sol", "Terra", "Luna"],
     xAI: ["Grok"],
   }

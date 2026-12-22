@@ -30,7 +30,7 @@ test("all loaders recognize Hydrogen names; AA keeps efforts separate and reject
   const release = { slug: "gemini-4-hydrogen", model: "Gemini Hydrogen" }
   // Synthetic parser fixtures only: these numbers are not published evaluations.
   const variant = { id: "7b805dbb-e77a-4d0a-892e-165f922f786c", release,
-    intelligenceIndex: 1, intelligenceIndexCostPerTask: { cost: { total: 9 } },
+    intelligenceIndex: 1, intelligenceIndexCostPerTask: { cost: { total: 9, nonCacheInput: 1.5, output: 7.5 } },
     price1mInputTokens: 1.5, price1mOutputTokens: 7.5, cacheHitPrice: 0.075 }
   const page = [20, 30, 40, 50].map((level) => JSON.stringify({ id: variant.id, slug: `hydrogen-${level}`, ...variant, effort: { level } })).join("")
   const rows = releaseRows(page, release)

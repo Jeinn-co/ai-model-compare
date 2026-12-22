@@ -51,5 +51,7 @@ const RETIREMENTS = [
 export function modelRetirement(row: Pick<TimelineRow, "id" | "provider">, on = today()) {
   const api = RETIREMENTS.find((entry) => entry.provider === row.provider && entry.ids.includes(row.id.toLowerCase())
     && entry.retiredAt <= on)
-  return api ? { ...api, kind: "api" as const } : comparisonRetirement(row.id, on)
+  if (api) return { ...api, kind: "api" as const }
+  const found = comparisonRetirement(row.id, on)
+  return found && "provider" in found && found.provider !== row.provider ? null : found
 }
