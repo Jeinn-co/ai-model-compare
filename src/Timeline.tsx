@@ -1,20 +1,21 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import TimelineChart from "./TimelineChart"
 import { timelineColor } from "./timeline-chart-utils"
-import { compareCreators, modelLine, modelLineRank } from "./bench"
+import { PROVIDERS, modelLine, modelLineRank } from "./bench"
+import { AGENT_MARKS } from "./logos"
 import { modelRetirement } from "./model-retirements"
 import type { Language } from "./language"
 import type { TimelineData, TimelineMetric, TimelineRow } from "./timeline-data"
-import { DEFAULT_TIMELINE_MODELS } from "./timeline-data"
 import "./timeline-page.css"
 
-const STORAGE_KEY = "ai-model-compare:timeline:v4"
-// v3 saved the period in months, so only its other filters carry over.
-const LEGACY_KEYS = ["ai-model-compare:timeline:v3", "ai-model-compare:timeline:v2"]
+const STORAGE_KEY = "ai-model-compare:timeline:v5"
+// Carry metric and range over from v4; v5 tracks seen models dynamically like the main page.
+const LEGACY_KEYS = ["ai-model-compare:timeline:v4", "ai-model-compare:timeline:v3", "ai-model-compare:timeline:v2"]
 const SPAN = 26 // weeks: about the last six months
 type Range = [number, number] // whole weeks on the slider, SPAN = today
 const DEFAULT_RANGE: Range = [SPAN - 9, SPAN] // about the last two months
-type Filters = { metric: TimelineMetric; range: Range; hidden: string[]; hiddenModels: string[] | null }
+type Filters = { metric: TimelineMetric; range: Range; hidden: string[]; hiddenModels: string[]; seenModels: string[] }
+const MAJOR_PROVIDERS = PROVIDERS.filter((provider) => !provider.extended)
 
 // Every slider position is a whole number of weeks before today.
 const dayAt = (step: number) => {
@@ -46,17 +47,33 @@ function groupsOf(rows: TimelineRow[]) {
     || bestEci(b.items) - bestEci(a.items) || a.title.localeCompare(b.title))
 }
 
+function defaultTickedTimeline(rows: readonly TimelineRow[]) {
+  const lineOf = (name: string) => modelLine(name.replace(/\s*\(.*\)$/, "")).line.replace(/^Claude /, "")
+  const ticked = new Set<string>()
+  for (const provider of MAJOR_PROVIDERS) {
+    const models = rows.filter((row) => row.provider === provider.creator)
+    if (!models.length) continue
+    const [latest] = [...models].sort((a, b) => b.releasedAt.localeCompare(a.releasedAt)
+      || modelLineRank(lineOf(a.name)) - modelLineRank(lineOf(b.name))
+      || modelLine(b.name).version - modelLine(a.name).version
+      || a.name.localeCompare(b.name))
+    if (latest) ticked.add(latest.id)
+  }
+  return ticked
+}
+
 function initialFilters(): Filters {
-  let filters: Filters = { metric: "score", range: DEFAULT_RANGE, hidden: [], hiddenModels: null }
+  let filters: Filters = { metric: "score", range: DEFAULT_RANGE, hidden: [], hiddenModels: [], seenModels: [] }
   try {
     const current = localStorage.getItem(STORAGE_KEY)
     const legacy = LEGACY_KEYS.map((key) => localStorage.getItem(key)).find((value) => value !== null)
     const saved = JSON.parse(current ?? legacy ?? "{}")
     filters = {
       metric: saved.metric === "cost" ? "cost" : "score",
-      range: current && validRange(saved.range) ? saved.range : DEFAULT_RANGE,
-      hidden: strings(saved.hidden),
-      hiddenModels: Array.isArray(saved.hiddenModels) ? strings(saved.hiddenModels) : null,
+      range: validRange(saved.range) ? saved.range : DEFAULT_RANGE,
+      hidden: current ? strings(saved.hidden) : [],
+      hiddenModels: current ? strings(saved.hiddenModels) : [],
+      seenModels: current ? strings(saved.seenModels) : [],
     }
   } catch { /* Browser storage is optional. */ }
   const params = new URLSearchParams(window.location.search)
@@ -92,7 +109,7 @@ function validData(value: unknown): value is TimelineData {
 const COPY = {
   zh: {
     axis: "左側縱軸", score: "分數 · ECI", cost: "API 單價", period: "發布期間（近 6 個月）",
-    from: "起始月份", to: "結束月份", providers: "模型廠商",
+    from: "起始月份", to: "結束月份", providers: "模型",
     loading: "正在載入模型發布日期、ECI 與 API 單價…", failed: "無法載入發布趨勢資料",
     notes: "圖表說明",
     scoreNote: "橫軸是發布日期，縱軸是 ECI 綜合能力，越高越強。",
@@ -105,12 +122,12 @@ const COPY = {
     updated: "資料更新", source: "資料來源", scoreSource: "ECI 分數", priceSource: "API 單價",
     snapshot: "目前使用已儲存的資料快照。", scoreLimit: "ECI 會隨新增評測重新估計，發布日期不是評分日期。",
     priceLimit: "單價是資料更新時的標準價，不是發布當天價格；實際費用另受用量比例、快取與折扣影響。",
-    unavailable: "未提供", selectAll: "顯示全部廠商", allModels: "全部模型", chooseModels: "選擇模型：",
+    unavailable: "未提供", allModels: "全部模型", chooseModels: "選擇模型：",
     retired: "已下架",
   },
   en: {
     axis: "Y axis", score: "Score · ECI", cost: "API price", period: "Release period (last 6 months)",
-    from: "Start month", to: "End month", providers: "Model creators",
+    from: "Start month", to: "End month", providers: "Models",
     loading: "Loading model release dates, ECI scores and API prices…", failed: "Could not load release trends",
     notes: "About this chart",
     scoreNote: "X axis: release date. Y axis: general ECI capability; higher is stronger.",
@@ -123,7 +140,7 @@ const COPY = {
     updated: "Data updated", source: "Sources", scoreSource: "ECI scores", priceSource: "API prices",
     snapshot: "Showing the saved data snapshot.", scoreLimit: "ECI is re-estimated as benchmark data grows; a release date is not an evaluation date.",
     priceLimit: "API prices are standard rates at the data update, not historical launch prices; actual costs depend on token mix, caching and discounts.",
-    unavailable: "Unavailable", selectAll: "Show all creators", allModels: "All models", chooseModels: "Choose models: ",
+    unavailable: "Unavailable", allModels: "All models", chooseModels: "Choose models: ",
     retired: "Retired",
   },
 }
@@ -233,7 +250,8 @@ export default function Timeline({ language, active = true }: { language: Langua
   const until = dayAt(to)
   const inPeriod = useMemo(() => (data?.rows ?? []).filter((row) => row.releasedAt >= since && row.releasedAt <= until),
     [data, since, until])
-  const creators = useMemo(() => [...new Set(inPeriod.map((row) => row.provider))].sort(compareCreators), [inPeriod])
+  const visibleProviders = useMemo(() => MAJOR_PROVIDERS.filter((provider) =>
+    inPeriod.some((row) => row.provider === provider.creator)), [inPeriod])
   const setRange = (range: Range) => setFilters((current) => ({ ...current, range }))
   // Dragging the plot moves the period a week at a time, like the slider's middle grip: right shows older weeks.
   const panFrom = useRef<Range>(filters.range)
@@ -264,9 +282,31 @@ export default function Timeline({ language, active = true }: { language: Langua
     target.addEventListener("pointerup", stop)
     target.addEventListener("pointercancel", stop)
   }
-  const defaultHidden = useMemo(() => (data?.rows ?? []).filter((row) => !DEFAULT_TIMELINE_MODELS.includes(row.id))
-    .map((row) => row.id), [data])
-  const hiddenModels = filters.hiddenModels ?? defaultHidden
+  // Each provider defaults to its single newest release; when a newer model appears, it takes over.
+  useEffect(() => {
+    if (!inPeriod.length) return
+    setFilters((current) => {
+      const seen = new Set(current.seenModels)
+      const unseen = inPeriod.filter((row) => !seen.has(row.id))
+      if (!unseen.length) return current
+      const defaultSet = defaultTickedTimeline(inPeriod)
+      const newProviders = new Set(unseen.filter((row) => defaultSet.has(row.id)).map((row) => row.provider))
+      const replaced = inPeriod
+        .filter((row) => seen.has(row.id) && !defaultSet.has(row.id) && newProviders.has(row.provider))
+        .map((row) => row.id)
+      const hidden = new Set([
+        ...current.hiddenModels,
+        ...replaced,
+        ...unseen.filter((row) => !defaultSet.has(row.id)).map((row) => row.id),
+      ])
+      return {
+        ...current,
+        hiddenModels: [...hidden],
+        seenModels: [...new Set([...current.seenModels, ...unseen.map((row) => row.id)])],
+      }
+    })
+  }, [inPeriod])
+  const hiddenModels = filters.hiddenModels
   const selected = useMemo(() => inPeriod.filter((row) => !filters.hidden.includes(row.provider)
     && !hiddenModels.includes(row.id)), [inPeriod, filters.hidden, hiddenModels])
   const missing = selected.filter((row) => !hasMetric(row, filters.metric))
@@ -275,18 +315,19 @@ export default function Timeline({ language, active = true }: { language: Langua
     ...current,
     hidden: current.hidden.includes(provider) ? current.hidden.filter((value) => value !== provider) : [...current.hidden, provider],
   }))
-  const setModels = (ids: readonly string[], visible: boolean) => setFilters((current) => ({
+  const setModels = (provider: string, ids: readonly string[], visible: boolean) => setFilters((current) => ({
     ...current,
-    hiddenModels: visible ? (current.hiddenModels ?? defaultHidden).filter((id) => !ids.includes(id))
-      : [...new Set([...(current.hiddenModels ?? defaultHidden), ...ids])],
+    hidden: visible ? current.hidden.filter((value) => value !== provider) : current.hidden,
+    hiddenModels: visible ? current.hiddenModels.filter((id) => !ids.includes(id))
+      : [...new Set([...current.hiddenModels, ...ids])],
   }))
-  const checkbox = (ids: readonly string[]) => {
+  const checkbox = (provider: string, ids: readonly string[]) => {
     const shown = ids.filter((id) => !hiddenModels.includes(id)).length
     return {
       type: "checkbox" as const,
       checked: shown === ids.length,
       ref: (input: HTMLInputElement | null) => { if (input) input.indeterminate = shown > 0 && shown < ids.length },
-      onChange: (event: React.ChangeEvent<HTMLInputElement>) => setModels(ids, event.target.checked),
+      onChange: (event: React.ChangeEvent<HTMLInputElement>) => setModels(provider, ids, event.target.checked),
     }
   }
   const updated = data && !Number.isNaN(Date.parse(data.fetchedAt))
@@ -305,38 +346,50 @@ export default function Timeline({ language, active = true }: { language: Langua
             ))}
           </div>
         </div>
-        {creators.length ? (
+        {visibleProviders.length ? (
           <div className="control control-wide">
             <span className="control-label" id="timeline-creators-label">{text.providers}</span>
             <div className="legend timeline-creators" role="group" aria-labelledby="timeline-creators-label">
-              {creators.map((provider) => {
-                const creatorName = provider === "xAI" ? "SpaceXSI" : provider
-                const models = inPeriod.filter((row) => row.provider === provider)
+              {visibleProviders.map((provider) => {
+                const creator = provider.creator
+                const mark = AGENT_MARKS[provider.id]
+                const models = inPeriod.filter((row) => row.provider === creator)
                 const ids = models.map((row) => row.id)
                 const shown = ids.filter((id) => !hiddenModels.includes(id)).length
                 const groups = groupsOf(models)
-                const isOpen = open === provider
-                const menuId = `timeline-models-${provider.replace(/\W+/g, "-")}`
-                return <div key={provider} className={isOpen ? "chip-group open" : "chip-group"}>
-                  <button type="button" className={filters.hidden.includes(provider) ? "chip off" : "chip"}
-                    aria-pressed={!filters.hidden.includes(provider)} onClick={() => toggleCreator(provider)}>
-                    <span className="swatch" style={{ background: timelineColor(provider) }} aria-hidden="true" />{creatorName}
-                    {models.length ? <span className="count">{shown === models.length ? models.length : `${shown}/${models.length}`}</span> : null}
+                const isOpen = open === creator
+                const menuId = `timeline-models-${provider.id}`
+                return <div key={provider.id} className={isOpen ? "chip-group open" : "chip-group"}>
+                  <button type="button" className={filters.hidden.includes(creator) ? "chip off" : "chip"}
+                    aria-pressed={!filters.hidden.includes(creator)} onClick={() => toggleCreator(creator)}>
+                    {mark ? (
+                      "src" in mark ? (
+                        <img className={mark.adaptive ? "logo logo-adaptive" : "logo"} src={mark.src} alt="" />
+                      ) : (
+                        <svg className="logo" viewBox={mark.viewBox ?? "0 0 24 24"} aria-hidden="true">
+                          <path d={mark.d} fill="currentColor" fillRule="evenodd" clipRule="evenodd" />
+                        </svg>
+                      )
+                    ) : (
+                      <span className="swatch" style={{ background: timelineColor(creator) }} aria-hidden="true" />
+                    )}
+                    {provider.name}
+                    <span className="count">{shown === models.length ? models.length : `${shown}/${models.length}`}</span>
                   </button>
-                  {models.length ? <button type="button" className="chip-caret" aria-label={`${text.chooseModels}${creatorName}`}
+                  <button type="button" className="chip-caret" aria-label={`${text.chooseModels}${provider.name}`}
                     aria-haspopup="true" aria-expanded={isOpen} aria-controls={menuId}
-                    onClick={() => setOpen(isOpen ? null : provider)}>▾</button> : null}
-                  {isOpen ? <div className="menu" id={menuId} role="group" aria-label={`${text.chooseModels}${creatorName}`} ref={menuRef}>
-                    <label className="menu-row menu-all"><input {...checkbox(ids)} />{text.allModels}</label>
+                    onClick={() => setOpen(isOpen ? null : creator)}>▾</button>
+                  {isOpen ? <div className="menu" id={menuId} role="group" aria-label={`${text.chooseModels}${provider.name}`} ref={menuRef}>
+                    <label className="menu-row menu-all"><input {...checkbox(creator, ids)} />{text.allModels}</label>
                     {groups.map((group) => <div key={group.line} className="menu-group" role="group" aria-label={group.title}>
                       {groups.length > 1 || group.items.length > 1 ? <label className="menu-row menu-group-title">
-                        <input {...checkbox(group.items.map((row) => row.id))} />{group.title}
+                        <input {...checkbox(creator, group.items.map((row) => row.id))} />{group.title}
                       </label> : null}
                       {group.items.map((row) => {
                         const retirement = modelRetirement(row)
                         return <label key={row.id} className={`menu-row menu-item${retirement ? " timeline-retired" : ""}`}>
-                        <input {...checkbox([row.id])} aria-description={retirement ? text.retired : undefined} />
-                        <span className="swatch" style={{ background: timelineColor(provider) }} />
+                        <input {...checkbox(creator, [row.id])} aria-description={retirement ? text.retired : undefined} />
+                        <span className="swatch" style={{ background: timelineColor(creator) }} />
                         <span className="menu-name"><span className="menu-model-name">{row.name}</span>{!hasMetric(row, filters.metric)
                           ? <small className="timeline-menu-missing">{filters.metric === "score" ? text.missingScore : text.missingCost}</small> : null}</span>
                         <span className="count">{row.releasedAt}</span>
@@ -345,8 +398,6 @@ export default function Timeline({ language, active = true }: { language: Langua
                   </div> : null}
                 </div>
               })}
-              {filters.hidden.length || hiddenModels.length ? <button type="button" className="segment"
-                onClick={() => setFilters((current) => ({ ...current, hidden: [], hiddenModels: [] }))}>{text.selectAll}</button> : null}
             </div>
           </div>
         ) : null}
