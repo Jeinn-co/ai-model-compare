@@ -18,23 +18,26 @@ const sources = Object.fromEntries(await Promise.all(["bench.ts", "guidance-data
 })))
 const catalog = JSON.parse(await readFile(new URL("../public/data/gemini-models.json", import.meta.url), "utf8"))
 const personal = JSON.parse(await readFile(new URL("../public/data/personal-choices.json", import.meta.url), "utf8"))
+const prices = JSON.parse(await readFile(new URL("../public/data/prices.json", import.meta.url), "utf8"))
 const pkg = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"))
 
 function harness() {
   const translations = languageScope().exports
   const bench = { exports: {} }, data = { exports: {} }, chart = { exports: {} }
-  runInNewContext(sources["bench.ts"], { exports: bench.exports, require: () => pkg })
+  runInNewContext(sources["bench.ts"], { exports: bench.exports, require: (id) => id.endsWith("gemini-models.json") ? catalog : pkg })
   runInNewContext(sources["guidance-data.ts"], { exports: data.exports, require: (id) => {
+    if (id === "./bench") return bench.exports
     if (id === "./language") return translations
     if (id === "./model-retirements") return retirements
     if (id.endsWith("gemini-models.json")) return { default: catalog }
     if (id.endsWith("personal-choices.json")) return { default: personal }
+    if (id.endsWith("prices.json")) return { default: prices }
     return require(id)
   } })
   runInNewContext(sources["Chart.tsx"], { module: chart, exports: chart.exports, require: (id) => {
     if (id === "./bench") return bench.exports
     if (id === "./guidance-data") return data.exports
-    if (id === "react") return { useEffect: () => {}, useState: (initial) => [initial(), () => {}] }
+    if (id === "react") return { useEffect: () => {}, useRef: (current) => ({ current }), useState: (initial) => [typeof initial === "function" ? initial() : initial, () => {}] }
     return require(id)
   } })
   return { data: data.exports, render(rows, axis, active = null, language = "en") {
@@ -53,6 +56,11 @@ test("API defaults use the table's model/effort records, not personal picks or g
   const { data } = harness()
   assert.equal(data.isApiDefaultEffort("Opus 5.5", "Medium"), true)
   assert.equal(data.isApiDefaultEffort("Opus 5.5", "High"), false)
+  assert.equal(data.isApiDefaultEffort("Opus 5.6", "Medium"), true)
+  assert.equal(data.isApiDefaultEffort("Opus 5.6", "High"), false)
+  assert.equal(data.isApiDefaultEffort("Sonnet 5.6", "Medium"), true)
+  assert.equal(data.isApiDefaultEffort("Sonnet 5.6", "High"), false)
+  assert.equal(data.isApiDefaultEffort("Sonnet 5.5", "High"), true)
   assert.equal(data.isApiDefaultEffort("Gemini Hydrogen", "High"), true)
   assert.equal(data.isApiDefaultEffort("Gemini Carbon", "Medium"), true)
   assert.equal(data.isApiDefaultEffort("Gemini 3.8 Flash", "Medium"), true)
@@ -67,7 +75,7 @@ test("API defaults use the table's model/effort records, not personal picks or g
 
 test("regular choices remain limited to the confirmed My usage entries", () => {
   const { data } = harness()
-  for (const [model, effort] of [["Opus 5.5", "High"], ["GPT-6.2 Sol", "High"], ["Gemini Neon", "Medium"]]) {
+  for (const [model, effort] of [["Opus 5.6", "High"], ["GPT-6.2 Sol", "High"], ["Gemini Neon", "Medium"]]) {
     assert.equal(data.isDailyChoice(model, effort), true)
     assert.equal(data.isDailyChoice(model, "Extra High"), false)
   }
@@ -82,41 +90,41 @@ test("personal effort identifiers match the benchmark's Extra High label", () =>
 
 test("regular, default and combined markers have distinct shapes on every axis in both languages", () => {
   const { data, render } = harness()
-  data.DAILY_CHOICES.find(choice => choice.model === "Opus 5.5").effort = "high"
+  data.DAILY_CHOICES.find(choice => choice.model === "Opus 5.6").effort = "high"
   // GPT-6.1 Sol has a listed API default effort (medium), so it can be both markers at once.
   Object.assign(data.DAILY_CHOICES.find(choice => choice.model === "GPT-6.2 Sol"), { model: "GPT-6.1 Sol", effort: "medium" })
-  const rows = [row("Opus 5.5", "High", "claude"), row("Opus 5.5", "Medium", "claude"),
+  const rows = [row("Opus 5.6", "High", "claude"), row("Opus 5.6", "Medium", "claude"),
     row("GPT-6.1 Sol", "Medium", "codex"), row("GPT-6 Astra", "High", "codex")]
   for (const axis of ["score", "speed", "verbosity", "latency", "tokens", "steps"]) {
     for (const language of ["en", "zh"]) {
       const html = render(rows, axis, null, language)
       const points = [...html.matchAll(/<g([^>]*class="point-hit"[^>]*)>([\s\S]*?)<\/g>/g)]
       const point = label => points.find(p => p[1].includes(label + ":"))
-      const regular = point("Opus 5.5 High"), defaults = point("Opus 5.5 Medium")
+      const regular = point("Opus 5.6 High"), defaults = point("Opus 5.6 Medium")
       const both = point("GPT-6.1 Sol Medium"), ordinary = point("GPT-6 Astra High")
-      assert.match(regular[2], /class="point" r="7" fill="(?!#ffffff)/)
+      assert.match(regular[2], /class="point" r="7" fill="(?!var\(--surface\))/)
       assert.ok(!regular[2].includes("point-default"))
-      assert.match(defaults[2], /class="point" r="5.5" fill="#ffffff"/)
-      assert.ok(defaults[2].includes('stroke-width="1.5"'))
+      assert.match(defaults[2], /class="point" r="5.5" fill="var\(--surface\)"/)
+      assert.ok(defaults[2].includes('stroke-width="2.5"'))
       assert.ok(!defaults[2].includes("point-default"))
-      assert.match(both[2], /class="point-default" r="9" fill="none"/)
-      assert.match(both[2], /class="point" r="7" fill="(?!#ffffff)/)
+      assert.match(both[2], /class="point-default" r="6.5" fill="none"/)
+      assert.match(both[2], /class="point" r="3.5" fill="(?!var\(--surface\))/)
       assert.ok(both[1].includes(language === "zh" ? "API 預設 effort" : "API default effort"))
       assert.ok(both[1].includes(language === "zh" ? "我的固定常用" : "My regular choice"))
-      assert.match(ordinary[2], /class="point" r="5.5" fill="(?!#ffffff)/)
+      assert.match(ordinary[2], /class="point" r="5.5" fill="(?!var\(--surface\))/)
     }
   }
 })
 
 test("hovering preserves hollow and combined shapes with only modest enlargement", () => {
   const { data, render } = harness()
-  const defaults = row("Opus 5.5", "Medium", "claude")
-  const daily = data.DAILY_CHOICES.find(choice => choice.model === "Opus 5.5")
+  const defaults = row("Opus 5.6", "Medium", "claude")
+  const daily = data.DAILY_CHOICES.find(choice => choice.model === "Opus 5.6")
   daily.effort = "high"
   let html = render([defaults], "score", defaults.label)
-  assert.match(html, /class="point" r="6.5" fill="#ffffff"/)
+  assert.match(html, /class="point" r="6.5" fill="var\(--surface\)"/)
   daily.effort = "medium"
   html = render([defaults], "score", defaults.label)
-  assert.match(html, /class="point-default" r="10"/)
-  assert.match(html, /class="point" r="8" fill="(?!#ffffff)/)
+  assert.match(html, /class="point-default" r="7.5"/)
+  assert.match(html, /class="point" r="4.5" fill="(?!var\(--surface\))/)
 })

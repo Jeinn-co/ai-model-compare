@@ -145,7 +145,7 @@ for (const changed of [false, true]) {
       cwd: dir,
       env: { ...process.env, GITHUB_OUTPUT: output, GITHUB_STEP_SUMMARY: summary },
     })
-    assert.equal(await readFile(output, "utf8"), `changed=${changed}\n`)
+    assert.equal(await readFile(output, "utf8"), `changed=${changed}\nstale=\n`)
     assert.match(stdout, /Checking sources at/)
     const report = await readFile(summary, "utf8")
     assert.match(report, /\| aa \| unchanged \|/)

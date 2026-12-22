@@ -20,15 +20,15 @@ const scope = { modelLine: bench.exports.modelLine, modelLineRank: bench.exports
 runInNewContext(compile(grouping.getText(ast)), scope)
 const snapshot = JSON.parse(await readFile(new URL("../public/data/timeline.json", import.meta.url), "utf8"))
 
-test("new visitors select exactly the five requested models, including unscored Hydrogen", async () => {
+test("new visitors select exactly the five requested models, including unscored Helium", async () => {
   const defaults = { exports: {} }
   runInNewContext(compile(await readFile(new URL("../src/timeline-data.ts", import.meta.url), "utf8")), { exports: defaults.exports })
   const ids = Array.from(defaults.exports.DEFAULT_TIMELINE_MODELS)
-  assert.deepEqual(ids, ["claude opus 5.5", "gpt-6.1 sol", "gemini 4 hydrogen", "grok 4.6", "muse wonder"])
+  assert.deepEqual(ids, ["claude opus 5.6", "gpt-6.1 sol", "gemini helium", "grok 4.6", "muse wonder"])
   const selected = snapshot.rows.filter((row) => ids.includes(row.id))
   assert.equal(selected.length, 5)
   assert.ok(selected.every((row) => row.inputPrice !== null && row.outputPrice !== null))
-  assert.equal(selected.find((row) => row.id === "gemini 4 hydrogen").eci, null)
+  assert.equal(selected.find((row) => row.id === "gemini helium").eci, null)
   assert.match(source, /Array\.isArray\(saved\.hiddenModels\) \? strings\(saved\.hiddenModels\) : null/)
 })
 
@@ -54,8 +54,8 @@ test("release periods move a week at a time over 26 weeks and default to the las
 test("every creator keeps its known series in tier order, including unscored new models", () => {
   const expected = {
     Anthropic: ["Claude Fable", "Claude Opus", "Claude Sonnet", "Claude Haiku"],
-    "Google DeepMind": ["Gemini Carbon", "Gemini Argon", "Gemini Hydrogen", "Gemini Flash", "Gemini Flash-Lite"],
-    Meta: ["Muse Wonder", "Muse Spark", "Muse Spark Open", "Muse Ember"],
+    "Google DeepMind": ["Gemini Carbon", "Gemini Argon", "Gemini Neon", "Gemini Helium", "Gemini Hydrogen", "Gemini Flash", "Gemini Flash-Lite"],
+    Meta: ["Muse Wonder", "Muse Spark", "Muse Spark Open", "Muse Glimmer", "Muse Ember"],
     OpenAI: ["Astra", "Sol", "Terra", "Luna"],
     xAI: ["Grok"],
   }
