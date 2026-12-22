@@ -20,15 +20,15 @@ const scope = { modelLine: bench.exports.modelLine, modelLineRank: bench.exports
 runInNewContext(compile(grouping.getText(ast)), scope)
 const snapshot = JSON.parse(await readFile(new URL("../public/data/timeline.json", import.meta.url), "utf8"))
 
-test("new visitors select exactly the five requested models, including unscored Hydrogen", async () => {
+test("new visitors select exactly the five requested models, including unscored Helium", async () => {
   const defaults = { exports: {} }
   runInNewContext(compile(await readFile(new URL("../src/timeline-data.ts", import.meta.url), "utf8")), { exports: defaults.exports })
   const ids = Array.from(defaults.exports.DEFAULT_TIMELINE_MODELS)
-  assert.deepEqual(ids, ["claude opus 5.5", "gpt-6.1 sol", "gemini 4 hydrogen", "grok 4.6", "muse wonder"])
+  assert.deepEqual(ids, ["claude opus 5.6", "gpt-6.1 sol", "gemini helium", "grok 4.6", "muse wonder"])
   const selected = snapshot.rows.filter((row) => ids.includes(row.id))
   assert.equal(selected.length, 5)
   assert.ok(selected.every((row) => row.inputPrice !== null && row.outputPrice !== null))
-  assert.equal(selected.find((row) => row.id === "gemini 4 hydrogen").eci, null)
+  assert.equal(selected.find((row) => row.id === "gemini helium").eci, null)
   assert.match(source, /Array\.isArray\(saved\.hiddenModels\) \? strings\(saved\.hiddenModels\) : null/)
 })
 

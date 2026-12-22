@@ -57,12 +57,12 @@ const joinNotes = (...parts: Text[]): Text | undefined => {
 export const GUIDANCE: readonly { provider: keyof typeof CLI_TERMS; effortModel: string; lines: readonly Line[] }[] = [
   {
     provider: "claude",
-    effortModel: "Claude Opus 5.5",
+    effortModel: "Claude Opus 5.6",
     lines: [
-      textPair("guidance_start_most_coding_and_knowledge_work_on_opus_5_5"),
+      textPair("guidance_start_most_workloads_on_opus_5_6"),
       textPair("guidance_fable_5_2_demanding_reasoning_and_long_horizon_agentic_work"),
-      [...textPair("guidance_opus_5_5_strongest_daily_driver_for_long_running_agentic"), true],
-      textPair("guidance_sonnet_5_5_best_combination_of_speed_and_intelligence_for"),
+      [...textPair("guidance_opus_5_6_long_running_agentic_coding_and_knowledge_work"), true],
+      textPair("guidance_sonnet_5_6_best_combination_of_speed_and_intelligence"),
       textPair("guidance_haiku_5_5_high_volume_latency_sensitive_tasks_such_as"),
     ],
   },
@@ -161,12 +161,12 @@ export const AI_GATEWAY_GROUPS: readonly { id: "hosted" | "selfhosted"; color: s
 ]
 
 // Well-known LLMs by country (checked 2026-12-12). cloud: families people use through an API or app; local: open-weight models an ordinary computer can run, picked by Hugging Face 30-day downloads.
-// top = the vendor's flagship; latest = the family's newest released LLM (checked 2026-12-16, cloud rows only).
+// top = the vendor's flagship; latest = the family's newest released LLM (checked 2026-12-16, cloud rows only; Claude re-checked 2026-12-22).
 // openness: open = every listed model open-weight under MIT or Apache 2.0; partial = some closed models or a custom license; closed = no open weights.
 export type Openness = "open" | "partial" | "closed"
 export const LLM_GROUPS: readonly { id: string; flag: "us" | "cn"; kind: "cloud" | "local"; rows: readonly { model: string; owner: string; color: string; openness: Openness; top?: string; latest?: string; note?: Text }[] }[] = [
   { id: "us-cloud", flag: "us", kind: "cloud", rows: [
-    { model: "Claude", owner: "Anthropic", color: "#d97757", openness: "closed", top: "Fable 5.2", latest: "Fable 5.2", note: ["Powers Claude Code", "Claude Code 使用"] },
+    { model: "Claude", owner: "Anthropic", color: "#d97757", openness: "closed", top: "Fable 5.2", latest: "Opus 5.6", note: ["Powers Claude Code", "Claude Code 使用"] },
     { model: "GPT", owner: "OpenAI", color: "#10a37f", openness: "partial", top: "GPT-6.3 Astra", latest: "GPT-6.3 Astra", note: ["Flagship is closed and rolling out to ChatGPT, Codex and the API. GPT-2 has open weights.", "旗艦閉源，正陸續在 ChatGPT、Codex 和 API 推出。GPT-2 已開放權重。"] },
     { model: "Gemini", owner: "Google", color: "#3186ff", openness: "closed", top: "Gemini Carbon", latest: "Gemini Helium" },
     { model: "Muse", owner: "Meta", color: "#9553ff", openness: "partial", top: "Muse Wonder Full", latest: "Muse Ember 1.1", note: ["Muse Wonder and Wonder Full are closed; Full is exclusive to Muse Code subscribers. Muse Spark Open has open weights.", "Muse Wonder 與 Wonder Full 閉源，Full 限 Muse Code 訂閱用戶。Muse Spark Open 開放權重。"] },
@@ -360,7 +360,9 @@ export type Price = { provider: ProviderId; model: string; input: string; output
 // API default effort per model, in the price table's row order. Gemini's comes from its catalog entry.
 const DEFAULT_EFFORT: Partial<Record<string, Pick<Price, "effort" | "chartEffort">>> = {
   "Claude Fable 5.2": { effort: "high" },
+  "Claude Opus 5.6": { effort: "medium" },
   "Claude Opus 5.5": { effort: "medium" },
+  "Claude Sonnet 5.6": { effort: "medium" },
   "Claude Sonnet 5.5": { effort: "high" },
   "Claude Haiku 5.5": { effort: "medium" },
   "GPT-6.3 Astra": { chartEffort: "medium" },

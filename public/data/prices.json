@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T01:51:39.804Z",
+  "updatedAt": "2026-12-21T21:44:43.681Z",
   "sources": {
     "claude": "https://platform.claude.com/docs/en/about-claude/pricing.md",
     "codex": "https://developers.openai.com/api/docs/pricing.md",
@@ -11,12 +11,14 @@
       "Claude Fable 5.2",
       "Claude Fable 5.1",
       "Claude Fable 5",
+      "Claude Opus 5.6",
       "Claude Opus 5.5",
       "Claude Opus 5",
       "Claude Opus 4.8",
       "Claude Opus 4.7",
       "Claude Opus 4.6",
       "Claude Opus 4.5",
+      "Claude Sonnet 5.6",
       "Claude Sonnet 5.5",
       "Claude Sonnet 5",
       "Claude Sonnet 4.6",
@@ -81,6 +83,11 @@
         "output": 50,
         "cachedInput": 1
       },
+      "Claude Opus 5.6": {
+        "input": 4,
+        "output": 20,
+        "cachedInput": 0.2
+      },
       "Claude Opus 5.5": {
         "input": 4,
         "output": 20,
@@ -110,6 +117,11 @@
         "input": 5,
         "output": 25,
         "cachedInput": 0.5
+      },
+      "Claude Sonnet 5.6": {
+        "input": 2,
+        "output": 10,
+        "cachedInput": 0.1
       },
       "Claude Sonnet 5.5": {
         "input": 2,
