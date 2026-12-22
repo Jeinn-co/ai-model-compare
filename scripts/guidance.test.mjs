@@ -20,16 +20,22 @@ const catalog = JSON.parse(await readFile(new URL("../public/data/gemini-models.
 const personal = JSON.parse(await readFile(new URL("../public/data/personal-choices.json", import.meta.url), "utf8"))
 const priceFile = JSON.parse(await readFile(new URL("../public/data/prices.json", import.meta.url), "utf8"))
 const dataCode = ts.transpileModule(dataSource, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText
+const benchSource = await readFile(new URL("../src/bench.ts", import.meta.url), "utf8")
+const bench = { exports: {} }
+runInNewContext(ts.transpileModule(benchSource, {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
+}).outputText, { exports: bench.exports, require: (id) => id.endsWith("gemini-models.json") ? catalog : { version: "0" } })
 const logoSource = await readFile(new URL("../src/logos.ts", import.meta.url), "utf8")
 const logos = { exports: {} }
 runInNewContext(ts.transpileModule(logoSource, {
   compilerOptions: { module: ts.ModuleKind.CommonJS },
-}).outputText, { exports: logos.exports })
+}).outputText, { exports: logos.exports, require: (id) => ({ default: id }) })
 
 function renderGuidance({ sort = null, models = catalog, prices = priceFile, aaRows = [], language = "en" } = {}) {
   const translations = languageScope().exports
   const data = { exports: {} }
   runInNewContext(dataCode, { exports: data.exports, require: (id) => {
+    if (id === "./bench") return bench.exports
     if (id === "./language") return translations
     if (id === "./model-retirements") return retirements
     if (id.endsWith("gemini-models.json")) return { default: models }
@@ -51,8 +57,10 @@ function renderGuidance({ sort = null, models = catalog, prices = priceFile, aaR
   }))
 }
 
-function guidanceBody(markup) {
-  return markup.match(/<table class="guidance-table">[\s\S]*?<tbody>([\s\S]*?)<\/tbody>/)[1]
+// The model-choice table has one <tbody> per CLI; Gemini (Antigravity) is the last.
+function geminiGuidance(markup) {
+  const table = markup.match(/<table class="guidance-table"[^>]*>([\s\S]*?)<\/table>/)[1]
+  return [...table.matchAll(/<tbody[^>]*>([\s\S]*?)<\/tbody>/g)].at(-1)[1]
 }
 
 function priceRows(markup) {
@@ -69,9 +77,21 @@ test("the price table lists current models that have a list price, new ones incl
   const rows = priceRows(renderGuidance({ prices }))
   assert.ok(!rows.some((row) => row.includes("Gemini Carbon")))
   const fixture = rows.find((row) => row.includes("Gemini Fixture"))
-  assert.ok(fixture && fixture.includes(">$2<") && fixture.includes(">$9<") && fixture.includes("Not stated"))
+  assert.ok(fixture && fixture.includes(">$2<") && fixture.includes(">$9<") && fixture.includes("<td></td>"))
   const hydrogen = rows.find((row) => row.includes("Gemini Hydrogen"))
   assert.ok(hydrogen.includes(">$1.50<") && hydrogen.includes(">$7.50<"))
+})
+
+test("price rows run by vendor, then strongest line, then newest version, whatever the file order", () => {
+  const prices = structuredClone(priceFile)
+  prices.current.claude.reverse()
+  prices.current.codex.reverse()
+  const rows = priceRows(renderGuidance({ prices }))
+  const positions = ["Claude Fable 5.2", "Claude Fable 5.1", "Claude Opus 5.6", "Claude Opus 5.5", "Claude Sonnet 5.6",
+    "Claude Haiku 5.5", "GPT-6.3 Astra", "GPT-6.2 Astra", "GPT-6.2 Sol", "GPT-6.1 Terra", "GPT-6 Luna", "Grok 4.7", "Grok 4.6",
+    "Gemini Carbon", "Gemini Neon"].map((model) => rows.findIndex((row) => row.includes(model)))
+  assert.ok(positions.every((position) => position >= 0))
+  assert.deepEqual(positions, [...positions].sort((a, b) => a - b))
 })
 
 test("a catalog model addition reaches both existing tables and uses source scores", () => {
@@ -84,11 +104,9 @@ test("a catalog model addition reaches both existing tables and uses source scor
   prices.models.gemini["gemini-fixture"] = { input: 2, output: 9 }
   const aaRows = [{ model: "Gemini Fixture", effort: "High", score: 42, cost: 1, provider: "gemini" }]
   const markup = renderGuidance({ models, prices, aaRows })
-  assert.ok(guidanceBody(markup).includes("Gemini Fixture"))
   const fixtureRow = priceRows(markup).find((row) => row.includes("Gemini Fixture"))
   assert.ok(fixtureRow && fixtureRow.includes("42.0"))
-  const gemini = [...guidanceBody(markup).matchAll(/<tr>([\s\S]*?)<\/tr>/g)].at(-1)[1]
-  const fixtureGuidance = [...gemini.matchAll(/<li([^>]*)>([\s\S]*?)<\/li>/g)]
+  const fixtureGuidance = [...geminiGuidance(markup).matchAll(/<li([^>]*)>([\s\S]*?)<\/li>/g)]
     .find((match) => match[2].includes("Gemini Fixture"))
   assert.ok(fixtureGuidance && !fixtureGuidance[1].includes("guidance-pick"))
 })
@@ -99,11 +117,7 @@ test("Gemini guidance shows current rates and keeps API-callable models", () => 
     const markup = renderGuidance({ language })
     assert.match(markup, /Gemini Argon/)
     assert.match(markup, /Gemini 3\.8 Flash/)
-    const bodies = [...markup.matchAll(/<tbody>([\s\S]*?)<\/tbody>/g)]
-    const body = guidanceBody(markup)
-    const priceTable = bodies.at(-1)[1]
-    const gemini = [...body.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].at(-1)[1]
-    const rows = [...gemini.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map(match => match[1])
+    const rows = [...geminiGuidance(markup).matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map(match => match[1])
     for (const [model, input, output] of [
       ["Gemini Hydrogen", "$1.50", "$7.50"],
       ["Gemini Carbon", "$4", "$20"],
@@ -113,7 +127,7 @@ test("Gemini guidance shows current rates and keeps API-callable models", () => 
       // Prices live only in the price table below, not in the guidance description.
       assert.ok(row && !row.includes("guidance-money") && !row.includes("$"), model)
       assert.ok(!row.includes("introductory") && !row.includes("推廣期"))
-      const priceRow = [...priceTable.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map(match => match[1]).find(row => row.includes(model))
+      const priceRow = priceRows(markup).find(row => row.includes(model))
       for (const value of [input, output]) assert.ok(priceRow.includes(`>${value}<`))
       assert.ok(!priceRow.includes(promotionLabel))
     }

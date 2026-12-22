@@ -1,5 +1,5 @@
 import { textPair } from "./language"
-import type { ProviderId } from "./bench"
+import { compareModels, type ProviderId } from "./bench"
 import catalog from "../public/data/gemini-models.json"
 // List prices and the current model lists, refreshed by the snapshot every 8 hours.
 import prices from "../public/data/prices.json"
@@ -357,7 +357,7 @@ export const KEY_SHARE: KeyShare = personal.keyShare
 // chartEffort keeps the existing chart marker for models without a model-specific API default.
 export type Price = { provider: ProviderId; model: string; input: string; output: string; effort?: string; chartEffort?: string; note?: Text }
 
-// API default effort per model, in the price table's row order. Gemini's comes from its catalog entry.
+// API default effort per model. Gemini's comes from its catalog entry.
 const DEFAULT_EFFORT: Partial<Record<string, Pick<Price, "effort" | "chartEffort">>> = {
   "Claude Fable 5.2": { effort: "high" },
   "Claude Opus 5.6": { effort: "medium" },
@@ -397,17 +397,14 @@ const longPromptNote = (price: ListPrice): Text | undefined => price.longPrompt
     })
   : undefined
 
-// Known models keep the table's chosen order (DEFAULT_EFFORT for Claude and Codex, the catalog
-// for Gemini); a new one follows its vendor's known models, in the vendor's own order.
-const inOrder = (names: readonly string[], order: readonly string[]) => {
-  const rank = (name: string) => (order.indexOf(name) + 1 || order.length + 1)
-  return [...names].sort((a, b) => rank(a) - rank(b))
-}
+// Within a vendor: strongest model line first, then newest version, the same order as the chart menus.
+const byLine = (a: Price, b: Price) =>
+  compareModels(a.model.replace(/^Claude /, ""), b.model.replace(/^Claude /, ""))
 
 // Each vendor's current models that its pricing page prices; prices.json is refreshed with the
 // other snapshots, so new models appear and retired ones go.
 export const PRICES: readonly Price[] = [
-  ...(["claude", "codex", "grok"] as const).flatMap((provider) => inOrder(prices.current[provider] ?? [], Object.keys(DEFAULT_EFFORT)).flatMap((model): Price[] => {
+  ...(["claude", "codex", "grok"] as const).flatMap((provider) => (prices.current[provider] ?? []).flatMap((model): Price[] => {
     if (comparisonRetirement(model)) return []
     const price = listPrice(provider, model)
     if (!price) return []
@@ -416,8 +413,8 @@ export const PRICES: readonly Price[] = [
       ...DEFAULT_EFFORT[model],
       note: longPromptNote(price),
     }]
-  })),
-  ...inOrder(prices.current.gemini, catalog.models.map(({ id }) => id)).flatMap((id): Price[] => {
+  }).sort(byLine)),
+  ...prices.current.gemini.flatMap((id): Price[] => {
     if (comparisonRetirement(id)) return []
     const price = listPrice("gemini", id)
     if (!price) return []
@@ -428,7 +425,7 @@ export const PRICES: readonly Price[] = [
       effort: model?.defaultEffort,
       note: joinNotes(promotion(price), model ? antigravityNote(model) : ["", ""]),
     }]
-  }),
+  }).sort(byLine),
 ]
 
 // Confirmed My usage choices, independent of dispatch options and API defaults.

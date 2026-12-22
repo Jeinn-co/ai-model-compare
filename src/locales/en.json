@@ -67,7 +67,7 @@
   "guidance_openai_reasoning_effort": "OpenAI reasoning effort",
   "guidance_openai_model_selection": "OpenAI model and effort selection",
   "guidance_antigravity_effort": "Antigravity /effort",
-  "vendor_order_click_a_price_or_score_header_to_sort": "Vendor order. Click a price or score header to sort.",
+  "vendor_order_click_a_price_or_score_header_to_sort": "Default order: vendor, then strongest model line, then newest version. Click a price or score header to sort.",
   "input_1m_tokens": "Input / 1M tokens",
   "output_1m_tokens": "Output / 1M tokens",
   "aa_score_high": "AA Coding (high)",

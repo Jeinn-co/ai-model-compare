@@ -67,7 +67,7 @@
   "guidance_openai_reasoning_effort": "OpenAI reasoning effort",
   "guidance_openai_model_selection": "OpenAI 模型與推理檔位建議",
   "guidance_antigravity_effort": "Antigravity /effort",
-  "vendor_order_click_a_price_or_score_header_to_sort": "原本的廠商順序。點價格或分數的欄名即可排序。",
+  "vendor_order_click_a_price_or_score_header_to_sort": "預設順序：廠商 → 模型強到弱 → 版號新到舊。點價格或分數的欄名即可排序。",
   "input_1m_tokens": "輸入／每百萬 token",
   "output_1m_tokens": "輸出／每百萬 token",
   "aa_score_high": "AA Coding（high）",
