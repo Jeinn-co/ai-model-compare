@@ -40,17 +40,18 @@ const ReferencePage = lazy(() => import("./Reference"))
 
 type View = "compare" | "timeline" | RefPageId
 
-const VIEWS: readonly View[] = ["compare", "timeline", "agents", "devops", "security", "engineering"]
-const REF_VIEWS: readonly RefPageId[] = ["agents", "devops", "security", "engineering"]
-const VIEW_TAB = { compare: "performance_and_cost", timeline: "release_trends", agents: "view_agents", devops: "view_devops", security: "view_security", engineering: "view_engineering" } as const
-const VIEW_INTRO = { agents: "view_agents_intro", devops: "view_devops_intro", security: "view_security_intro", engineering: "view_engineering_intro" } as const
+const VIEWS: readonly View[] = ["compare", "timeline", "agents", "devops", "security", "engineering", "more"]
+const REF_VIEWS: readonly RefPageId[] = ["agents", "devops", "security", "engineering", "more"]
+const VIEW_TAB = { compare: "performance_and_cost", timeline: "release_trends", agents: "view_agents", devops: "view_devops", security: "view_security", engineering: "view_engineering", more: "view_more" } as const
+const VIEW_INTRO = { agents: "view_agents_intro", devops: "view_devops_intro", security: "view_security_intro", engineering: "view_engineering_intro", more: "view_more_intro" } as const
 const VIEW_TITLE: Record<View, string> = {
   compare: "AI Model Compare — Score vs. Cost",
   timeline: "AI Model Compare — Release trends",
-  agents: "AI Model Compare — Multi-agent infrastructure",
+  agents: "AI Model Compare — AI Agents",
   devops: "AI Model Compare — DevOps / SRE",
   security: "AI Model Compare — Security",
   engineering: "AI Model Compare — Software engineering",
+  more: "AI Model Compare — More concepts",
 }
 
 function initialView(): View {
@@ -137,9 +138,9 @@ export default function App() {
   const t = useMemo(() => createTranslator(language), [language])
   useEffect(() => {
     document.documentElement.lang = language === "zh" ? "zh-Hant" : "en"
-    document.title = VIEW_TITLE[view]
+    document.title = language === "zh" ? `AI Model Compare — ${t(VIEW_TAB[view])}` : VIEW_TITLE[view]
     try { localStorage.setItem(LANGUAGE_KEY, language) } catch { /* Storage is optional. */ }
-  }, [language, view])
+  }, [language, view, t])
   useEffect(() => {
     applyTheme(theme)
     try { localStorage.setItem(THEME_KEY, theme) } catch { /* Storage is optional. */ }

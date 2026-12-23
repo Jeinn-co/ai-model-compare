@@ -4,7 +4,7 @@ A small chart of **score vs. cost per task** for coding AI models, from the [Art
 
 **Live:** https://jeinn-co.github.io/ai-model-compare/ (every source checked every 8 hours; data published only when it changes)
 
-The top navigation switches between **Performance & cost** (the existing charts), **Release trends** (`?view=timeline`) and four reference pages: **Multi-agent infrastructure** (`?view=agents`), the main one, then **DevOps/SRE** (`?view=devops`), **Security** (`?view=security`) and **Software engineering** (`?view=engineering`) as background, described under [Reference pages](#reference-pages). Release trends fixes the X axis to each model's release date. Its Y axis switches between General ECI scores and standard API prices in USD per million tokens (`?view=timeline&metric=cost`). Each price line connects Input and Output; the marked middle point is their arithmetic mean, `(Input + Output) / 2`, using a linear axis. This is an equal-token price comparison, separate from the per-task costs in the existing view.
+The top navigation starts with **Performance & cost** (the existing charts), **Release trends** (`?view=timeline`) and **AI Agents** (`?view=agents`), followed by **DevOps/SRE** (`?view=devops`), **Security** (`?view=security`), **Software engineering** (`?view=engineering`) and **More concepts** (`?view=more`), described under [Reference pages](#reference-pages). Release trends fixes the X axis to each model's release date. Its Y axis switches between General ECI scores and standard API prices in USD per million tokens (`?view=timeline&metric=cost`). Each price line connects Input and Output; the marked middle point is their arithmetic mean, `(Input + Output) / 2`, using a linear axis. This is an equal-token price comparison, separate from the per-task costs in the existing view.
 
 **Release-trend interaction:** hover anywhere along a model's price line to reveal all three horizontal dashed guides. The nearest Input, Mean or Output tick and its guide/value are black; the other two are grey. Prices appear outside the Y axis and the full release date appears below the X axis. A shaded region runs from the Y axis to the model's line, fading downward from 0.1 opacity at the highest price to 0 at the lowest. ECI mode shows a single score point and its axis guides. Clicking a model pins its details; keyboard focus also exposes its values.
 
@@ -77,13 +77,13 @@ AA lists GPT-6.1 Sol, GPT-6 Sol, GPT-6 Astra and GPT-6 Luna, which CursorBench d
 
 ## Reference pages
 
-The reference pages are curated, bilingual references. Each opens with an overview: what the field is, where it is heading, how to approach it, its risks and its open debates. Core concepts follow, then tools grouped by the stage or topic they serve. Each page keeps to the classics, the must-knows and the frontier that has already arrived, including AI.
+The reference pages are curated, bilingual references. Each one except More concepts opens with an overview: what the field is, where it is heading, how to approach it, its risks and its open debates. Core concepts follow, then tools grouped by the stage or topic they serve. Each page keeps to the classics, the must-knows and the frontier that has already arrived, including AI.
 
-Multi-agent infrastructure (infrastructure engineering for multi-agent systems, 多代理系統的基礎架構工程) is the main page. It covers orchestration patterns, protocols (MCP, A2A, AG-UI), durable execution, sandboxes, memory, agent identity and observability, then the tools for each: agent frameworks, AI and agent gateways, durable runtimes and managed agent platforms, sandboxes, memory layers, identity and agent observability. It closes with two comparisons: orchestrator–workers vs handoffs, and container vs microVM sandboxes. Agent-specific entries live only here, not on the other pages.
+AI Agents is the main reference page. It covers cross-model SDKs, orchestration patterns, protocols (MCP, A2A, AG-UI), durable execution, sandboxes, memory, agent identity and observability. Its tool groups distinguish JavaScript/TypeScript and Python model SDKs, agent frameworks, coding agent development environments, visual builders, durable runtimes and managed agent platforms, sandboxes, memory layers, identity and observability. Dedicated tables list AI and agent gateways, coding agent harnesses and always-on assistants. The architecture comparisons cover orchestrator–workers vs handoffs and container vs microVM sandboxes. Related tools may also appear in other reference pages where they serve a broader engineering purpose.
 
-DevOps/SRE, Security and Software engineering are the background. Software engineering covers the front end in the most depth.
+DevOps/SRE, Security and Software engineering are the background. Software engineering covers the front end in the most depth. More concepts holds knowledge shared by every page: cloud, networking and computer science basics, LLM applications, IoT, classic books, cross-domain tools, and AI and careers. It has no overview.
 
-Each tool shows its owner, whether it is open source, partly open or closed, and a one-line note (also shown on hover). One colour marks where it is heading:
+The detailed SDK, agent framework, visual builder and observability tables show each tool's owner, openness and a short explanation. Compact tool lists show explanations on hover. The gateway and harness catalogues use hosting-group or vendor colours. Reference tool colours mark where a tool is heading:
 
 | Colour | Meaning |
 | --- | --- |
@@ -103,7 +103,7 @@ A tool gets one colour only: red wins over blue and grey wins over yellow. Each 
 - A tool's country of origin or source of capital does not count against it.
 - Owners are the GitHub profile or organization behind an open-source repo, and the company for a closed product. Acquisitions go in the note.
 
-All four pages live in [src/reference-data.ts](src/reference-data.ts) as `[English, Traditional Chinese]` pairs and render through [src/Reference.tsx](src/Reference.tsx).
+The reference pages use [src/reference-data.ts](src/reference-data.ts) for bilingual terms and tool groups and render through [src/Reference.tsx](src/Reference.tsx). The Agents page also renders the gateway, harness and resident-assistant tables from [src/guidance-data.ts](src/guidance-data.ts) through [src/Guidance.tsx](src/Guidance.tsx).
 
 Additional standalone comparison notes:
 
@@ -129,7 +129,7 @@ Open the URL Vite prints (default http://localhost:5173). The dev server fetches
 - **Remembered:** chip switches and menu ticks are saved in this browser (localStorage), so a reload or the next visit keeps them. One set of ticks is shared by every source, so switching source keeps the same models checked (a model a source does not list is simply not drawn there). Release trends keeps its own creator and model selection. A model no source has shown before starts unchecked, unless it is the new default of its line; then the older versions of that line are unchecked.
 - **Hover** a point to highlight its label, score and cost. The readout under the chart also lists Speed, Verbosity and Latency on AA, Tokens and Steps on CursorBench, and Tokens, the 95% margin and the agent that ran it on Terminal-Bench.
 - **Official guidance** (under the chart) covers model selection, thinking levels and standard API prices in English and Chinese. Hydrogen defaults to high and supports xhigh. Carbon defaults to medium and supports up to high. The table includes Antigravity plan eligibility and links to vendor docs. The chart chips leave this table and the human-preference ranking independent.
-- **Coding agents** (under the guidance) groups agent harnesses into own-LLM tools, open-source tools without their own model, commercial platforms, and local provider switchers. A harness is listed when it reaches 2% usage in the Stack Overflow Developer Survey 2026, has 50k+ GitHub stars as open source, or is a model vendor's own tool, and it must have shipped a release in the last 90 days. Oh My Pi is the one exception, listed as the leading Pi fork. The table names each maker (the company or organization) first and, where one person leads the project, its author.
+- **Coding agents** (on the AI Agents tab) groups agent harnesses into own-LLM tools, open-source tools without their own model, commercial platforms, and local provider switchers. A harness is listed when it reaches 2% usage in the Stack Overflow Developer Survey 2026, has 50k+ GitHub stars as open source, or is a model vendor's own tool, and it must have shipped a release in the last 90 days. Oh My Pi is the one exception, listed as the leading Pi fork. The table names each maker (the company or organization) first and, where one person leads the project, its author.
 - **Official built-in subagent dispatch** appears below the CLI guidance table. It lists Claude Code `Agent`, Codex `spawn_agent`, and Antigravity `invoke_subagent`, with links to their official docs.
 - **Human preference** (under the chart): LMArena's WebDev arena (default, the closest to coding) or Text arena (the original Chatbot Arena), top 20 with a button to show all. Rank is LMArena's own among every model it rates, so gaps mean a model outside the supported families sits there. It is a ranking of its own: the chips above do not filter it.
 - **Click** a point to pin it. Click it again, click empty space in the chart, or press Esc to unpin.
@@ -216,9 +216,9 @@ src/TimelineChart.tsx Release-date SVG chart, price ranges, proximity guides and
 src/timeline-data.ts  Timeline row types and the five default model selections
 src/model-retirements.ts Exact API retirement dates, official sources and last manual check
 src/Legend.tsx        Legend chips and the per-CLI model menu, grouped by line
-src/Guidance.tsx      Official guidance, API prices and default effort (hand-maintained)
-src/guidance-data.ts  Guidance tables: cloud platforms, AI gateways, local and agent tools, coding agents
-src/Reference.tsx     DevOps, Security and Software engineering reference pages and their colour key
+src/Guidance.tsx      Official guidance, API prices, model ecosystem and agent detail tables
+src/guidance-data.ts  Guidance tables: cloud platforms, local tools, AI gateways, coding harnesses and resident assistants
+src/Reference.tsx     AI Agents, DevOps, Security, Software engineering and More concepts reference pages and their colour key
 src/reference-data.ts Reference page content: terms and tools, each as an English and Chinese pair
 src/reference.css     Reference page layout and the tool colours
 src/Arena.tsx         LMArena human-preference table under the chart
