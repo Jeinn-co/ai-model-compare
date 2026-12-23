@@ -1,12 +1,14 @@
 /* Reference pages (AI Agents, DevOps/SRE, security, system architecture, software engineering, project management, more concepts).
-   The one distinctive element is the page nav. On the DevOps and security pages the tool
-   groups are numbered stops on a line, because they run in order (commit to incident,
-   earliest check to production). The nav stays at the top while reading and marks the
-   section in view. Everything below it reuses the guidance tables. */
+   Two menus: sections run across the top, and the groups of the section being read run down
+   the right side, or open from a bar on narrower screens. Both stay in view while reading.
+   Everything below them reuses the guidance tables. */
 
 .ref-page {
   --rail: var(--accent);
-  --nav-clearance: 150px;
+  /* Reference.tsx sets --nav-height to the top nav's height while that nav is pinned. */
+  --nav-height: 0px;
+  --side-bar: 44px;
+  --nav-clearance: calc(var(--nav-height) + var(--side-bar) + 12px);
 }
 
 .ref-security {
@@ -37,25 +39,25 @@
   text-decoration: none;
 }
 
-.ref-rail-name {
+.ref-nav-name {
   color: var(--ink);
   font-size: 15px;
   font-weight: 600;
   line-height: 1.35;
 }
 
-.ref-rail-count {
+.ref-nav-count {
   color: var(--muted);
   font-size: 14px;
 }
 
-.ref-nav a:hover .ref-rail-name {
+.ref-nav a:hover .ref-nav-name {
   text-decoration: underline;
   text-decoration-color: var(--rail);
   text-underline-offset: 3px;
 }
 
-.ref-nav a[aria-current] .ref-rail-name {
+.ref-nav a[aria-current] .ref-nav-name {
   color: var(--rail);
 }
 
@@ -65,106 +67,194 @@
   outline-offset: 2px;
 }
 
-/* The rail: every stop fits on one line, so it never scrolls sideways; names wrap instead. */
-.ref-rail ol {
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  counter-reset: stop;
-}
-
-.ref-rail li {
-  position: relative;
-}
-
-.ref-rail li.step {
-  counter-increment: stop;
-}
-
-/* The line runs from this stop's circle to the next one's. */
-.ref-rail li:not(:last-child)::before {
-  content: "";
-  position: absolute;
-  top: 15px;
-  left: 16px;
-  width: 100%;
-  height: 2px;
-  background: color-mix(in srgb, var(--rail) 35%, transparent);
-}
-
-.ref-rail a {
-  position: relative;
-  padding-right: 14px;
-}
-
-.ref-rail a::before {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  margin-bottom: 8px;
-  border: 2px solid var(--rail);
-  border-radius: 50%;
-  background: var(--paper);
-  color: var(--rail);
-  font-size: 15px;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  transition: background-color 140ms ease, color 140ms ease;
-}
-
-.ref-rail li.step a::before {
-  content: counter(stop);
-}
-
-/* A stop outside the sequence (the terms) gets a dot instead of a number. */
-.ref-rail li.plain a::before {
-  content: "";
-  border-style: dashed;
-  background: radial-gradient(circle, var(--rail) 0 3px, transparent 4px), var(--paper);
-}
-
-.ref-rail a:hover::before,
-.ref-rail a[aria-current]::before {
-  background: var(--rail);
-  color: var(--paper);
-}
-
-.ref-rail li.plain a:hover::before,
-.ref-rail li.plain a[aria-current]::before {
-  background: radial-gradient(circle, var(--paper) 0 3px, transparent 4px), var(--rail);
-}
-
-/* The map: sections that are not steps, as a plain jump list with no numbers and no line. */
-.ref-map ol {
+.ref-nav ol {
   display: flex;
   flex-wrap: wrap;
   gap: 10px 32px;
 }
 
-.ref-map a {
+.ref-nav a {
   padding-left: 12px;
   border-left: 3px solid var(--line-strong);
 }
 
-.ref-map a:hover,
-.ref-map a[aria-current] {
+.ref-nav a:hover,
+.ref-nav a[aria-current] {
   border-left-color: var(--rail);
+}
+
+/* The side menu, narrow form first: a bar under the nav that opens the list over the text. */
+.ref-side {
+  position: sticky;
+  z-index: 4;
+  top: var(--nav-height);
+  margin: 0 -12px;
+}
+
+.ref-side-bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  height: var(--side-bar);
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--muted);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+}
+
+.ref-side-bar strong {
+  flex: none;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.ref-side-bar span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+button.ref-side-bar {
+  cursor: pointer;
+}
+
+button.ref-side-bar::after {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: -4px 4px 0 auto;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+button.ref-side-bar[aria-expanded="true"]::after {
+  margin-top: 4px;
+  transform: rotate(225deg);
+}
+
+.ref-side-list {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  display: none;
+  overflow-y: auto;
+  max-height: 60vh;
+  margin: 0;
+  padding: 6px 12px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: 0 12px 24px rgb(0 0 0 / 12%);
+  counter-reset: group;
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+.ref-side-list.open {
+  display: block;
+}
+
+.ref-side-list a {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-left: 2px solid var(--line);
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.ref-side-list.numbered a::before {
+  content: counter(group);
+  counter-increment: group;
+  flex: none;
+  min-width: 1.2em;
+  color: var(--rail);
+  font-variant-numeric: tabular-nums;
+}
+
+.ref-side-list a:hover {
+  color: var(--ink);
+}
+
+.ref-side-list a[aria-current] {
+  border-left-color: var(--rail);
+  color: var(--rail);
+  font-weight: 600;
+}
+
+.ref-side-list a:focus-visible,
+.ref-side-bar:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* Wide form: a column on the right. It keeps its width when a section has no menu, so the text never shifts. */
+@media (min-width: 1100px) {
+  .ref-page {
+    --side-bar: 0px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 172px;
+    column-gap: 28px;
+  }
+
+  .ref-nav {
+    grid-column: 1 / -1;
+  }
+
+  .ref-content {
+    grid-area: 2 / 1;
+    min-width: 0;
+  }
+
+  .ref-side {
+    grid-area: 2 / 2;
+    align-self: start;
+    top: calc(var(--nav-height) + 20px);
+    margin: 20px 0 0;
+  }
+
+  .ref-side-bar {
+    display: none;
+  }
+
+  .ref-side-list {
+    position: static;
+    display: block;
+    /* Leaves room for the back-to-top button. */
+    max-height: calc(100vh - var(--nav-height) - 100px);
+    padding: 0;
+    border-bottom: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .ref-side-list a {
+    padding: 5px 12px;
+    font-size: 14px;
+  }
 }
 
 .ref-page h2,
 .ref-page tbody[id],
+.ref-term-group,
+.ref-comp,
 .ref-stage {
   scroll-margin-top: var(--nav-clearance);
 }
 
 /* The Agents and System architecture maps have more destinations and would occupy much of a tablet viewport. */
 @media (max-width: 1024px) {
-  .ref-agents,
-  .ref-architecture {
-    --nav-clearance: 24px;
-  }
-
   .ref-agents .ref-nav,
   .ref-architecture .ref-nav {
     position: static;
@@ -181,44 +271,11 @@
   }
 }
 
-/* Narrow screens: the nav is too tall to stay pinned, and the rail turns vertical. */
+/* Narrow screens: the nav is too tall to stay pinned. */
 @media (max-width: 720px) {
-  .ref-page {
-    --nav-clearance: 24px;
-  }
-
   .ref-nav {
     position: static;
     backdrop-filter: none;
-  }
-
-  .ref-rail ol {
-    grid-auto-flow: row;
-    gap: 14px;
-  }
-
-  .ref-rail li:not(:last-child)::before {
-    top: 32px;
-    left: 15px;
-    width: 2px;
-    height: calc(100% - 18px);
-  }
-
-  .ref-rail a {
-    grid-template-columns: 32px 1fr;
-    column-gap: 12px;
-    align-items: center;
-  }
-
-  .ref-rail a::before {
-    grid-row: span 2;
-    margin-bottom: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ref-rail a::before {
-    transition: none;
   }
 }
 
@@ -274,8 +331,8 @@
   font-size: 16px;
 }
 
-/* Tools as a pipeline: stops on a vertical line in the order work flows, matching the rail's
-   numbers. Each stop lists names only, run together as one line. */
+/* Tools as a pipeline: stops on a vertical line in the order work flows, matching the side
+   menu's numbers. Each stop lists names only, run together as one line. */
 .ref-pipeline {
   margin: 0;
   padding: 0;
@@ -335,6 +392,11 @@
   color: var(--muted);
   font-size: 15px;
   line-height: 1.5;
+}
+
+.ref-pending {
+  margin-top: 10px;
+  font-style: italic;
 }
 
 .ref-tools {

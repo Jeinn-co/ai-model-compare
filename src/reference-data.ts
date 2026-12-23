@@ -18,8 +18,9 @@ export type TermRow = {
   aiNative?: true
   rising?: true
 }
+// pending marks a group that is still being filled in.
 // ordered keeps the rows as written instead of sorting them by colour.
-export type TermGroup = { id: string; label: Text; note?: Text; ordered?: true; source?: { label: Text; url: string }; rows: readonly TermRow[] }
+export type TermGroup = { id: string; label: Text; note?: Text; ordered?: true; pending?: true; source?: { label: Text; url: string }; rows: readonly TermRow[] }
 export type ToolPart = { id: string; label: Text; note?: Text; tools: readonly ToolRow[] }
 // A tool group contains either its own tools or named parts of the same stage or topic.
 export type ToolGroup = { id: string; label: Text; note?: Text; detailed?: true } & ({ tools: readonly ToolRow[] } | { parts: readonly ToolPart[] })
@@ -39,9 +40,8 @@ export type RefSection =
   | { kind: "terms"; id: string; title: Text; note?: Text; groups: readonly TermGroup[] }
   | { kind: "tools"; id: string; title: Text; note?: Text; groups: readonly ToolGroup[] }
   | { kind: "comparisons"; id: string; title: Text; note?: Text; items: readonly ComparisonItem[] }
-export type RefPageId = "agents" | "devops" | "security" | "architecture" | "engineering" | "management" | "more"
-// rail: the section whose groups form a numbered sequence at the top of the page; without it the
-// page opens with an unnumbered map of its sections, because they are not steps.
+export type RefPageId = "agents" | "essentials" | "devops" | "security" | "architecture" | "engineering" | "management" | "more"
+// rail: the section whose groups run in order, so they are numbered in the page and in the side menu.
 export type RefPage = { id: RefPageId; rail?: { section: string }; mapLabel: Text; sections: readonly RefSection[] }
 
 const term = (name: string, url: string | undefined, en: string, zh: string): TermRow => ({ name, url, note: [en, zh] })
@@ -61,41 +61,9 @@ export const DEVOPS_PAGE: RefPage = {
   rail: { section: "tools" },
   mapLabel: ["Page sections", "本頁段落"],
   sections: [
-    { kind: "terms", id: "overview", title: ["Overview", "總覽"], groups: [
-      { id: "definition", label: ["Definition", "定義"], rows: [
-        term("DevOps", "https://sre.google/workbook/how-sre-relates/", "Developers and operators share ownership of software from commit to production, through automated pipelines and fast feedback", "開發與維運共同負責軟體從提交到正式環境的全程，靠自動化管線與快速回饋"),
-        term("SRE (Site reliability engineering)", "https://sre.google/sre-book/introduction/", "Run operations as a software problem: set reliability targets with SLOs and error budgets, and automate away toil", "網站可靠性工程：把維運當成軟體問題，以 SLO 與錯誤預算設定可靠性目標，並用自動化消除 toil"),
-      ] },
-      { id: "direction", label: ["Direction", "方向"], rows: [
-        term("AI amplifies delivery", "https://dora.dev/research/2025/dora-report/", "DORA 2025 found about 90% of developers use AI; it raises throughput, but stability suffers without tests, small batches and a solid platform", "DORA 2025 指出約 90% 的開發者使用 AI；交付量提升，但沒有測試、小批次與穩固平台時，穩定度會下降"),
-        term("AI SRE agents and approval gates", "https://learn.microsoft.com/azure/sre-agent/run-modes", "Datadog, AWS, Azure, Sentry and incident.io agents correlate telemetry, deploys and code to propose root causes and fixes. Human approval is recommended for production changes, as in Azure SRE Agent's default Review mode; Autonomous mode is also available", "Datadog、AWS、Azure、Sentry 與 incident.io 的代理關聯遙測、部署與程式碼，提出根因與修補。正式環境變更建議採人工核准，例如 Azure SRE Agent 預設的 Review 模式，也可使用 Autonomous 模式"),
-        term("OpenTelemetry as the default", "https://www.cncf.io/projects/opentelemetry/", "OpenTelemetry graduated in CNCF in May 2026; instrument once with OTLP and switch backends freely", "OpenTelemetry 於 2026 年 5 月自 CNCF 畢業；以 OTLP 埋點一次，後端可自由更換"),
-        term("Gateway API replaces Ingress", "https://gateway-api.sigs.k8s.io/guides/getting-started/migrating-from-ingress/", "ingress-nginx retired in March 2026, and Kubernetes traffic is moving to Gateway API controllers", "ingress-nginx 於 2026 年 3 月退役，Kubernetes 流量正轉向 Gateway API 控制器"),
-        term("Keyless CI/CD", "https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/about-security-hardening-with-openid-connect", "Pipelines get short-lived cloud credentials through OIDC instead of keys stored as secrets", "管線透過 OIDC 取得短效雲端憑證，不再把金鑰存成機密"),
-      ] },
-      { id: "approach", label: ["Approach", "做法"], rows: [
-        term("1. Start on managed hosting", "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-container-service.html", "Use a PaaS or edge runtime and managed databases until scale, compliance or networking needs pay for running Kubernetes", "先用 PaaS 或邊緣執行環境與託管資料庫，等規模、合規或網路需求值得時才自己跑 Kubernetes"),
-        term("2. Every change through CI", "https://martinfowler.com/bliki/ContinuousDelivery.html", "Each PR runs type-check, lint, tests and a preview deploy, and deploys authenticate with short-lived OIDC tokens", "每個 PR 跑型別檢查、lint、測試與預覽部署；部署以短效 OIDC 權杖驗證身分"),
-        term("3. SLOs and golden signals early", "https://sre.google/sre-book/service-level-objectives/", "Emit structured logs with trace IDs, and page on SLO burn rate rather than host CPU", "輸出帶 trace ID 的結構化日誌，依 SLO 消耗速度告警，而不是看主機 CPU"),
-        term("4. Ship progressively, drill restores", "https://martinfowler.com/bliki/CanaryRelease.html", "Use feature flags, canaries and backward-compatible migrations, and restore a backup on a schedule: an untested backup is not a backup", "用功能開關、金絲雀發布與向下相容的遷移，並定期還原備份：沒演練過的備份不算備份"),
-        term("5. Default TypeScript stack", undefined, "GitHub Actions; Vercel or Cloudflare Workers for Next.js and Hono; Neon or managed Postgres; Sentry and Grafana Cloud. Move to Fly.io or managed Kubernetes only when you outgrow them.", "GitHub Actions；Next.js 與 Hono 放 Vercel 或 Cloudflare Workers；Neon 或託管 Postgres；Sentry 與 Grafana Cloud。真的不夠用了，再換 Fly.io 或託管 Kubernetes。"),
-      ] },
-      { id: "risks", label: ["Risks", "風險"], rows: [
-        term("Global rollouts without stages", "https://www.crowdstrike.com/en-us/blog/falcon-update-for-windows-hosts-technical-details/", "CrowdStrike's July 2024 content update crashed about 8.5 million Windows machines; Cloudflare's November 2025 outage came from one oversized config file", "CrowdStrike 2024 年 7 月的內容更新讓約 850 萬台 Windows 當機；Cloudflare 2025 年 11 月的中斷源自一個過大的設定檔"),
-        term("Hidden single-region dependencies", "https://aws.amazon.com/message/101925/", "A DNS fault in DynamoDB took AWS us-east-1 down for hours in October 2025, and many services that depend on it went down too", "2025 年 10 月 DynamoDB 的 DNS 故障讓 AWS us-east-1 中斷數小時，大量依賴它的服務跟著停擺"),
-        term("Cascading failure", "https://sre.google/sre-book/addressing-cascading-failures/", "Retries and overload turn one slow dependency into a full outage; add timeouts, backoff and load shedding", "重試與過載會把一個變慢的相依服務放大成全面中斷；要加逾時、退避與卸載"),
-        term("Alert fatigue and telemetry cost", "https://sre.google/workbook/monitoring/", "Paging on symptoms nobody can act on teaches people to ignore pages, and high-cardinality labels blow up the monitoring bill", "對無法處理的症狀告警會讓人習慣忽略告警；高基數標籤則讓監控帳單暴增"),
-        term("Cloud and AI spend drift", "https://www.finops.org/framework/technology-categories/ai/", "Unbounded autoscaling, cross-zone egress, forgotten environments and unbudgeted LLM calls compound quietly until the invoice arrives", "沒設上限的自動擴縮、跨可用區流量、忘了關的環境與沒預算的 LLM 呼叫，會默默累積到帳單出來"),
-      ] },
-      { id: "debates", label: ["Open debates", "尚無定論"], rows: [
-        term("Kubernetes or simpler hosting", "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-container-service.html", "Kubernetes gives one portable control plane; PaaS, Fly.io or Kamal on plain VMs let small teams ship without the operations tax", "Kubernetes 提供可攜的統一控制平面；PaaS、Fly.io 或在 VM 上跑 Kamal，讓小團隊不必付維運稅也能上線"),
-        term("Leaving the cloud", "https://world.hey.com/dhh/why-we-re-leaving-the-cloud-5147edaa", "37signals moved off AWS to its own hardware and reports millions saved; most teams still find elastic capacity and managed databases cheaper than the staff to replace them", "37signals 撤出 AWS 改用自有硬體，宣稱省下數百萬美元；多數團隊仍認為彈性容量與託管資料庫比自聘人力便宜"),
-        term("A platform team now or later", "https://dora.dev/capabilities/platform-engineering/", "Internal platforms cut cognitive load at scale, but built too early they recreate the old ops ticket queue", "內部平台在規模大時能降低認知負擔，太早做卻會重現以前開維運工單的瓶頸"),
-        term("How far AI SRE agents may act", "https://learn.microsoft.com/en-us/azure/sre-agent/overview", "An automatic rollback at 3 a.m. saves an hour; a misdiagnosis can widen an outage faster than a person would", "凌晨三點自動回滾能省下一小時；但誤判時，擴大災情的速度也比人快"),
-      ] },
-    ] },
     { kind: "terms", id: "terms", title: ["Core concepts", "核心觀念"], groups: [
       { id: "reliability", label: ["Reliability (SRE)", "可靠性（SRE）"], rows: [
+        term("SRE (Site reliability engineering)", "https://sre.google/sre-book/introduction/", "Run operations as a software problem: set reliability targets with SLOs and error budgets, and automate away toil", "網站可靠性工程：把維運當成軟體問題，以 SLO 與錯誤預算設定可靠性目標，並用自動化消除 toil"),
         term("SLI / SLO / SLA (Service level indicator / objective / agreement)", "https://sre.google/sre-book/service-level-objectives/", "SLI is the measurement, SLO the internal target, SLA the contract with customers", "SLI 是量測值，SLO 是內部目標，SLA 是對客戶的合約承諾"),
         term("Error budget", "https://sre.google/workbook/error-budget-policy/", "The failure an SLO allows; alert on how fast it burns, and once spent, reliability work comes before new features", "SLO 允許的失敗額度；依消耗速度告警，用完就先修穩定性，暫停上新功能"),
         term("Golden signals", "https://sre.google/sre-book/monitoring-distributed-systems/", "Latency, traffic, errors and saturation: the four basic service metrics", "延遲、流量、錯誤、飽和度：服務監控的四個基本指標"),
@@ -112,6 +80,7 @@ export const DEVOPS_PAGE: RefPage = {
         term("High availability and disaster recovery (HA / DR)", "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html", "Use multiple availability zones for local outages and cross-region failover for regional outages. Active-active sites both serve traffic. Active-passive uses a standby that can be cold, warm or hot.", "高可用與災難復原：以多可用區因應局部中斷，區域故障時可跨區切換。雙活站點同時承接流量，主備模式可採冷備、暖備或熱備。"),
         term("Cell-based architecture", "https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/reducing-scope-of-impact-with-cell-based-architecture.html", "Split a service into independent copies (cells) that each serve a slice of customers, and deploy cell by cell, so a bad deploy or overload hits only one cell", "把服務切成各自獨立、各服務一部分客戶的副本（cell），並逐 cell 部署，壞部署或過載只影響一個 cell"),
         term("Production readiness review", "https://sre.google/sre-book/evolving-sre-engagement-model/", "Check ownership, monitoring, capacity, rollback and recovery before a service takes production traffic", "服務接正式流量前，先檢查負責人、監控、容量、回滾與復原能力"),
+        term("Cascading failure", "https://sre.google/sre-book/addressing-cascading-failures/", "Retries and overload turn one slow dependency into a full outage; add timeouts, backoff and load shedding", "重試與過載會把一個變慢的相依服務放大成全面中斷；要加逾時、退避與卸載"),
       ] },
       { id: "delivery", label: ["Delivery", "交付"], rows: [
         term("CI/CD", "https://martinfowler.com/bliki/ContinuousDelivery.html", "Continuous integration merges and verifies changes often. Continuous delivery keeps software ready to release. Continuous deployment sends passing changes to production automatically.", "持續整合會頻繁合併與自動驗證變更。持續交付讓軟體隨時可發布。持續部署會將通過驗證的變更自動部署到正式環境。"),
@@ -137,6 +106,7 @@ export const DEVOPS_PAGE: RefPage = {
         aiNative(term("MLOps / LLMOps", "https://ml-ops.org/", "CI/CD, monitoring and versioning applied to models and prompts", "把 CI/CD、監控與版本管理用在模型與提示詞上")),
         term("FinOps", "https://www.finops.org/framework/technology-categories/ai/", "Manage technology costs and value. For AI, compare model and GPU choices by cost per inference.", "管理技術成本與效益。AI 可用單次推論成本比較模型與 GPU 選項。"),
         term("OIDC (OpenID Connect) workload identity federation", "https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/about-security-hardening-with-openid-connect", "CI exchanges a short-lived OIDC token for a cloud role, so no long-lived cloud keys sit in repository secrets", "CI 以短效 OIDC 權杖換取雲端角色，儲存庫機密中不再存放長效雲端金鑰"),
+        term("Kubernetes or simpler hosting", "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-container-service.html", "Kubernetes gives one portable control plane; PaaS, Fly.io or Kamal on plain VMs let small teams ship without the operations tax", "Kubernetes 提供可攜的統一控制平面；PaaS、Fly.io 或在 VM 上跑 Kamal，讓小團隊不必付維運稅也能上線"),
       ] },
       { id: "observability", label: ["Observability", "可觀測性"], rows: [
         term("Logs / metrics / traces", "https://opentelemetry.io/docs/concepts/signals/", "Three telemetry signals: event logs, numerical measurements over time, and request paths across services", "三種遙測訊號：事件日誌、數值時序、請求跨服務的路徑"),
@@ -486,40 +456,6 @@ export const SECURITY_PAGE: RefPage = {
   rail: { section: "tools" },
   mapLabel: ["Page sections", "本頁段落"],
   sections: [
-    { kind: "terms", id: "overview", title: ["Overview", "總覽"], groups: [
-      { id: "definition", label: ["Definition", "定義"], rows: [
-        term("Information security", "https://csrc.nist.gov/glossary/term/information_security", "Protecting confidentiality, integrity and availability by managing risk and blast radius, not by chasing perfect security", "保護機密性、完整性與可用性；重點是管理風險與影響範圍，而不是追求絕對安全"),
-        term("AppSec, SecOps and GRC", "https://www.nist.gov/cyberframework", "AppSec prevents flaws in code and dependencies, SecOps detects and responds to attacks, and GRC sets policy, audits and compliance", "AppSec 在程式碼與套件階段預防弱點，SecOps 偵測並應變攻擊，GRC 負責政策、稽核與合規"),
-      ] },
-      { id: "direction", label: ["Direction", "方向"], rows: [
-        term("Exploits lead, faster", "https://www.verizon.com/about/news/breach-industry-wide-dbir-finds", "In Verizon's 2026 DBIR, exploited vulnerabilities (31%) overtook stolen credentials as the top way in, with AI shrinking attack timelines from months to hours", "Verizon 2026 DBIR 中，弱點利用（31%）首度超越憑證竊取成為頭號入侵途徑，AI 把攻擊時程從數月縮到數小時"),
-        term("The supply chain is the target", "https://docs.npmjs.com/trusted-publishers/", "Third parties were involved in 48% of breaches in the 2026 DBIR; trusted publishing, provenance and pinned CI actions are becoming the baseline", "2026 DBIR 中 48% 的外洩涉及第三方；可信發布、來源證明與鎖定 CI action 正成為基本要求"),
-        term("Short-lived everything", "https://cabforum.org/working-groups/server/baseline-requirements/", "Public TLS certificates drop to 200 days in March 2026, 100 in 2027 and 47 in 2029, while CI and workloads move to OIDC and SPIFFE credentials", "公開 TLS 憑證效期 2026 年 3 月降為 200 天、2027 年 100 天、2029 年 47 天；CI 與工作負載也改用 OIDC 與 SPIFFE 憑證"),
-        term("Securing agents by architecture", "https://arxiv.org/abs/2503.18813", "Defense moves past prompt filters to breaking the lethal trifecta and enforcing capabilities outside the model, as in Google DeepMind's CaMeL", "防護從過濾提示詞，轉向拆解致命三要素並在模型外強制能力限制，例如 Google DeepMind 的 CaMeL"),
-        term("Secure by design becomes law", "https://digital-strategy.ec.europa.eu/en/policies/cra-summary", "The EU Cyber Resilience Act requires reporting actively exploited vulnerabilities from September 2026, and CISA's Secure by Design pushes safe defaults onto vendors", "歐盟網路韌性法自 2026 年 9 月起要求通報遭實際利用的弱點，CISA 的 Secure by Design 也把安全預設值的責任推給廠商"),
-      ] },
-      { id: "approach", label: ["Approach", "做法"], rows: [
-        term("1. Identity first", "https://csrc.nist.gov/pubs/sp/800/207/final", "Passkeys or other phishing-resistant MFA for people, OIDC for CI, secret scanning on push, and short-lived credentials for services", "人員用 passkey 等抗釣魚 MFA，CI 用 OIDC，推送時掃描機密，服務改用短效憑證"),
-        term("2. Authorize every object", "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/", "Check authorization per object on every endpoint, use parameterized queries, HttpOnly and SameSite cookies, a strict CSP and an allowlist for outbound requests", "每個端點都逐物件檢查授權，一律參數化查詢，cookie 設 HttpOnly 與 SameSite，加上嚴格 CSP 與對外請求白名單"),
-        term("3. Lock the supply chain", "https://slsa.dev/spec/v1.2/tracks", "Commit lockfiles, pin GitHub Actions to commit SHAs, publish with trusted publishing, and patch by CISA KEV and EPSS", "提交 lockfile，GitHub Actions 鎖定 commit SHA，以可信發布上架套件，並依 CISA KEV 與 EPSS 排定修補"),
-        term("4. Contain untrusted code and agents", "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/", "Break one leg of the lethal trifecta, run untrusted tools in microVMs with egress filters, and check tool calls against a policy engine", "切斷致命三要素其中一環，不受信任的工具放進有對外過濾的 microVM，工具呼叫交給政策引擎檢查"),
-        term("5. Default TypeScript baseline", undefined, "Better Auth or Clerk, Cloudflare WAF, GitHub secret scanning, Dependabot and CodeQL, zizmor for workflows, and Sentry for runtime errors", "Better Auth 或 Clerk、Cloudflare WAF、GitHub 機密掃描、Dependabot 與 CodeQL，workflow 用 zizmor 檢查，執行期錯誤用 Sentry"),
-      ] },
-      { id: "risks", label: ["Risks", "風險"], rows: [
-        term("Critical framework flaws", "https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components", "CVE-2025-55182 allowed unauthenticated remote code execution in React Server Components with a CVSS of 10.0; patch windows are now days, not months", "CVE-2025-55182 讓 React Server Components 可遭未驗證的遠端程式碼執行，CVSS 10.0；修補時限已從數月縮到數天"),
-        term("Package and CI compromise", "https://docs.litellm.ai/blog/security-update-march-2026", "Maintainer takeovers and poisoned CI actions ship malware through normal installs, as LiteLLM's PyPI releases did in March 2026", "維護者帳號被盜與被污染的 CI action 會透過正常安裝散布惡意程式，2026 年 3 月 LiteLLM 在 PyPI 的版本就是一例"),
-        term("Broken object authorization", "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/", "BOLA is still the top API risk: one missing ownership check exposes every customer's records", "BOLA 仍是 API 頭號風險：少一個擁有者檢查，就會讓所有客戶的資料外露"),
-        term("Shadow AI", "https://www.verizon.com/about/news/breach-industry-wide-dbir-finds", "Use of unapproved AI tools on work devices tripled to 45% in the 2026 DBIR, driving data leakage", "2026 DBIR 指出員工在公司裝置使用未核准 AI 工具的比例增為三倍，達 45%，造成資料外洩"),
-        term("Zero-click prompt injection", "https://www.cve.org/CVERecord?id=CVE-2025-32711", "Instructions hidden in email, documents or MCP tool descriptions can hijack an agent without a click, as EchoLeak (CVE-2025-32711) showed", "藏在郵件、文件或 MCP 工具描述裡的指令可以零點擊劫持代理，EchoLeak（CVE-2025-32711）即是一例"),
-      ] },
-      { id: "debates", label: ["Open debates", "尚無定論"], rows: [
-        term("Shift left or paved roads", "https://www.cisa.gov/securebydesign", "Pushing scanners onto developers breeds alert fatigue; many teams now prefer platform defaults that remove whole classes of bugs", "把掃描器全推給開發者會造成告警疲勞；許多團隊改用平台預設值，直接消滅整類漏洞"),
-        term("Guardrail models or isolation", "https://arxiv.org/abs/2503.18813", "Classifiers such as Llama Guard drop in front of any model but can be bypassed; capability designs like CaMeL give guarantees at the cost of flexibility", "Llama Guard 等分類器可直接放在任何模型前，但能被繞過；CaMeL 這類能力隔離設計能給保證，代價是彈性"),
-        term("Who gains more from AI", "https://www.verizon.com/about/news/breach-industry-wide-dbir-finds", "Attackers weaponize vulnerabilities in hours, while defenders triage and patch faster with AI; there is no consensus on who gains more", "攻擊者能在數小時內把弱點武器化，防守方也用 AI 加快分流與修補；誰受益較多尚無共識"),
-        term("Every CVE or only reachable ones", "https://www.first.org/epss/faq", "Compliance asks for full SBOMs and zero-CVE reports, while engineers argue most transitive CVEs are unreachable and triage by KEV, EPSS and reachability", "合規要求完整 SBOM 與零 CVE 報告；工程師則認為多數間接相依的 CVE 觸發不到，應依 KEV、EPSS 與可達性分流"),
-        term("Synced or device-bound passkeys", "https://pages.nist.gov/800-63-4/sp800-63b.html", "Synced passkeys are easier to recover; high-assurance settings require keys that cannot leave the device", "同步式 passkey 容易復原；高保證等級要求金鑰不能離開裝置"),
-      ] },
-    ] },
     { kind: "terms", id: "terms", title: ["Core concepts", "核心觀念"], groups: [
       { id: "lists", label: ["Weakness lists and scores", "弱點清單與評分"], rows: [
         term("OWASP Top 10", "https://top10.owasp.org/2025/", "2025 edition. The most critical web application security risks.", "2025 年版。列出最重要的 Web 應用安全風險。"),
@@ -614,6 +550,7 @@ export const SECURITY_PAGE: RefPage = {
         term("SPF, DKIM and DMARC", "https://dmarc.org/overview/", "Email authentication: SPF lists allowed senders, DKIM signs messages, DMARC tells receivers what to do with failures. Gmail and Yahoo require them for bulk senders.", "郵件驗證：SPF 列出允許的寄件主機，DKIM 為郵件簽章，DMARC 告訴收件方驗證失敗時怎麼處理。Gmail、Yahoo 已要求大量寄件者設定。"),
         term("DDoS (Distributed denial of service)", "https://www.cisa.gov/news-events/news/understanding-denial-service-attacks", "Floods a service with traffic until real users cannot reach it; absorbed by CDNs and scrubbing networks", "分散式阻斷服務：以大量流量灌爆服務，讓真正的使用者連不上；靠 CDN 與清洗網路吸收"),
         term("Third-party risk management", "https://csrc.nist.gov/pubs/sp/800/161/r1/upd1/final", "Assess and monitor the vendors and SaaS that touch your data or systems; many breaches start at a supplier", "評估並持續監控接觸你資料或系統的供應商與 SaaS；許多資安事件從供應商開始"),
+        term("Shadow AI", "https://www.verizon.com/about/news/breach-industry-wide-dbir-finds", "Use of unapproved AI tools on work devices tripled to 45% in the 2026 DBIR, driving data leakage", "2026 DBIR 指出員工在公司裝置使用未核准 AI 工具的比例增為三倍，達 45%，造成資料外洩"),
       ] },
       { id: "operations", label: ["Security operations", "資安維運"], rows: [
         term("Patch management", "https://csrc.nist.gov/pubs/sp/800/40/r4/final", "Keep an inventory, patch by risk (KEV first) and verify the fix; exploited flaws were the top way in at 31% in the 2026 DBIR", "盤點資產、依風險修補（KEV 優先）並確認修好；2026 DBIR 中弱點利用以 31% 成為頭號入侵途徑"),
@@ -623,6 +560,7 @@ export const SECURITY_PAGE: RefPage = {
         term("SOC (Security operations center)", undefined, "The team and tooling that watch alerts around the clock, triage and respond; often outsourced as MDR", "全天候監看告警、分流並應變的團隊與工具；常以 MDR 外包"),
       ] },
       { id: "categories", label: ["Security product categories", "資安產品類別"], rows: [
+        term("AppSec, SecOps and GRC", "https://www.nist.gov/cyberframework", "AppSec prevents flaws in code and dependencies, SecOps detects and responds to attacks, and GRC sets policy, audits and compliance", "AppSec 在程式碼與套件階段預防弱點，SecOps 偵測並應變攻擊，GRC 負責政策、稽核與合規"),
         term("EDR / XDR / MDR (Endpoint / extended / managed detection and response)", "https://csrc.nist.gov/glossary/term/endpoint_detection_and_response", "Detect and respond on endpoints (EDR), across endpoint, network, cloud and email (XDR), or as a managed service (MDR)", "在端點偵測與回應（EDR）、跨端點、網路、雲端與郵件（XDR），或交給託管服務（MDR）"),
         aiReplaceable(term("SOAR (Security orchestration, automation and response)", "https://www.techtarget.com/cybersecurity/feature/Is-SOAR-dead-or-alive-Sort-of", "Playbooks that automate triage and response. As a separate product category it is fading, absorbed into SIEM and other security platforms.", "資安協調、自動化與回應：以劇本自動化分流與回應。作為獨立產品類別已在走下坡，功能併入 SIEM 等資安平台")),
         term("CSPM and CNAPP", undefined, "Find cloud misconfigurations (CSPM), or combine that with workload, identity and code risk in one platform (CNAPP)", "找出雲端組態錯誤（CSPM），或再結合工作負載、身分與程式碼風險於單一平台（CNAPP）"),
@@ -637,6 +575,7 @@ export const SECURITY_PAGE: RefPage = {
         aiNative(term("AI model supply chain", "https://huggingface.co/docs/safetensors/index", "Load weights as safetensors rather than pickle, which can run code, and verify where models come from", "權重用 safetensors 載入，不用可執行程式碼的 pickle，並驗證模型來源")),
         aiNative(term("The lethal trifecta", "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/", "Private data, untrusted content and a way to send data out: an agent with all three can be steered into exfiltration, so remove at least one", "私密資料、不可信內容與對外通道：代理三者兼具就可能被誘導外洩資料，至少要拿掉一個")),
         aiNative(term("MCP tool poisoning", "https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html", "Malicious or silently changed tool descriptions steer the agent; pin and review tool definitions and authorize calls outside the model", "惡意或被悄悄修改的工具描述會操控代理；要鎖定並審查工具定義，並在模型外授權每次呼叫")),
+        term("Guardrail models or isolation", "https://arxiv.org/abs/2503.18813", "Classifiers such as Llama Guard drop in front of any model but can be bypassed; capability designs like CaMeL give guarantees at the cost of flexibility", "Llama Guard 等分類器可直接放在任何模型前，但能被繞過；CaMeL 這類能力隔離設計能給保證，代價是彈性"),
       ] },
     ] },
     { kind: "tools", id: "tools", title: ["Security pipeline", "資安流水線"], note: ["From code checks and artifact signing through pre-release testing, deployment and runtime protection.", "涵蓋程式碼檢查、成品簽章、發布前測試、部署及執行期防護。"], groups: [
@@ -889,31 +828,9 @@ export const ARCHITECTURE_PAGE: RefPage = {
   id: "architecture",
   mapLabel: ["Page sections", "本頁段落"],
   sections: [
-    { kind: "terms", id: "overview", title: ["Overview", "總覽"], groups: [
-      { id: "definition", label: ["Definition", "定義"], rows: [
-        term("System architecture", "https://martinfowler.com/architecture/", "The important decisions about a system and the shared understanding of them: its parts, their boundaries and how they work together", "系統的重要決定，以及團隊對這些決定的共同理解：有哪些部分、邊界在哪裡、彼此怎麼合作"),
-        term("Software, system and enterprise architecture", "https://en.wikipedia.org/wiki/Systems_architecture", "Software architecture covers the structure and behavior of software; system architecture covers the wider system and how its parts interact; enterprise architecture aligns business and technology", "軟體架構著重軟體的結構與行為；系統架構涵蓋整體系統與彼此的互動；企業架構讓業務與技術保持一致"),
-        term("Architecture versus craft", undefined, "Architecture is the set of hard-to-reverse decisions, such as data ownership, boundaries and contracts; craft keeps each module deep, typed and easy to delete", "架構是難以反悔的決定，例如資料歸屬、邊界與契約；程式設計品質則是讓每個模組深入、有型別、容易刪掉重寫"),
-      ] },
-      { id: "direction", label: ["Direction", "方向"], rows: [
-        term("Evolutionary architecture and fitness functions", "https://www.thoughtworks.com/en-us/insights/articles/fitness-function-driven-development", "Expect the architecture to change, and guard its goals with automated checks (fitness functions), such as dependency direction in CI or a latency budget in production", "演進式架構與適應度函數：預期架構會持續改變，並用自動檢查守住目標，例如在 CI 檢查依賴方向、在正式環境量測延遲"),
-      ] },
-      { id: "approach", label: ["Approach", "做法"], rows: [
-        term("1. Start from quality attributes", "https://quality.arc42.org/", "Agree with stakeholders on the few qualities that matter most and their targets before comparing technologies", "先和利害關係人談定最重要的幾項品質屬性與目標，再比較技術"),
-        term("2. Take the simplest structure that fits", "https://martinfowler.com/bliki/MicroservicePremium.html", "Distribution adds cost and risk to every project; pay for it only when the system is too complex to manage as one", "分散式會替專案增加成本與風險；系統複雜到無法用單體管理時，才值得付這個代價"),
-        term("3. Record decisions and trade-offs", "https://adr.github.io/", "Write a short ADR with the options, the choice and its consequences, so later teams know why", "用簡短的 ADR 寫下選項、決定與後果，讓後來的人知道為什麼"),
-        term("4. Design boundaries for failure", "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/", "Set timeouts on remote calls, make retries safe, and change schemas in backward-compatible steps so a deploy can be rolled back", "遠端呼叫要設逾時，並確保重試安全；資料表分步做向下相容的變更，部署才能回退"),
-      ] },
-      { id: "risks", label: ["Risks", "風險"], rows: [
-        term("Distributed monolith", "https://martinfowler.com/articles/microservice-trade-offs.html", "Services split by technical layer still have to deploy together: all the latency of microservices, none of the independence", "依技術分層拆出的服務仍得一起部署：承受微服務的延遲，卻沒換到獨立性"),
-      ] },
-      { id: "debates", label: ["Open debates", "尚無定論"], rows: [
-        term("Monolith or microservices", "https://martinfowler.com/articles/microservice-trade-offs.html", "Independent services buy deploy and scaling freedom; a modular monolith keeps transactions and refactoring simple", "獨立服務換到部署與擴展的自由；模組化單體保有簡單的交易與重構"),
-        term("Design up front or let it emerge", "https://martinfowler.com/articles/designDead.html", "Planning ahead avoids costly rework; evolving the design avoids building for needs that never come", "事前設計可避免昂貴的重做；逐步演進則避免替不會發生的需求預先建造"),
-      ] },
-    ] },
     { kind: "terms", id: "design", title: ["Architecture design", "架構設計"], note: ["Architects also need availability, capacity and disaster recovery (DevOps / SRE page) and Zero Trust and threat modeling (Security page).", "架構師還要懂可用性、容量與災難復原（見 DevOps／SRE 頁），以及零信任與威脅建模（見資安頁）。"], groups: [
       { id: "decisions", label: ["Architecture decisions", "架構決策"], rows: [
+        term("Software, system and enterprise architecture", "https://en.wikipedia.org/wiki/Systems_architecture", "Software architecture covers the structure and behavior of software; system architecture covers the wider system and how its parts interact; enterprise architecture aligns business and technology", "軟體架構著重軟體的結構與行為；系統架構涵蓋整體系統與彼此的互動；企業架構讓業務與技術保持一致"),
         term("Quality attributes and NFRs (Non-functional requirements)", "https://quality.arc42.org/", "Quality attributes are traits such as performance, availability, security and maintainability; NFRs state the level each must reach. They pull against each other, so rank them and set measurable targets before choosing an architecture.", "品質屬性與非功能需求：品質屬性是效能、可用性、安全、可維護性等系統特性；非功能需求則寫明各要達到什麼程度。彼此會衝突，選架構前先排優先順序，並訂出可量測的目標"),
         term("ATAM (Architecture Tradeoff Analysis Method)", "https://www.sei.cmu.edu/library/architecture-tradeoff-analysis-method-collection/", "Evaluate an architecture against concrete quality scenarios with its stakeholders to expose risks and trade-offs early", "架構取捨分析：和利害關係人用具體的品質情境評估架構，及早找出風險與取捨點"),
         term("Well-Architected Framework", "https://aws.amazon.com/architecture/well-architected/", "Cloud vendors' review checklists, grouped into pillars such as reliability, security, cost and performance; AWS, Azure and Google Cloud each publish one", "雲端架構完善框架：雲端廠商的架構檢查清單，依可靠性、安全、成本、效能等支柱分類；AWS、Azure、Google Cloud 各有一套"),
@@ -922,6 +839,7 @@ export const ARCHITECTURE_PAGE: RefPage = {
         term("ADR (Architecture decision record)", "https://adr.github.io/", "Records what was decided and why", "架構決策紀錄：做了什麼決定、為什麼"),
         term("C4 model", "https://c4model.com/", "Four zoom levels of architecture diagrams: context, containers, components, code", "四層縮放的架構圖：系統情境、容器、元件、程式碼"),
         term("Design docs and RFCs (Requests for comments)", "https://www.industrialempathy.com/posts/design-docs-at-google/", "Write the problem, options and trade-offs before building, and get review while change is cheap", "動工前寫下問題、選項與取捨，趁修改成本低時取得審查"),
+        term("Evolutionary architecture and fitness functions", "https://www.thoughtworks.com/en-us/insights/articles/fitness-function-driven-development", "Expect the architecture to change, and guard its goals with automated checks (fitness functions), such as dependency direction in CI or a latency budget in production", "演進式架構與適應度函數：預期架構會持續改變，並用自動檢查守住目標，例如在 CI 檢查依賴方向、在正式環境量測延遲"),
       ] },
       { id: "boundaries", label: ["Domain and boundaries", "領域與邊界"], rows: [
         term("Domain-Driven Design (DDD)", "https://www.domainlanguage.com/ddd/", "Model the business: bounded contexts, ubiquitous language, aggregates", "以業務領域建模：限界上下文、通用語言、聚合"),
@@ -947,6 +865,8 @@ export const ARCHITECTURE_PAGE: RefPage = {
         term("Service discovery", "https://microservices.io/patterns/service-registry.html", "Services register where they run and look each other up, because instances come and go", "服務發現：服務登記自己的位置並互相查詢，因為執行個體會不斷增減"),
         term("Database per service vs shared database", "https://microservices.io/patterns/data/database-per-service.html", "Each service owns its data and others reach it only through its API or events; services can still share one database server if their tables stay private. Shared tables make cross-service transactions simple but tie schema changes together.", "每個服務擁有自己的資料，其他服務只能透過 API 或事件取用；只要資料表各自專屬，仍可共用同一台資料庫伺服器。共用資料表讓跨服務交易變簡單，但改結構會互相牽動"),
         term("Strangler fig", "https://martinfowler.com/bliki/StranglerFigApplication.html", "Replace a legacy system piece by piece behind the same front door", "新系統逐步包住並取代舊系統"),
+        term("Distributed monolith", "https://martinfowler.com/articles/microservice-trade-offs.html", "Services split by technical layer still have to deploy together: all the latency of microservices, none of the independence", "依技術分層拆出的服務仍得一起部署：承受微服務的延遲，卻沒換到獨立性"),
+        term("Monolith or microservices", "https://martinfowler.com/articles/microservice-trade-offs.html", "Independent services buy deploy and scaling freedom; a modular monolith keeps transactions and refactoring simple", "獨立服務換到部署與擴展的自由；模組化單體保有簡單的交易與重構"),
       ] },
     ] },
     { kind: "terms", id: "apis", title: ["APIs and communication", "API 與通訊"], groups: [
@@ -1029,8 +949,11 @@ export const ARCHITECTURE_PAGE: RefPage = {
         term("L4 and L7 load balancing", "https://www.cloudflare.com/learning/performance/what-is-load-balancing/", "L4 balances TCP and UDP connections; L7 reads HTTP to route by path, header or cookie and can retry", "L4 依 TCP、UDP 連線分流；L7 讀取 HTTP，依路徑、標頭或 cookie 分流並可重試"),
         term("TCP and UDP", "https://developer.mozilla.org/en-US/docs/Glossary/TCP", "TCP opens a connection and delivers data complete and in order; UDP just sends packets, with lower latency but no guarantee. Web pages have mostly used TCP; calls, games and HTTP/3 build on UDP.", "TCP 先建立連線，保證資料完整且依序送達；UDP 直接送封包，延遲低但不保證送達。網頁多用 TCP，通話、遊戲與 HTTP/3 以 UDP 為基礎"),
         term("CDN and reverse proxy", "https://developer.mozilla.org/en-US/docs/Glossary/CDN", "A CDN keeps copies of content on servers near users. A reverse proxy stands in front of your servers and handles TLS, routing and caching.", "CDN（內容傳遞網路）把內容存在靠近使用者的節點；反向代理擋在伺服器前面，負責 TLS、路由與快取"),
+      ] },
+      { id: "subnets", label: ["Addressing and routing", "網段與路由"], pending: true, rows: [
         term("VPC, subnets and NAT", "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html", "A private network in the cloud: public subnets route to an internet gateway, private subnets reach out through a NAT gateway when needed, and security groups filter traffic", "雲端裡的私有網路：公有子網有通往網際網路閘道的路由，私有子網需要連外時經 NAT 閘道，安全群組過濾流量"),
       ] },
+      { id: "sysadmin", label: ["System administration", "系統管理"], pending: true, note: ["Servers, shells and monitoring tools are on the DevOps / SRE page.", "伺服器、Shell 與監控工具見「DevOps／SRE」頁。"], rows: [] },
     ] },
     { kind: "tools", id: "tools", title: ["Tools", "工具"], note: ["Databases, message queues and data tools are on the Software engineering page, cloud platforms and API gateways on DevOps / SRE, and general diagram tools on More concepts.", "資料庫、訊息佇列與資料工具見「軟體工程」頁，雲端平台與 API 閘道見「DevOps／SRE」頁，通用繪圖工具見「其他補充」頁。"], groups: [
       { id: "modeling", label: ["Architecture modeling", "架構建模"], tools: [
@@ -1105,33 +1028,6 @@ export const ENGINEERING_PAGE: RefPage = {
   id: "engineering",
   mapLabel: ["Page sections", "本頁段落"],
   sections: [
-    { kind: "terms", id: "overview", title: ["Overview", "總覽"], groups: [
-      { id: "definition", label: ["Definition", "定義"], rows: [
-        term("Software engineering", "https://abseil.io/resources/swe-book/html/ch01.html", "Programming integrated over time: keeping a system understandable and changeable as people, requirements and scale change", "加上時間維度的程式開發：在人員、需求與規模變動下，讓系統一直看得懂、改得動"),
-      ] },
-      { id: "direction", label: ["Direction", "方向"], rows: [
-        term("From typing code to specifying and verifying", "https://openai.com/index/harness-engineering/", "Coding agents write routine code; engineers spend their time on specs, boundaries, repository context and the checks agents run against", "程式碼代理負責例行程式；工程師的時間轉向規格、邊界、repo 上下文，以及代理要通過的檢查"),
-        term("Native toolchains", "https://devblogs.microsoft.com/typescript/", "TypeScript 7's Go-based compiler, Vite with Rolldown, Biome and Bun make strict checks fast enough to run on every change", "TypeScript 7 的 Go 編譯器、搭配 Rolldown 的 Vite、Biome 與 Bun，讓嚴格檢查快到每次修改都能跑"),
-        term("Web-standard TypeScript", "https://standardschema.dev/", "Fetch, Request and Response let one TypeScript codebase run on Node, Bun and Workers; Standard Schema lets Hono, tRPC and AI SDKs accept any validator that implements it, such as Zod or Valibot", "Fetch、Request 與 Response 讓同一份 TypeScript 能跑在 Node、Bun 與 Workers；Standard Schema 讓 Hono、tRPC 與 AI SDK 接受任何支援它的驗證器，例如 Zod、Valibot"),
-      ] },
-      { id: "approach", label: ["Approach", "做法"], rows: [
-        term("1. Strict types, validated input", "https://www.typescriptlang.org/tsconfig/strict.html", "Turn on strict TypeScript and check every external input against a schema at runtime", "開啟嚴格 TypeScript，所有外部輸入在執行時用 schema 驗證"),
-        term("2. Fast, deterministic feedback", "https://kentcdodds.com/blog/the-testing-trophy-and-testing-classifications", "Type-check, lint and integration tests against a real database, locally and in CI; quick pass/fail signals improve both human and agent work", "在本機與 CI 跑型別檢查、lint 與接真實資料庫的整合測試；快速明確的通過／失敗訊號同時提升人與代理的產出"),
-        term("3. Spec first, small changes", "https://www.industrialempathy.com/posts/design-docs-at-google/", "Agree on acceptance criteria or a short ADR before coding or delegating, and keep PRs small enough to actually read", "動工或交給代理前先對齊驗收條件或簡短 ADR，PR 保持小到真的讀得完"),
-        term("4. Default TypeScript stack", undefined, "Next.js for apps, Astro for content, Hono for APIs, Drizzle on Postgres or Neon, Zod, Biome, Vitest and Playwright, on Bun or Node", "應用用 Next.js，內容站用 Astro，API 用 Hono，Drizzle 接 Postgres 或 Neon，加上 Zod、Biome、Vitest 與 Playwright，跑在 Bun 或 Node"),
-      ] },
-      { id: "failure-modes", label: ["Failure modes", "常見失敗"], rows: [
-        term("AI code churn", "https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/", "In METR's early-2025 study, experienced developers took 19% longer with AI on their own repos while believing they were faster; unreviewed generated code piles up", "METR 2025 年初的研究中，資深開發者在自己的專案用 AI 反而多花 19% 時間，卻自認變快；沒審過的生成程式碼會越積越多"),
-        term("Data-layer bottlenecks", "https://use-the-index-luke.com/", "Missing indexes, N+1 queries, no connection pooling in serverless and breaking migrations are common causes of slowdowns and outages", "漏建索引、N+1 查詢、serverless 沒用連線池，以及破壞相容的遷移，是變慢與當機的常見原因"),
-        term("Premature abstraction", undefined, "Speculative layers and needless dependencies slow every later change and widen supply-chain exposure; abstract once real duplication appears", "預先堆的抽象層與多餘相依會拖慢之後每次修改，還擴大供應鏈風險；真的重複了再抽象"),
-      ] },
-      { id: "debates", label: ["Open debates", "尚無定論"], rows: [
-        term("Clean Code or deep modules", "https://web.stanford.edu/~ouster/cgi-bin/book.php", "Robert Martin favors tiny functions; John Ousterhout's A Philosophy of Software Design argues for fewer, deeper modules", "Robert Martin 主張短小的函式；John Ousterhout 的《A Philosophy of Software Design》主張更少、更深的模組"),
-        term("Test pyramid or testing trophy", "https://kentcdodds.com/blog/the-testing-trophy-and-testing-classifications", "The pyramid weights unit tests; the trophy, popular in JavaScript, weights integration tests and static analysis", "測試金字塔重單元測試；JavaScript 圈流行的測試獎盃則重整合測試與靜態分析"),
-        term("Does AI make developers faster", "https://metr.org/blog/2026-02-24-uplift-update/", "METR's early-2025 study found a 19% slowdown; its 2026 update suggests a speedup but calls the evidence weak", "METR 2025 年初的研究測得慢 19%；2026 年的更新顯示可能變快，但自承證據薄弱"),
-        term("Server Components or islands", "https://docs.astro.build/en/concepts/islands/", "Next.js with RSC unifies data fetching and UI at the cost of complexity and caching surprises; Astro islands and TanStack Start trade that for simpler models", "Next.js 的 RSC 整合取資料與介面，代價是複雜度與快取意外；Astro islands 與 TanStack Start 改以較簡單的心智模型取勝"),
-      ] },
-    ] },
     { kind: "terms", id: "principles", title: ["Design principles", "設計原則"], groups: [
       { id: "all", label: ["Principles", "原則"], rows: [
         term("SOLID (Single responsibility, Open–closed, Liskov substitution, Interface segregation, Dependency inversion)", "https://en.wikipedia.org/wiki/SOLID", "Five object-oriented design principles that keep code easy to change", "單一職責、開放封閉、里氏替換、介面隔離、依賴反轉五原則，讓物件導向程式容易修改"),
@@ -1141,6 +1037,7 @@ export const ENGINEERING_PAGE: RefPage = {
         term("Separation of concerns", "https://en.wikipedia.org/wiki/Separation_of_concerns", "Different responsibilities live in different modules", "不同職責放在不同模組"),
         term("Cohesion and coupling", "https://ieeecs-media.computer.org/media/education/swebok/swebok-v3.pdf#page=52", "High cohesion groups related responsibilities in a module. Loose coupling keeps dependencies between modules small, for example by talking only to direct collaborators (Law of Demeter).", "內聚與耦合：高內聚讓相關職責集中在同一模組，低耦合讓模組間的依賴維持在最低限度，例如只跟直接協作者互動（Law of Demeter）。"),
         term("Composition over inheritance", "https://en.wikipedia.org/wiki/Composition_over_inheritance", "Reuse behavior by combining objects, not by deep class trees", "優先用組合重用行為，少用深層繼承"),
+        term("Clean Code or deep modules", "https://web.stanford.edu/~ouster/cgi-bin/book.php", "Robert Martin favors tiny functions; John Ousterhout's A Philosophy of Software Design argues for fewer, deeper modules", "Robert Martin 主張短小的函式；John Ousterhout 的《A Philosophy of Software Design》主張更少、更深的模組"),
       ] },
     ] },
     { kind: "terms", id: "code", title: ["Code structure and front end", "程式結構與前端"], groups: [
@@ -1154,6 +1051,7 @@ export const ENGINEERING_PAGE: RefPage = {
         aiReplaceable(term("Aspect-oriented programming (AOP)", "https://docs.spring.io/spring-framework/reference/core/aop.html", "Move cross-cutting concerns such as logging, authorization and transactions out of business code and apply them around it. Spring still uses it for declarative transactions, but most developers now use it indirectly instead of writing their own aspects; middleware and decorators are close relatives.", "切面導向：把 log、權限、交易等橫跨多處的邏輯抽離業務程式，再從外圍套用。Spring 的宣告式交易仍以它實作，但多數人現在是間接使用，很少自己寫切面；middleware 與 decorator 是相近做法")),
         term("Higher-order function (HOF)", "https://eloquentjavascript.net/05_higher_order.html", "A function that takes or returns another function: map and filter take one, while withRetry(fn) returns a wrapped version and keeps its settings in a closure", "高階函式：接收或回傳函式的函式。map、filter 接收函式；withRetry(fn) 則回傳包裝後的新函式，並以閉包保存設定"),
         term("MVC (Model–view–controller)", "https://developer.mozilla.org/en-US/docs/Glossary/MVC", "Separates data, UI and control logic; the base of most web and UI frameworks", "模型、畫面、控制分開；多數網頁與 UI 框架的基礎"),
+        term("Web-standard TypeScript", "https://standardschema.dev/", "Fetch, Request and Response let one TypeScript codebase run on Node, Bun and Workers; Standard Schema lets Hono, tRPC and AI SDKs accept any validator that implements it, such as Zod or Valibot", "Fetch、Request 與 Response 讓同一份 TypeScript 能跑在 Node、Bun 與 Workers；Standard Schema 讓 Hono、tRPC 與 AI SDK 接受任何支援它的驗證器，例如 Zod、Valibot"),
       ] },
       { id: "web-frontend", label: ["Web front end", "網頁前端"], rows: [
         term("Fetch API", "https://fetch.spec.whatwg.org/", "The WHATWG standard HTTP client built into browsers, Node, Bun and Deno; enough for most apps today", "WHATWG 標準的 HTTP 用戶端，瀏覽器、Node、Bun、Deno 都內建，現在多數應用用它就夠"),
@@ -1164,15 +1062,15 @@ export const ENGINEERING_PAGE: RefPage = {
         term("SSG (Static site generation)", "https://web.dev/articles/rendering-on-the-web", "All HTML is built ahead of time and served from a CDN. Fastest and cheapest; fits docs, blogs and marketing pages, but new content needs a rebuild.", "靜態網站產生：建置時先產生全部 HTML，再由 CDN 送出。最快也最省，適合文件、部落格與行銷頁；內容更新要重新建置"),
         term("ISR (Incremental static regeneration)", "https://nextjs.org/docs/app/guides/incremental-static-regeneration", "SSG that refreshes single pages in the background after a set time or on demand, without rebuilding the site. Made popular by Next.js; fits product and news pages.", "增量靜態再生：SSG 的延伸，到了設定時間或收到通知，就在背景更新單一頁面，不必重建全站。由 Next.js 帶起，適合商品頁與新聞頁"),
         term("Hydration, islands and Server Components", "https://docs.astro.build/en/concepts/islands/", "Ship less JavaScript: hydrate only interactive islands (Astro) or keep components on the server (React Server Components)", "少送 JavaScript：只讓互動區塊 hydrate（Astro islands），或讓元件留在伺服器（React Server Components）"),
-        term("View Transitions API", "https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API", "Native browser transitions between DOM states and pages; Astro and Next.js wire it in", "瀏覽器原生的狀態與頁面轉場；Astro、Next.js 已內建串接"),
-        term("Accessibility (WCAG 2.2)", "https://www.w3.org/WAI/standards-guidelines/wcag/", "The accessibility standard: semantic HTML, keyboard access, contrast and labels. The European Accessibility Act has applied to many consumer products and services in the EU since June 2025.", "無障礙標準：語意化 HTML、鍵盤操作、對比與標籤。歐洲無障礙法自 2025 年 6 月起適用於歐盟多數消費性產品與服務。"),
         term("Signals", "https://github.com/tc39/proposal-signals", "Fine-grained reactive values that update only what depends on them; used by Solid, Svelte 5 runes, Angular and Vue, with a TC39 proposal", "細粒度的反應式值，只更新依賴它的地方；Solid、Svelte 5 runes、Angular、Vue 都用，TC39 也有提案"),
-        term("Design systems and design tokens", "https://www.designtokens.org/", "Shared components plus named values for color, spacing and type, so design and code stay in sync", "共用元件加上顏色、間距、字級等具名數值，讓設計與程式保持一致"),
         term("Code splitting and tree shaking", "https://developer.mozilla.org/en-US/docs/Glossary/Tree_shaking", "Load code only when a route needs it and drop unused exports at build time to shrink bundles", "依路由按需載入程式碼，並在建置時移除未使用的匯出，縮小打包檔"),
         term("Web Workers and Service Workers", "https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API", "Workers run code off the main thread; service workers sit between the page and the network for caching, offline and push", "Worker 在主執行緒外執行程式；Service Worker 介於頁面與網路之間，負責快取、離線與推播"),
         term("WebGPU", "https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API", "Modern GPU API for graphics and compute in the browser, now in all major browsers; it can run AI models on the client", "瀏覽器中的現代 GPU 繪圖與運算 API，主流瀏覽器皆已支援；可在用戶端跑 AI 模型"),
         term("Responsive design and container queries", "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_containment/Container_queries", "Layouts adapt to the screen with media queries and to a containing element with container queries", "以 media query 依螢幕調整版面，以 container query 依所在容器調整"),
         term("Event loop", "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model", "How JavaScript runs one task at a time: the call stack, microtasks such as promises, then macrotasks such as timers", "JavaScript 一次跑一件事的機制：呼叫堆疊、Promise 等微任務，再到計時器等巨任務"),
+      ] },
+      { id: "animation", label: ["Animation", "動畫"], pending: true, note: ["Libraries such as Motion, GSAP and Lottie are under Tools.", "Motion、GSAP、Lottie 等函式庫見下方「工具」。"], rows: [
+        term("View Transitions API", "https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API", "Native browser transitions between DOM states and pages; Astro and Next.js wire it in", "瀏覽器原生的狀態與頁面轉場；Astro、Next.js 已內建串接"),
       ] },
       { id: "react-patterns", label: ["React component patterns", "React 元件寫法"], rows: [
         term("Component composition", "https://react.dev/learn/passing-props-to-a-component", "Build UI by nesting components: a Card or Dialog accepts children or named slots, so callers supply the content without adding more props", "元件組合：以巢狀元件組出畫面。Card、Dialog 透過 children 或具名插槽接收內容，由使用端決定放什麼，不必一直增加 props"),
@@ -1207,13 +1105,15 @@ export const ENGINEERING_PAGE: RefPage = {
     ] },
     { kind: "terms", id: "fundamentals", title: ["Database and computer science basics", "資料庫與資工基礎"], groups: [
       { id: "databases", label: ["Database fundamentals", "資料庫基本功"], rows: [
-        term("ACID (Atomicity, consistency, isolation, durability) and transaction isolation", "https://www.postgresql.org/docs/current/transaction-iso.html", "Isolation levels govern which changes concurrent transactions see and when retries may be needed.", "原子性、一致性、隔離性與持久性。隔離等級決定並行交易能看見哪些變更，以及何時可能需要重試。"),
         term("Indexes and query plans", "https://use-the-index-luke.com/", "B-tree indexes make lookups fast but writes slower; read the plan with EXPLAIN before adding one", "B-tree 索引讓查詢變快但寫入變慢；加索引前先用 EXPLAIN 看執行計畫"),
         term("N+1 query problem", undefined, "Loading a list and then querying once per row; fix it with joins, eager loading or DataLoader batching", "先載入清單再逐筆查詢；用 join、預先載入或 DataLoader 批次解決"),
-        term("Normalization", "https://en.wikipedia.org/wiki/Database_normalization", "Store each fact once to avoid update anomalies; denormalize on purpose for read speed", "每個事實只存一次以避免更新異常；為了讀取速度才刻意反正規化"),
         term("Connection pooling", "https://www.pgbouncer.org/", "Reuse database connections instead of opening one per request; serverless apps need a pooler such as PgBouncer", "重用資料庫連線而非每個請求都新開；無伺服器應用需要 PgBouncer 等連線池"),
         term("LSM trees and B-trees", undefined, "B-trees keep sorted pages and favor reads; LSM trees append, then merge files in the background (compaction), favoring writes (RocksDB, Cassandra)", "B-tree 維護排序好的頁面、偏重讀取；LSM tree 追加寫入、再於背景合併整理檔案（compaction），偏重寫入（RocksDB、Cassandra）"),
         term("UUIDv7 and sortable IDs", "https://www.rfc-editor.org/rfc/rfc9562", "Time-ordered IDs that index better than random UUIDv4 and can be generated anywhere, unlike a single auto-increment; they do reveal creation time", "依時間排序的 ID，索引效率比隨機 UUIDv4 好，且不像單一自增序號需集中產生；代價是會透露建立時間"),
+      ] },
+      { id: "data-modeling", label: ["Data modeling and transactions", "資料建模與交易"], pending: true, rows: [
+        term("Normalization", "https://en.wikipedia.org/wiki/Database_normalization", "Store each fact once to avoid update anomalies; denormalize on purpose for read speed", "每個事實只存一次以避免更新異常；為了讀取速度才刻意反正規化"),
+        term("ACID (Atomicity, consistency, isolation, durability) and transaction isolation", "https://www.postgresql.org/docs/current/transaction-iso.html", "Isolation levels govern which changes concurrent transactions see and when retries may be needed.", "原子性、一致性、隔離性與持久性。隔離等級決定並行交易能看見哪些變更，以及何時可能需要重試。"),
       ] },
       { id: "cs", label: ["Computer science basics", "資工基礎"], rows: [
         term("Big O and core data structures", "https://en.wikipedia.org/wiki/Big_O_notation", "How time and memory grow with input size; choose arrays, hash maps, trees, heaps and graphs by their costs", "時間與記憶體隨輸入規模成長的速度；依成本選擇陣列、雜湊表、樹、堆積與圖"),
@@ -1251,6 +1151,7 @@ export const ENGINEERING_PAGE: RefPage = {
         rising(term("Spec-driven development", "https://github.com/github/spec-kit", "Write the spec and plan first, then implement and verify against them; with coding agents, the spec is what the agent builds and checks itself against", "先寫規格與計畫，再依此實作與驗證；交給程式碼代理時，規格就是它實作與自我檢查的依據")),
         aiNative(term("Vibe coding", "https://en.wikipedia.org/wiki/Vibe_coding", "Building by prompting and accepting AI output without reading it closely; fine for prototypes, risky in production", "靠提示詞、不細看就接受 AI 產出的寫法；適合原型，用在正式環境有風險")),
         aiNative(term("Harness engineering", "https://openai.com/index/harness-engineering/", "Build the repository context, enforceable constraints, tools and feedback loops that let coding agents work reliably", "建立 repo 上下文、可強制的限制、工具與回饋迴圈，讓程式碼代理可靠地工作")),
+        term("Does AI make developers faster", "https://metr.org/blog/2026-02-24-uplift-update/", "METR's early-2025 study found a 19% slowdown; its 2026 update suggests a speedup but calls the evidence weak", "METR 2025 年初的研究測得慢 19%；2026 年的更新顯示可能變快，但自承證據薄弱"),
       ] },
       { id: "conventions", label: ["Versions and documentation", "版本與文件慣例"], rows: [
         term("Semantic Versioning (SemVer)", "https://semver.org/", "Use major, minor and patch versions. From 1.0.0 onward, bump the major version when the public API changes incompatibly.", "版號分為主版號、次版號與修訂號。自 1.0.0 起，公開 API 出現不相容變更時升主版號。"),
@@ -1976,49 +1877,17 @@ export const AGENTS_PAGE: RefPage = {
   id: "agents",
   mapLabel: ["Page sections", "本頁段落"],
   sections: [
-    { kind: "terms", id: "overview", title: ["Overview", "總覽"], groups: [
-      { id: "definition", label: ["Definition", "定義"], rows: [
-        term("Multi-agent system", "https://www.anthropic.com/engineering/multi-agent-research-system", "Several LLM agents, each with its own role, tools and context, that split one job through an orchestrator, handoffs or protocols", "多個各有角色、工具與上下文的 LLM 代理，透過主代理、交接或協定分工完成同一件工作"),
-        term("Infrastructure engineering for agents", undefined, "The layer that keeps agents reliable, safe and within budget in production: execution, state, isolation, identity, communication and observability. Prompts and model choice sit above it.", "讓代理在正式環境可靠、安全、成本可控的那一層：執行、狀態、隔離、身分、通訊與觀測。提示詞與選模型在它之上。"),
-        term("Distributed systems plus non-determinism", undefined, "The same problems as microservices, such as partial failure, retries, state and authorization, except each node decides its own next step and may act differently on every run", "與微服務相同的問題，如部分失效、重試、狀態與授權；差別在每個節點自己決定下一步，每次執行的行為還可能不同"),
-      ] },
-      { id: "model-access", label: ["Model access and routing", "模型介面與路由"], rows: [
+    { kind: "terms", id: "model-access", title: ["Model access and routing", "模型介面與路由"], groups: [
+      { id: "all", label: ["Model access and routing", "模型介面與路由"], rows: [
         aiNative(term("Cross-model SDK", "https://ai-sdk.dev/docs/ai-sdk-core/provider-management", "A common interface for model calls, tools, streaming and usage across providers; a provider registry maps model identifiers to their corresponding adapters", "以共通介面跨供應商呼叫模型、工具、串流及統計用量；Provider Registry 將模型識別碼對應至各家的 Adapter")),
         aiNative(term("Reasoning effort", "https://ai-sdk.dev/docs/ai-sdk-core/settings", "Adjust a model's reasoning depth per request; AI SDK 7 exposes a common reasoning setting, with supported levels varying by model", "每次請求可調整模型的推理深度；AI SDK 7 提供共通 reasoning 設定，各模型支援的等級可能不同")),
         aiNative(term("Model routing", "https://platform.claude.com/docs/en/build-with-claude/prompt-caching", "Send planning to a frontier model and narrow worker steps to cheaper ones, and keep stable prompt prefixes cacheable; the main lever against multi-agent token cost", "規劃交給旗艦模型，窄範圍的子步驟交給較便宜的模型，並讓固定的提示詞前綴吃到快取；這是壓低多代理 token 成本的主要手段")),
         aiNative(term("Model fallback and retry", "https://vercel.com/docs/ai-gateway/models-and-providers/model-fallbacks", "A retry attempts the same model again; a fallback tries an ordered backup model. Applications can implement failover with their own SDK calls or delegate it to a router or gateway", "重試會再次呼叫同一模型；備援降級會依序嘗試其他模型。應用程式可自行透過 SDK 實作切換，或交由 Router、Gateway 處理")),
       ] },
-      { id: "direction", label: ["Direction", "方向"], rows: [
-        term("An open protocol stack", "https://aaif.io/projects", "MCP for tools, A2A between agents and Open Responses for model APIs now sit under the Linux Foundation's AAIF; AG-UI, led by CopilotKit, covers the front end", "MCP（工具）、A2A（代理之間）與 Open Responses（模型 API）已歸 Linux Foundation 的 AAIF；前端則由 CopilotKit 主導的 AG-UI 負責"),
-        term("Durable runs and microVM sandboxes", "https://docs.temporal.io/workflow-execution", "Long runs move to durable runtimes that survive crashes and wait days for approval; code the agent writes runs in microVMs, not on your hosts", "長任務移到持久化執行環境，撐過當機、可等待數天的核准；代理寫的程式碼跑在 microVM 裡，而不是你的主機上"),
-        term("Agents as first-class identities", "https://learn.microsoft.com/en-us/entra/agent-id/what-is-microsoft-entra-agent-id", "Shared API keys give way to per-agent identities and delegated OAuth tokens, as in Entra Agent ID, AgentCore Identity and RFC 8693 token exchange", "共用 API 金鑰退場，改成每個代理獨立身分與委派的 OAuth 權杖，例如 Entra Agent ID、AgentCore Identity 與 RFC 8693 權杖交換"),
-        term("Managed agent platforms", "https://aws.amazon.com/bedrock/agentcore/", "AWS, Microsoft, Google and Anthropic each sell a hosted runtime with sessions, memory, policy and sandboxes", "AWS、微軟、Google 與 Anthropic 都推出託管執行環境，內含工作階段、記憶、政策與沙箱"),
-        term("Standard agent traces", "https://github.com/open-telemetry/semantic-conventions-genai", "Observability tools converge on OpenTelemetry's GenAI conventions for agent and tool spans, though the conventions are still in Development status", "觀測工具逐漸採用 OpenTelemetry 的 GenAI 規範記錄代理與工具 span，但規範本身仍在 Development 階段"),
-      ] },
-      { id: "approach", label: ["Approach", "做法"], rows: [
-        term("1. One agent, traced and evaluated", "https://www.anthropic.com/engineering/building-effective-agents", "Build one agent with a few sharp tools; trace every model and tool call and set outcome evals before adding any orchestration", "先做一個代理、配幾個精準的工具；追蹤每次模型與工具呼叫，並在加入任何編排前建好結果評測"),
-        term("2. Split only with evidence", "https://www.anthropic.com/engineering/multi-agent-research-system", "Add subagents for parallel, read-heavy work, context overflow or permission boundaries, and send narrow steps to cheaper models", "只有工作可平行且以讀取為主、上下文會爆，或需要切開權限時才加子代理；窄範圍的步驟交給較便宜的模型"),
-        term("3. Constrain authority in code", "https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html", "Give each agent its own least-privilege identity, enforce tool permissions outside the model, and cap tokens, steps and time", "每個代理有自己的最小權限身分，工具權限在模型之外強制執行，並限制 token、步數與時間"),
-        term("4. Run durably, isolate code", "https://firecracker-microvm.github.io/", "Put long runs and approval pauses on a durable runtime with idempotent tool calls; run agent-written code in microVMs with an egress allowlist", "長任務與核准暫停放在持久化執行環境，工具呼叫要冪等；代理寫的程式碼放進有對外白名單的 microVM"),
-        term("5. Default TypeScript stack", "https://github.com/vercel/ai", "Vercel AI SDK or Claude Agent SDK (Mastra for batteries included), Workflow SDK or Cloudflare Agents for durability, Vercel Sandbox or E2B for code, Langfuse for traces and evals", "Vercel AI SDK 或 Claude Agent SDK（要功能齊全就用 Mastra），持久化用 Workflow SDK 或 Cloudflare Agents，執行程式碼用 Vercel Sandbox 或 E2B，追蹤與評測用 Langfuse"),
-      ] },
-      { id: "risks", label: ["Risks", "風險"], rows: [
-        term("Token multiplication", "https://www.anthropic.com/engineering/multi-agent-research-system", "Anthropic's multi-agent research runs used about 15 times the tokens of a chat; retry loops and bouncing handoffs turn small bugs into bill shocks", "Anthropic 的多代理研究系統，token 用量約是一般對話的 15 倍；重試迴圈與來回交接會把小錯變成帳單暴增"),
-        term("Error cascades", "https://arxiv.org/abs/2503.13657", "One agent's mistake becomes the next agent's fact; Berkeley's MAST traced failures in 1,600+ runs across 7 frameworks to bad specs, misaligned agents and weak verification", "一個代理的錯會被下一個代理當成事實；柏克萊的 MAST 分析 7 套框架、1,600 多筆執行紀錄，把失敗歸因於規格不清、代理失調與驗證不足"),
-        term("The lethal trifecta", "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/", "An agent with private data, untrusted content and a way to send data out can be steered into leaking it; EchoLeak (CVE-2025-32711) did this to Microsoft 365 Copilot with zero clicks", "代理同時有私密資料、不可信內容與對外通道，就可能被誘導外洩資料；EchoLeak（CVE-2025-32711）就以零點擊攻破 Microsoft 365 Copilot"),
-        term("Silent regressions", "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents", "Model updates and prompt tweaks change behaviour without raising errors; single-run tests miss what multi-trial evals catch", "模型更新與提示詞微調會改變行為卻不報錯；單次測試抓不到，要靠多次試驗的評測"),
-        term("Lock-in and glue-layer compromise", "https://docs.litellm.ai/blog/security-update-march-2026", "Managed runtimes and proprietary memory are costly to leave, and agent glue is a prime target: LiteLLM's PyPI releases 1.82.7 and 1.82.8 shipped a credential stealer in March 2026", "託管執行環境與私有記憶格式很難搬走，代理的中介層也是攻擊熱點：2026 年 3 月 LiteLLM 在 PyPI 的 1.82.7、1.82.8 版夾帶竊取憑證的程式"),
-      ] },
-      { id: "debates", label: ["Open debates", "尚無定論"], rows: [
-        term("Multi-agent or one agent", "https://cognition.com/blog/multi-agents-working", "Cognition argued against multi-agent systems in 2025 while Anthropic shipped one; its April 2026 follow-up narrows the gap: read-only subagents work, parallel agents that write still conflict", "Cognition 在 2025 年反對多代理，Anthropic 則推出多代理系統；Cognition 2026 年 4 月的續篇縮小分歧：唯讀子代理可行，同時寫入的平行代理仍會互相衝突"),
-        term("Framework or thin loop", "https://www.anthropic.com/engineering/building-effective-agents", "Frameworks give checkpoints and integrations fast; many teams drop back to a thin SDK loop once debugging the abstraction costs more than owning the loop", "框架能快速提供檢查點與整合；許多團隊在除錯抽象層的成本超過自己掌握迴圈後，改回薄的 SDK 迴圈"),
-        term("Managed platform or self-hosted", undefined, "AgentCore, Foundry and Claude Managed Agents save plumbing; Temporal, Postgres and Firecracker keep control of cost, data residency and portability", "AgentCore、Foundry、Claude Managed Agents 省下基礎建設；Temporal、Postgres、Firecracker 自建則保有成本、資料落地與可攜性的控制權"),
-        term("Agent-written or extracted memory", "https://docs.langchain.com/oss/python/concepts/memory", "Letta lets the agent edit its own memory; Mem0 and Graphiti extract facts in the background. Neither has clearly won on recall versus stale facts.", "Letta 讓代理自己編輯記憶；Mem0 與 Graphiti 在背景萃取事實。兩者在召回率與過時事實之間，尚無明確贏家。"),
-        term("A2A or MCP between agents", "https://a2a-protocol.org/latest/", "A2A standardizes discovery and delegation across organizations; inside one company many teams simply expose subagents as MCP tools", "A2A 標準化跨組織的代理發現與委派；同一家公司內，許多團隊直接把子代理包成 MCP 工具"),
-      ] },
     ] },
     { kind: "terms", id: "orchestration", title: ["Orchestration", "代理編排"], note: ["Start with one agent. Split into several only when the work is broad, can run in parallel or needs separate contexts.", "先用單一代理。工作夠廣、能平行處理或需要分開上下文時，才拆成多個代理。"], groups: [
       { id: "patterns", label: ["Patterns", "模式"], rows: [
+        term("Multi-agent system", "https://www.anthropic.com/engineering/multi-agent-research-system", "Several LLM agents, each with its own role, tools and context, that split one job through an orchestrator, handoffs or protocols", "多個各有角色、工具與上下文的 LLM 代理，透過主代理、交接或協定分工完成同一件工作"),
         aiNative(term("Workflows and agents", "https://www.anthropic.com/engineering/building-effective-agents", "Workflows follow fixed steps. AI agents choose their own steps. Use the simplest approach that works.", "工作流程遵循固定步驟，AI 代理自行決定步驟。選擇能完成任務的最簡單方式。")),
         aiNative(term("Orchestrator–workers", "https://www.anthropic.com/engineering/multi-agent-research-system", "A lead agent splits the task, runs subagents in parallel and merges their results. Anthropic's research system beat a single agent by 90% on its own internal research eval but used about 15 times the tokens of a chat.", "主代理拆解任務、平行派出子代理，再彙整結果。Anthropic 的研究系統在內部評測勝過單一代理 90%，但 token 用量約是一般對話的 15 倍。")),
         aiNative(term("Handoffs", "https://openai.github.io/openai-agents-js/guides/handoffs/", "One agent passes the whole conversation to a specialist and steps out instead of waiting for a result; common in support and triage", "把整段對話交給專責代理後退出，而不是等它回報結果；常見於客服與分流")),
@@ -2027,6 +1896,9 @@ export const AGENTS_PAGE: RefPage = {
         aiNative(term("Subagents and context isolation", "https://code.claude.com/docs/en/sub-agents", "Each subagent works in its own context window and returns only a summary, so tool noise never reaches the coordinator", "每個子代理使用自己的 context window，只回傳摘要，工具輸出的雜訊不會灌進主代理")),
         aiNative(term("Agent orchestration patterns", "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/ai-agent-design-patterns", "Microsoft's catalog of sequential, concurrent, group chat, handoff and magentic orchestration, with when to use each", "微軟整理的循序、並行、群組對話、交接與 magentic 編排模式，附各自的適用時機")),
         aiNative(term("Multi-agent failure modes (MAST)", "https://arxiv.org/abs/2503.13657", "A Berkeley taxonomy of 14 ways multi-agent systems fail, built from 1,600+ traces across 7 frameworks and grouped into bad specs, agents misaligned with each other and weak verification", "柏克萊從 7 套框架、1,600 多筆執行紀錄整理出 14 種多代理失敗模式，分為規格不清、代理彼此失調與驗證不足三類")),
+        term("Token multiplication", "https://www.anthropic.com/engineering/multi-agent-research-system", "Anthropic's multi-agent research runs used about 15 times the tokens of a chat; retry loops and bouncing handoffs turn small bugs into bill shocks", "Anthropic 的多代理研究系統，token 用量約是一般對話的 15 倍；重試迴圈與來回交接會把小錯變成帳單暴增"),
+        term("Multi-agent or one agent", "https://cognition.com/blog/multi-agents-working", "Cognition argued against multi-agent systems in 2025 while Anthropic shipped one; its April 2026 follow-up narrows the gap: read-only subagents work, parallel agents that write still conflict", "Cognition 在 2025 年反對多代理，Anthropic 則推出多代理系統；Cognition 2026 年 4 月的續篇縮小分歧：唯讀子代理可行，同時寫入的平行代理仍會互相衝突"),
+        term("Framework or thin loop", "https://www.anthropic.com/engineering/building-effective-agents", "Frameworks give checkpoints and integrations fast; many teams drop back to a thin SDK loop once debugging the abstraction costs more than owning the loop", "框架能快速提供檢查點與整合；許多團隊在除錯抽象層的成本超過自己掌握迴圈後，改回薄的 SDK 迴圈"),
       ] },
     ] },
     { kind: "terms", id: "protocols", title: ["Protocols and interoperability", "協定與互通"], groups: [
@@ -2039,6 +1911,7 @@ export const AGENTS_PAGE: RefPage = {
         aiNative(term("Agentic AI Foundation (AAIF)", "https://aaif.io/projects", "Linux Foundation home founded in December 2025; by October 2026 it hosted ten projects, including MCP, A2A, AGENTS.md, Agent Skills, Open Responses, goose, agentgateway and OpenSandbox", "2025 年 12 月成立的 Linux Foundation 中立基金會；到 2026 年 10 月已託管十個專案，包括 MCP、A2A、AGENTS.md、Agent Skills、Open Responses、goose、agentgateway 與 OpenSandbox")),
         aiNative(term("Open Responses", "https://www.openresponses.org/", "Open specification for a model response API with messages, streaming, tool calls and reasoning items that works across providers; OpenAI contributed it to AAIF", "跨模型供應商的回應 API 開放規格，涵蓋訊息、串流、工具呼叫與推理項目；由 OpenAI 捐給 AAIF")),
         rising(term("Agent Skills", "https://agentskills.io", "Folders of instructions and scripts an agent loads only when a task needs them", "AI 代理在任務需要時才載入的指示與腳本資料夾")),
+        term("A2A or MCP between agents", "https://a2a-protocol.org/latest/", "A2A standardizes discovery and delegation across organizations; inside one company many teams simply expose subagents as MCP tools", "A2A 標準化跨組織的代理發現與委派；同一家公司內，許多團隊直接把子代理包成 MCP 工具"),
       ] },
     ] },
     { kind: "terms", id: "runtime", title: ["Runtime, state and memory", "執行、狀態與記憶"], groups: [
@@ -2048,6 +1921,7 @@ export const AGENTS_PAGE: RefPage = {
         aiNative(term("Human-in-the-loop interrupts", "https://docs.langchain.com/oss/python/langgraph/interrupts", "Pause a run durably for approval before a risky action, without holding a process open", "在高風險動作前持久地暫停、等待核准，不必一直佔著程序")),
         term("Idempotency keys", "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/", "Reuse a unique key for each logical side effect across retries. The receiving service must honor the key and deduplicate requests to prevent duplicate emails or charges", "同一個邏輯副作用在重試時沿用唯一鍵。接收服務必須支援該鍵並去除重複請求，才能避免重寄郵件或重複扣款"),
         term("Stateful actors", "https://developers.cloudflare.com/durable-objects/concepts/what-are-durable-objects/", "Give each agent or session an address with its own storage and a single thread; Cloudflare Durable Objects is the common example", "讓每個代理或工作階段有固定位址、自己的儲存與單一執行緒；Cloudflare Durable Objects 是常見例子"),
+        term("Managed platform or self-hosted", undefined, "AgentCore, Foundry and Claude Managed Agents save plumbing; Temporal, Postgres and Firecracker keep control of cost, data residency and portability", "AgentCore、Foundry、Claude Managed Agents 省下基礎建設；Temporal、Postgres、Firecracker 自建則保有成本、資料落地與可攜性的控制權"),
       ] },
       { id: "memory", label: ["Memory", "記憶"], rows: [
         aiNative(term("Agent memory", undefined, "What an agent keeps between turns or sessions, such as summaries, files or a vector store, written and read on purpose", "代理在對話或工作階段之間保留的資訊，例如摘要、檔案或向量庫，有意識地寫入與讀取")),
@@ -2057,6 +1931,7 @@ export const AGENTS_PAGE: RefPage = {
         aiNative(term("Temporal knowledge graph memory", "https://arxiv.org/abs/2501.13956", "Store facts as a graph with valid-from and valid-to times, so a changed fact replaces the old one instead of contradicting it", "以圖譜保存事實並標記生效與失效時間，事實改變時取代舊值，而不是互相矛盾")),
         rising(term("Context engineering", "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents", "Choose what goes into the context window at each step: instructions, tools, memory, retrieved data", "決定每一步放進 context 的內容：指示、工具、記憶與檢索資料")),
         aiNative(term("Memory isolation and provenance", "https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html", "Scope memory by tenant and user, record where each fact came from, and limit which agents may write, so one poisoned input does not spread", "依租戶與使用者隔離記憶、記錄每筆事實的來源，並限制哪些代理能寫入，避免一筆被投毒的輸入擴散")),
+        term("Agent-written or extracted memory", "https://docs.langchain.com/oss/python/concepts/memory", "Letta lets the agent edit its own memory; Mem0 and Graphiti extract facts in the background. Neither has clearly won on recall versus stale facts.", "Letta 讓代理自己編輯記憶；Mem0 與 Graphiti 在背景萃取事實。兩者在召回率與過時事實之間，尚無明確贏家。"),
       ] },
       { id: "sandbox", label: ["Sandboxed execution", "沙箱執行"], rows: [
         term("Isolation tiers", "https://firecracker-microvm.github.io/", "Containers share the host kernel, gVisor intercepts system calls, and microVMs such as Firecracker give each sandbox its own kernel; untrusted agent code belongs in the last two", "容器共用主機核心，gVisor 攔截系統呼叫，Firecracker 等 microVM 讓每個沙箱有自己的核心；不受信任的代理程式碼應放在後兩者"),
@@ -2235,30 +2110,6 @@ export const MANAGEMENT_PAGE: RefPage = {
   id: "management",
   mapLabel: ["Page sections", "本頁段落"],
   sections: [
-    { kind: "terms", id: "overview", title: ["Overview", "總覽"], groups: [
-      { id: "definition", label: ["Definition", "定義"], rows: [
-        term("Project management", "https://en.wikipedia.org/wiki/Project_management", "Lead a team to an outcome stakeholders value, balancing scope, time, cost and quality", "帶領團隊交付對利害關係人有價值的成果，並在範圍、時間、成本與品質之間取得平衡"),
-        term("Projects versus products", "https://martinfowler.com/articles/products-over-projects.html", "A project ends when its scope is delivered; a product team stays with the problem to build, run and improve it", "專案在範圍交付後結束；產品團隊則長期負責同一個問題，持續開發、維運與改進"),
-      ] },
-      { id: "direction", label: ["Direction", "方向"], rows: [
-        term("From projects to long-lived product teams", "https://martinfowler.com/articles/products-over-projects.html", "Fund stable teams around a business problem instead of forming one per project, so knowledge stays and direction can change quickly", "以長期團隊負責業務問題，而不是每個專案重新組隊，知識留得住，也能快速調整方向"),
-        term("AI agents that take tickets", "https://linear.app/docs/agents-in-linear", "Issue trackers now let teams delegate issues to agents, so clear scope and acceptance criteria matter even more", "議題追蹤工具已能把工作單交給 AI 代理，範圍與驗收條件寫得清楚因此更重要"),
-      ] },
-      { id: "approach", label: ["Approach", "做法"], rows: [
-        term("1. Pick the method by uncertainty", "https://en.wikipedia.org/wiki/Agile_software_development", "Use short iterations when requirements are unclear, plan further ahead when they are stable, and mix both when governance or contracts need fixed milestones", "需求不明確就用短迭代；需求穩定可以規劃得更遠；治理或合約要求固定里程碑時，兩者混合"),
-        term("2. Make work visible and limit it", "https://en.wikipedia.org/wiki/Kanban_(development)", "Put all work on one board and cap what is in progress, so bottlenecks show and items finish sooner", "所有工作放在同一個看板，並限制同時進行的數量，讓瓶頸浮現、工作更快完成"),
-        term("3. Tackle the riskiest part first", "https://en.wikipedia.org/wiki/Risk_register", "List risks with an owner and a response, and test the biggest technical unknown before committing to dates", "列出風險、負責人與對策；先驗證最大的技術未知，再承諾時程"),
-      ] },
-      { id: "risks", label: ["Risks", "風險"], rows: [
-        term("Scope creep", "https://en.wikipedia.org/wiki/Scope_creep", "Scope keeps growing without a matching change in time or budget", "範圍蔓延：需求持續增加，時程與預算卻沒有跟著調整"),
-        term("Adding people to a late project", "https://en.wikipedia.org/wiki/Brooks%27s_law", "Brooks's law: new people need onboarding and coordination, which can make a late project later", "布魯克斯法則：新人需要帶領與協調，可能讓已延遲的專案更晚完成"),
-        term("Metrics as targets", "https://en.wikipedia.org/wiki/Goodhart%27s_law", "Once velocity or ticket counts become goals, teams optimize the number instead of the result", "一旦把速率或工作單數量當成目標，團隊就會追數字，而不是追成果"),
-      ] },
-      { id: "debates", label: ["Open debates", "尚無定論"], rows: [
-        term("Estimate or not", "https://martinfowler.com/bliki/PurposeOfEstimation.html", "Estimates earn their cost when they inform a decision; critics prefer small, similar-sized items and measured throughput", "估算若能幫助決策就值得；反對者主張把工作切成相近的小塊，改看實際產出"),
-        term("Agile at scale", "https://en.wikipedia.org/wiki/Scaled_agile_framework", "Frameworks such as SAFe coordinate many teams; critics say they add hierarchy and keep old habits under new names", "SAFe 等框架能協調多個團隊；批評者認為它增加層級，只是舊做法換了新名稱"),
-      ] },
-    ] },
     { kind: "terms", id: "methods", title: ["Methods and practices", "方法與實務"], groups: [
       { id: "methods", label: ["Ways of working", "工作方法"], rows: [
         term("Agile", "https://agilemanifesto.org/", "Deliver in small steps and adjust from feedback. Scrum, Kanban and XP are common ways to practice it.", "敏捷：小步交付、依回饋調整。Scrum、Kanban、XP 是常見的實踐方法"),
@@ -2268,17 +2119,22 @@ export const MANAGEMENT_PAGE: RefPage = {
         term("Lean software development", "https://en.wikipedia.org/wiki/Lean_software_development", "Principles from the Toyota Production System: eliminate waste, deliver fast, decide at the last responsible moment and optimize the whole. Kanban comes from the same roots.", "精實開發：源自豐田生產方式，消除浪費、盡快交付、在最後合理時點才做決定、看整體而不只優化局部。Kanban 與它同源"),
         term("SAFe (Scaled Agile Framework)", "https://en.wikipedia.org/wiki/Scaled_agile_framework", "Scales lean and agile practices across many teams in large enterprises; widely adopted, and often criticized as hierarchical and inflexible", "把精實與敏捷做法擴大到大型企業的多個團隊；採用廣，也常被批評層級太多、不夠靈活"),
         aiReplaceable(term("Waterfall", "https://en.wikipedia.org/wiki/Waterfall_model", "Requirements, design, build and test in sequence. Late changes are costly, so it suits work with stable, well-understood requirements. Regulated projects can also be delivered with agile or hybrid methods.", "瀑布式：需求、設計、開發、測試依序完成。後期改動代價高，適合需求穩定且明確的工作，不適合需求常變的產品。受法規監管的專案也可以用敏捷或混合式交付")),
+        term("Projects versus products", "https://martinfowler.com/articles/products-over-projects.html", "A project ends when its scope is delivered; a product team stays with the problem to build, run and improve it", "專案在範圍交付後結束；產品團隊則長期負責同一個問題，持續開發、維運與改進"),
       ] },
       { id: "planning", label: ["Planning and governance", "規劃與治理"], rows: [
         term("PMBOK Guide (Project Management Body of Knowledge)", "https://en.wikipedia.org/wiki/Project_Management_Body_of_Knowledge", "PMI's reference for project management terms, principles and practices; the eighth edition came out in 2025", "專案管理知識體指南：PMI 整理的專案管理術語、原則與實務；第八版於 2025 年出版"),
         term("WBS (Work breakdown structure)", "https://en.wikipedia.org/wiki/Work_breakdown_structure", "Break the full scope into deliverables and smaller work packages to estimate, assign and track", "工作分解結構：把整個範圍拆成交付成果與更小的工作包，用來估算、分派與追蹤"),
         term("CPM (Critical path method)", "https://en.wikipedia.org/wiki/Critical_path_method", "Find the longest chain of dependent tasks; a delay on it delays the whole project", "關鍵路徑法：找出相依任務中最長的一條；這條上的任務延遲，整個專案就跟著延遲"),
         term("RACI matrix", "https://en.wikipedia.org/wiki/Responsibility_assignment_matrix", "Shows who is Responsible, Accountable, Consulted and Informed for each task or decision", "權責分工矩陣：標明每項工作或決策由誰執行、誰負最終責任、該諮詢誰、該通知誰"),
+        term("Scope creep", "https://en.wikipedia.org/wiki/Scope_creep", "Scope keeps growing without a matching change in time or budget", "範圍蔓延：需求持續增加，時程與預算卻沒有跟著調整"),
+        term("Adding people to a late project", "https://en.wikipedia.org/wiki/Brooks%27s_law", "Brooks's law: new people need onboarding and coordination, which can make a late project later", "布魯克斯法則：新人需要帶領與協調，可能讓已延遲的專案更晚完成"),
+        term("Estimate or not", "https://martinfowler.com/bliki/PurposeOfEstimation.html", "Estimates earn their cost when they inform a decision; critics prefer small, similar-sized items and measured throughput", "估算若能幫助決策就值得；反對者主張把工作切成相近的小塊，改看實際產出"),
       ] },
       { id: "team", label: ["Team practices", "團隊實務"], rows: [
         term("User story and acceptance criteria", "https://www.atlassian.com/agile/project-management/user-stories", "A requirement written from the user's side, with the conditions that prove it is done. With coding agents, write this spec and a plan before the agent implements.", "從使用者角度寫的需求，加上證明完成的條件。交給 AI 代理時，先寫好規格與計畫再讓它實作。"),
         term("Definition of Done", "https://scrumguides.org/scrum-guide.html", "The quality bar every product increment must meet, such as reviewed, tested and documented. It applies to all work, while acceptance criteria belong to one requirement.", "完成的定義：每個產品增量都要達到的品質標準，例如已審查、已測試、有文件。它適用於所有工作；驗收條件則只針對單一需求"),
         term("Retrospective", "https://scrumguides.org/scrum-guide.html", "A regular look back at how the team worked, ending with one or two changes to try", "定期回顧團隊的工作方式，最後挑一兩項改進來試"),
+        term("Metrics as targets", "https://en.wikipedia.org/wiki/Goodhart%27s_law", "Once velocity or ticket counts become goals, teams optimize the number instead of the result", "一旦把速率或工作單數量當成目標，團隊就會追數字，而不是追成果"),
       ] },
     ] },
     { kind: "tools", id: "tools", title: ["Tools", "工具"], groups: [
@@ -2308,19 +2164,15 @@ export const MANAGEMENT_PAGE: RefPage = {
         tool("Productboard", "Productboard", "https://www.productboard.com", "closed", "Turns customer feedback into priorities and a roadmap", "把客戶回饋整理成優先順序與路線圖"),
         tool("Aha!", "Aha! Labs", "https://www.aha.io", "closed", "Product strategy and roadmaps linked to delivery work", "產品策略與路線圖，並連到實際開發工作"),
       ] },
-      { id: "collaboration", label: ["Communication and design collaboration", "溝通與設計協作"], tools: [
+      { id: "collaboration", label: ["Communication and collaboration", "溝通與協作"], tools: [
         tool("Slack", "Salesforce", "https://slack.com", "closed", "Team chat with channels, threads and integrations", "以頻道、討論串與整合為主的團隊聊天"),
         tool("Microsoft Teams", "Microsoft", "https://www.microsoft.com/en-us/microsoft-teams/group-chat-software", "closed", "Chat and meetings bundled with Microsoft 365", "隨 Microsoft 365 提供的聊天與會議"),
         tool("Discord", "Discord", "https://discord.com", "closed", "Voice and text communities; common for open-source and game teams", "語音與文字社群，開源與遊戲團隊常用"),
-        tool("Figma", "Figma", "https://www.figma.com", "closed", "Collaborative UI design with Dev Mode for handoff to code", "多人協作的 UI 設計，Dev Mode 用於交付給開發"),
         tool("Miro", "Miro", "https://miro.com", "closed", "Online whiteboard for workshops, mapping and planning", "線上白板，用於工作坊、流程圖與規劃"),
         tool("Zoom", "Zoom", "https://www.zoom.com", "closed", "Video meetings and webinars", "視訊會議與網路研討會"),
         tool("Google Workspace", "Google", "https://workspace.google.com", "closed", "Gmail, Docs, Sheets and Meet for teams", "團隊用的 Gmail、文件、試算表與 Meet"),
         tool("Mattermost", "Mattermost", "https://github.com/mattermost/mattermost", "partial", "Self-hosted Slack alternative used by security-sensitive teams", "可自架的 Slack 替代品，資安敏感團隊常用"),
         tool("Loom", "Atlassian", "https://www.loom.com", "closed", "Short async screen recordings", "非同步的簡短螢幕錄影"),
-        tool("Penpot", "Kaleidos", "https://github.com/penpot/penpot", "open", "Open-source design tool built on web standards, a Figma alternative", "以網頁標準打造的開源設計工具，Figma 替代品"),
-        lowUse(tool("Sketch", "Sketch", "https://www.sketch.com", "closed", "The Mac UI design tool that came before Figma", "Figma 之前的 Mac UI 設計工具")),
-        lowUse(tool("Adobe XD", "Adobe", "https://helpx.adobe.com/xd/help/adobe-xd-faq.html", "closed", "Adobe's UI design tool, no longer developed since 2023", "Adobe 的 UI 設計工具，2023 年起停止開發")),
       ] },
       { id: "knowledge", label: ["Wikis and knowledge bases", "知識庫與 wiki"], tools: [
         tool("Confluence", "Atlassian", "https://www.atlassian.com/software/confluence", "closed", "Team wiki that pairs with Jira", "團隊 wiki，與 Jira 搭配"),
@@ -2371,6 +2223,14 @@ export const MORE_PAGE: RefPage = {
         term("Zigbee", "https://csa-iot.org/all-solutions/zigbee/", "Low-power mesh protocol for sensors, lights and switches", "低功耗網狀協定，用於感測器、燈具與開關"),
         term("LoRaWAN", "https://lora-alliance.org/about-lorawan/", "Long-range, low-power network for sensors that send small messages over kilometers", "長距離、低功耗網路，讓感測器跨數公里傳送小量資料"),
       ] },
+    ] },
+    { kind: "terms", id: "design", title: ["Design", "設計"], note: ["Design tools are under Cross-domain tools.", "設計工具見下方「跨領域工具」。"], groups: [
+      { id: "systems", label: ["Design systems and accessibility", "設計系統與無障礙"], pending: true, rows: [
+        term("Design systems and design tokens", "https://www.designtokens.org/", "Shared components plus named values for color, spacing and type, so design and code stay in sync", "共用元件加上顏色、間距、字級等具名數值，讓設計與程式保持一致"),
+        term("Accessibility (WCAG 2.2)", "https://www.w3.org/WAI/standards-guidelines/wcag/", "The accessibility standard: semantic HTML, keyboard access, contrast and labels. The European Accessibility Act has applied to many consumer products and services in the EU since June 2025.", "無障礙標準：語意化 HTML、鍵盤操作、對比與標籤。歐洲無障礙法自 2025 年 6 月起適用於歐盟多數消費性產品與服務。"),
+      ] },
+      { id: "ux", label: ["User experience", "使用者體驗"], pending: true, rows: [] },
+      { id: "visual", label: ["Visual design", "視覺設計"], pending: true, rows: [] },
     ] },
     { kind: "terms", id: "mobile", title: ["Mobile and desktop", "行動與桌面"], note: ["Frameworks are under Cross-domain tools; languages and IDEs are on the Software engineering page.", "開發框架見下方「跨領域工具」；語言與 IDE 見「軟體工程」頁。"], groups: [
       { id: "mobile", label: ["App concepts", "App 觀念"], rows: [
@@ -2433,6 +2293,12 @@ export const MORE_PAGE: RefPage = {
         tool("Google Sheets", "Google", "https://workspace.google.com/products/sheets/", "closed", "Collaborative spreadsheets, often a team's first dashboard", "協作試算表，常是團隊的第一個儀表板"),
         aiNative(tool("ThoughtSpot", "ThoughtSpot", "https://www.thoughtspot.com", "closed", "Search- and AI-driven analytics that answers questions asked in plain language", "以搜尋與 AI 驅動的分析，用自然語言回答問題")),
         lowUse(tool("Redash", "Redash", "https://github.com/getredash/redash", "open", "Simple SQL dashboards; Databricks acquired it in 2020 and the community now maintains it", "簡單的 SQL 儀表板；2020 年被 Databricks 收購，現由社群維護")),
+      ] },
+      { id: "design-tools", label: ["UI design", "介面設計"], tools: [
+        tool("Figma", "Figma", "https://www.figma.com", "closed", "Collaborative UI design with Dev Mode for handoff to code", "多人協作的 UI 設計，Dev Mode 用於交付給開發"),
+        tool("Penpot", "Kaleidos", "https://github.com/penpot/penpot", "open", "Open-source design tool built on web standards, a Figma alternative", "以網頁標準打造的開源設計工具，Figma 替代品"),
+        lowUse(tool("Sketch", "Sketch", "https://www.sketch.com", "closed", "The Mac UI design tool that came before Figma", "Figma 之前的 Mac UI 設計工具")),
+        lowUse(tool("Adobe XD", "Adobe", "https://helpx.adobe.com/xd/help/adobe-xd-faq.html", "closed", "Adobe's UI design tool, no longer developed since 2023", "Adobe 的 UI 設計工具，2023 年起停止開發")),
       ] },
       { id: "diagram", label: ["Diagrams and graphics", "繪圖與平面設計"], tools: [
         tool("Mermaid", "mermaid-js", "https://github.com/mermaid-js/mermaid", "open", "Flowcharts and sequence diagrams from text; GitHub and Notion render it", "用文字寫流程圖、時序圖，GitHub、Notion 直接顯示"),
@@ -2525,6 +2391,22 @@ export const MORE_PAGE: RefPage = {
           ] },
       ] },
     ] },
+  ],
+}
+
+export const ESSENTIALS_PAGE: RefPage = {
+  id: "essentials",
+  mapLabel: ["Page sections", "本頁段落"],
+  sections: [
+    { kind: "terms", id: "must", title: ["Core", "核心"], note: ["Mistakes here are hard to notice or expensive, even when AI writes the code.", "AI 寫錯時不容易發現，或代價很高。"], groups: [
+      { id: "all", label: ["Core", "核心"], pending: true, rows: [] },
+    ] },
+    { kind: "terms", id: "aware", title: ["Awareness", "通識"], note: ["Know the name and what it is for, so you can judge what AI proposes.", "叫得出名字、知道用途，看得懂 AI 的提案。"], groups: [
+      { id: "all", label: ["Awareness", "通識"], pending: true, rows: [] },
+    ] },
+    { kind: "terms", id: "forget", title: ["Leave to AI", "交給 AI"], note: ["Easy to look up, and mistakes show up at once.", "查得到，錯了馬上會發現。"], groups: [
+      { id: "all", label: ["Leave to AI", "交給 AI"], pending: true, rows: [] },
+    ] },
     { kind: "terms", id: "careers", title: ["AI and careers", "AI 與職涯"], note: ["Talks and write-ups worth knowing, each summarized with its source", "值得一看的演講與文章，各附重點與出處"], groups: [
       { id: "ten-changes", label: ["10 changes inside companies", "企業內部的 10 個變化"], note: ["From \"How To Survive The Next Year Of AI At Work\" (2026-12-01), drawn from hundreds of hours of his notes on conversations inside companies. US companies blamed AI for more than 121,000 announced job cuts through October, yet the bigger change is quieter: the first draft gets cheap, while deciding, handling exceptions, running agents and owning the result grow.", "出自〈How To Survive The Next Year Of AI At Work〉（2026-12-01），整理自他數百小時的企業內部對話筆記。美國企業截至 10 月把超過 12.1 萬個已宣布的裁員歸因於 AI，但更大的變化更安靜：初稿變便宜，判斷、處理例外、讓代理持續運作與為結果負責的份量變重。"], source: { label: ["Nate B Jones, How To Survive The Next Year Of AI At Work. 10 Changes I'm Seeing Inside Companies (YouTube, 2026-12-01)", "Nate B Jones〈How To Survive The Next Year Of AI At Work. 10 Changes I'm Seeing Inside Companies〉（YouTube，2026-12-01）"], url: "https://www.youtube.com/watch?v=GHqxg1NWgZE" }, rows: [
         termL(["1. Jobs disappear before anyone applies", "1. 職缺在開放前就消失"], undefined, "Deferred hiring: a founder's plan went from one hire to zero because AI took the information-gathering layer. What stops him automating more is high-quality judgment, so show what an AI research summary missed and why it matters", "延後招聘：創辦人的招募計畫從 1 人變 0 人，因為資訊收集這一層交給了 AI。限制他進一步自動化的是高品質判斷，所以要能指出 AI 研究摘要漏了什麼、為何重要"),
@@ -2542,4 +2424,4 @@ export const MORE_PAGE: RefPage = {
   ],
 }
 
-export const REF_PAGES: Readonly<Record<RefPageId, RefPage>> = { agents: AGENTS_PAGE, devops: DEVOPS_PAGE, security: SECURITY_PAGE, architecture: ARCHITECTURE_PAGE, engineering: ENGINEERING_PAGE, management: MANAGEMENT_PAGE, more: MORE_PAGE }
+export const REF_PAGES: Readonly<Record<RefPageId, RefPage>> = { agents: AGENTS_PAGE, essentials: ESSENTIALS_PAGE, devops: DEVOPS_PAGE, security: SECURITY_PAGE, architecture: ARCHITECTURE_PAGE, engineering: ENGINEERING_PAGE, management: MANAGEMENT_PAGE, more: MORE_PAGE }
