@@ -1,93 +1,23 @@
 /* Reference pages (AI Agents, DevOps/SRE, security, system architecture, software engineering, project management, more concepts).
-   Two menus: sections run across the top, and the groups of the section being read run down
-   the right side, or open from a bar on narrower screens. Both stay in view while reading.
+   The left menu lists the chapters and opens the current one; on narrower screens it is a bar
+   that opens. It stays in view while reading.
    Everything below them reuses the guidance tables. */
 
 .ref-page {
   --rail: var(--accent);
-  /* Reference.tsx sets --nav-height to the top nav's height while that nav is pinned. */
-  --nav-height: 0px;
   --side-bar: 44px;
-  --nav-clearance: calc(var(--nav-height) + var(--side-bar) + 12px);
+  --nav-clearance: calc(var(--side-bar) + 12px);
 }
 
 .ref-security {
   --rail: var(--attention);
 }
 
-.ref-nav {
-  position: sticky;
-  z-index: 5;
-  top: 0;
-  margin: 0 -12px;
-  padding: 12px 12px 10px;
-  border-bottom: 1px solid var(--line);
-  background: color-mix(in srgb, var(--paper) 94%, transparent);
-  backdrop-filter: blur(6px);
-}
-
-.ref-nav ol {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.ref-nav a {
-  display: grid;
-  gap: 2px;
-  color: inherit;
-  text-decoration: none;
-}
-
-.ref-nav-name {
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.35;
-}
-
-.ref-nav-count {
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.ref-nav a:hover .ref-nav-name {
-  text-decoration: underline;
-  text-decoration-color: var(--rail);
-  text-underline-offset: 3px;
-}
-
-.ref-nav a[aria-current] .ref-nav-name {
-  color: var(--rail);
-}
-
-.ref-nav a:focus-visible {
-  border-radius: 4px;
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.ref-nav ol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 32px;
-}
-
-.ref-nav a {
-  padding-left: 12px;
-  border-left: 3px solid var(--line-strong);
-}
-
-.ref-nav a:hover,
-.ref-nav a[aria-current] {
-  border-left-color: var(--rail);
-}
-
-/* The side menu, narrow form first: a bar under the nav that opens the list over the text. */
+/* The side menu, narrow form first: a bar that opens the list over the text. */
 .ref-side {
   position: sticky;
   z-index: 4;
-  top: var(--nav-height);
+  top: 0;
   margin: 0 -12px;
 }
 
@@ -162,6 +92,13 @@ button.ref-side-bar[aria-expanded="true"]::after {
   display: block;
 }
 
+.ref-side ol ol {
+  margin: 0;
+  padding: 0;
+  counter-reset: group;
+  list-style: none;
+}
+
 .ref-side-list a {
   display: flex;
   gap: 8px;
@@ -173,7 +110,28 @@ button.ref-side-bar[aria-expanded="true"]::after {
   text-decoration: none;
 }
 
-.ref-side-list.numbered a::before {
+.ref-side-chapter > a {
+  justify-content: space-between;
+  border-left-color: transparent;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.ref-side-count {
+  color: var(--muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.ref-side ol ol a {
+  margin-left: 12px;
+}
+
+.ref-side .nested a {
+  padding-left: 26px;
+}
+
+.ref-side .numbered a::before {
   content: counter(group);
   counter-increment: group;
   flex: none;
@@ -182,11 +140,12 @@ button.ref-side-bar[aria-expanded="true"]::after {
   font-variant-numeric: tabular-nums;
 }
 
-.ref-side-list a:hover {
-  color: var(--ink);
+.ref-side-list a:hover,
+.ref-side-chapter > a[aria-current] {
+  color: var(--rail);
 }
 
-.ref-side-list a[aria-current] {
+.ref-side ol ol a[aria-current] {
   border-left-color: var(--rail);
   color: var(--rail);
   font-weight: 600;
@@ -199,29 +158,25 @@ button.ref-side-bar[aria-expanded="true"]::after {
   outline-offset: -2px;
 }
 
-/* Wide form: a column on the right. It keeps its width when a section has no menu, so the text never shifts. */
+/* Wide form: a column on the left. */
 @media (min-width: 1100px) {
   .ref-page {
     --side-bar: 0px;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 172px;
+    grid-template-columns: 200px minmax(0, 1fr);
     column-gap: 28px;
   }
 
-  .ref-nav {
-    grid-column: 1 / -1;
-  }
-
   .ref-content {
-    grid-area: 2 / 1;
+    grid-area: 1 / 2;
     min-width: 0;
   }
 
   .ref-side {
-    grid-area: 2 / 2;
+    grid-area: 1 / 1;
     align-self: start;
-    top: calc(var(--nav-height) + 20px);
-    margin: 20px 0 0;
+    top: 20px;
+    margin: 0;
   }
 
   .ref-side-bar {
@@ -231,8 +186,7 @@ button.ref-side-bar[aria-expanded="true"]::after {
   .ref-side-list {
     position: static;
     display: block;
-    /* Leaves room for the back-to-top button. */
-    max-height: calc(100vh - var(--nav-height) - 100px);
+    max-height: calc(100vh - 40px);
     padding: 0;
     border-bottom: 0;
     background: none;
@@ -240,8 +194,30 @@ button.ref-side-bar[aria-expanded="true"]::after {
   }
 
   .ref-side-list a {
-    padding: 5px 12px;
+    padding: 5px 8px 5px 12px;
     font-size: 14px;
+  }
+
+  .ref-side-chapter > a {
+    padding: 8px 8px 8px 0;
+    border-left: 0;
+    font-size: 15px;
+  }
+
+  .ref-side-chapter:not(.active) > ol {
+    display: none;
+  }
+
+  .ref-side ol ol {
+    margin-bottom: 8px;
+  }
+
+  .ref-side ol ol a {
+    margin-left: 0;
+  }
+
+  .ref-side .nested a {
+    padding-left: 24px;
   }
 }
 
@@ -253,29 +229,12 @@ button.ref-side-bar[aria-expanded="true"]::after {
   scroll-margin-top: var(--nav-clearance);
 }
 
-/* The Agents and System architecture maps have more destinations and would occupy much of a tablet viewport. */
-@media (max-width: 1024px) {
-  .ref-agents .ref-nav,
-  .ref-architecture .ref-nav {
-    position: static;
-    backdrop-filter: none;
-  }
-}
-
 @media (max-width: 480px) {
   .reference-agent-tools td.cloud-vendor,
   .reference-agent-tools.reference-llms tbody td:nth-child(2) {
     min-width: 5rem;
     white-space: normal;
     overflow-wrap: anywhere;
-  }
-}
-
-/* Narrow screens: the nav is too tall to stay pinned. */
-@media (max-width: 720px) {
-  .ref-nav {
-    position: static;
-    backdrop-filter: none;
   }
 }
 

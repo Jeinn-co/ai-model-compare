@@ -17,11 +17,12 @@ function jump(event: MouseEvent<HTMLAnchorElement>, pick: (id: string) => void) 
   target.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" })
 }
 
-type Anchor = { target: string; label: string }
-// A stop is one section in the page nav; its groups fill the side menu while the reader is in it.
-type Stop = Anchor & { count: string; numbered: boolean; groups: readonly Anchor[] }
+// One line inside a chapter of the side menu. A section with several groups is a heading, and its groups are nested under it.
+type Entry = { target: string; label: string; nested?: boolean }
+// A chapter is a heading in the side menu, which breaks the page down.
+type Chapter = { target: string; label: string; count: number; numbered: boolean; entries: Entry[] }
 
-// The anchor the reader is at: the last one whose top has passed under the sticky bars.
+// The anchor the reader is at: the last one whose top has passed the top of the window.
 // Takes the ids as one string so the scroll listener is not re-attached on every render.
 // Groups near the end of the page cannot reach the top, so there the one the reader picked counts.
 function useCurrentAnchor(targets: string, nav: RefObject<HTMLElement | null>) {
@@ -33,8 +34,8 @@ function useCurrentAnchor(targets: string, nav: RefObject<HTMLElement | null>) {
     let frame = 0
     const measure = () => {
       frame = 0
-      const bar = nav.current
-      if (!bar || bar.offsetParent === null) return
+      // A page the reader has left stays mounted but hidden.
+      if (!nav.current || nav.current.offsetParent === null) return
       const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4
       if (atBottom) {
         const element = picked.current && ids.includes(picked.current) ? document.getElementById(picked.current) : null
@@ -53,24 +54,12 @@ function useCurrentAnchor(targets: string, nav: RefObject<HTMLElement | null>) {
     }
     const schedule = () => { if (!frame) frame = requestAnimationFrame(measure) }
     remeasure.current = schedule
-    const bar = nav.current
-    const page = bar?.parentElement
-    const updateHeight = () => {
-      if (!bar || !page) return
-      const pinned = getComputedStyle(bar).position === "sticky"
-      page.style.setProperty("--nav-height", `${pinned ? bar.offsetHeight : 0}px`)
-      schedule()
-    }
-    const resize = new ResizeObserver(updateHeight)
-    if (bar) resize.observe(bar)
     window.addEventListener("scroll", schedule, { passive: true })
-    window.addEventListener("resize", updateHeight)
-    updateHeight()
+    window.addEventListener("resize", schedule)
+    schedule()
     return () => {
-      resize.disconnect()
-      page?.style.removeProperty("--nav-height")
       window.removeEventListener("scroll", schedule)
-      window.removeEventListener("resize", updateHeight)
+      window.removeEventListener("resize", schedule)
       if (frame) cancelAnimationFrame(frame)
     }
   }, [targets, nav])
@@ -82,51 +71,52 @@ function useCurrentAnchor(targets: string, nav: RefObject<HTMLElement | null>) {
   return [current, pick] as const
 }
 
-// One reference page: sections across the top, the current section's groups down the side, then each section as a list: tools as a pipeline, terms one per line.
+// One reference page: its chapters in a menu on the left, then each section as a list: tools as a pipeline, terms one per line.
 export default function ReferencePage({ t, pageId }: { t: Translate; pageId: RefPageId }) {
   const page = REF_PAGES[pageId]
   const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
   const anchor = (section: RefSection) => `${page.id}-${section.id}`
   const railSection = page.rail ? page.sections.find((section) => section.id === page.rail?.section) : undefined
-  const items = (count: number) => count > 0 ? t("ref_item_count", { count }) : t("ref_pending")
-  const stops: Stop[] = []
+  const chapters: Chapter[] = []
   for (const section of page.sections) {
     const id = anchor(section)
-    const groups = section.kind === "comparisons"
+    const title = `${id}-title`
+    if (section.chapter || chapters.length === 0) {
+      chapters.push({ target: title, label: say(section.chapter ?? section.title), count: 0, numbered: section === railSection, entries: [] })
+    }
+    const chapter = chapters[chapters.length - 1]
+    chapter.count += countRows(section)
+    const groups: Entry[] = section.kind === "comparisons"
       ? section.items.map((item) => ({ target: `${id}-${item.id}`, label: say(item.title) }))
       : section.groups.map((group) => ({ target: `${id}-${group.id}`, label: say(group.label) }))
-    stops.push({ target: `${id}-title`, label: say(section.title), count: items(countRows(section)), numbered: section === railSection, groups })
+    const next = page.sections[page.sections.indexOf(section) + 1]
+    const alone = Boolean(section.chapter) && (!next || Boolean(next.chapter))
+    if (alone) chapter.entries.push(...groups)
+    else if (groups.length === 1) chapter.entries.push({ target: title, label: say(section.title) })
+    else chapter.entries.push({ target: title, label: say(section.title) }, ...groups.map((group) => ({ ...group, nested: true })))
     if (pageId === "agents" && section.id === "tools") {
-      stops.push(
-        { target: "gateway-title", label: say(["Gateways", "閘道"]), count: items(AI_GATEWAY_GROUPS.reduce((sum, group) => sum + group.gateways.length, 0)), numbered: false,
-          groups: AI_GATEWAY_GROUPS.map((group) => ({ target: `gateway-${group.id}`, label: t(group.id === "hosted" ? "gateway_hosted" : "gateway_selfhosted") })) },
-        { target: "harness-title", label: say(["Coding harnesses", "程式代理"]), count: items(HARNESS_GROUPS.reduce((sum, group) => sum + group.harnesses.length, 0)), numbered: false,
-          groups: HARNESS_GROUPS.map((group) => ({ target: `harness-${group.id}`, label: t(`harness_group_${group.id}`) })) },
-        { target: "resident-title", label: say(["Assistants", "常駐助理"]), count: items(RESIDENT_AGENTS.length), numbered: false, groups: [] },
-      )
+      const gateways = AI_GATEWAY_GROUPS.reduce((sum, group) => sum + group.gateways.length, 0)
+      const harnesses = HARNESS_GROUPS.reduce((sum, group) => sum + group.harnesses.length, 0)
+      chapters.push({
+        target: "gateway-title", label: say(["Gateways and agent products", "閘道與代理產品"]), count: gateways + harnesses + RESIDENT_AGENTS.length, numbered: false,
+        entries: [
+          { target: "gateway-title", label: say(["Gateways", "閘道"]) },
+          ...AI_GATEWAY_GROUPS.map((group) => ({ target: `gateway-${group.id}`, label: t(group.id === "hosted" ? "gateway_hosted" : "gateway_selfhosted"), nested: true })),
+          { target: "harness-title", label: say(["Coding harnesses", "程式代理"]) },
+          ...HARNESS_GROUPS.map((group) => ({ target: `harness-${group.id}`, label: t(`harness_group_${group.id}`), nested: true })),
+          { target: "resident-title", label: say(["Assistants", "常駐助理"]) },
+        ],
+      })
     }
   }
   const nav = useRef<HTMLElement>(null)
-  const [current, pick] = useCurrentAnchor(stops.flatMap((stop) => [stop.target, ...stop.groups.map((group) => group.target)]).join(" "), nav)
-  const isIn = (stop: Stop) => stop.target === current || stop.groups.some((group) => group.target === current)
-  const active = stops.find(isIn)
+  const targets = chapters.flatMap((chapter) => [...new Set([chapter.target, ...chapter.entries.map((entry) => entry.target)])])
+  const [current, pick] = useCurrentAnchor(targets.join(" "), nav)
+  const active = chapters.find((chapter) => chapter.target === current || chapter.entries.some((entry) => entry.target === current)) ?? chapters[0]
 
   return (
     <div className={`ref-page ref-${page.id}`}>
-      <nav ref={nav} className="ref-nav" aria-label={say(page.mapLabel)}>
-        <ol>
-          {stops.map((stop) => (
-            <li key={stop.target}>
-              <a href={`#${stop.target}`} onClick={(event) => jump(event, pick)} aria-current={stop === active ? "location" : undefined}>
-                <span className="ref-nav-name">{stop.label}</span>
-                <span className="ref-nav-count">{stop.count}</span>
-              </a>
-            </li>
-          ))}
-        </ol>
-      </nav>
-
-      <GroupMenu stop={active ?? stops[0]} current={current} pick={pick} label={say(["Groups in this section", "本段小組"])} />
+      <SideMenu nav={nav} chapters={chapters} active={active} current={current} pick={pick} label={say(page.mapLabel)} />
 
       <div className="ref-content">
         <ul className="ref-legend ref-page-legend" aria-label={say(["Color key", "顏色說明"])}>
@@ -155,43 +145,53 @@ export default function ReferencePage({ t, pageId }: { t: Translate; pageId: Ref
   )
 }
 
-// The groups of the section being read. Wide screens show the list beside the text; narrower
-// ones show one bar with the section name that opens the list. One group needs no menu.
-function GroupMenu({ stop, current, pick, label }: { stop: Stop; current: string | null; pick: (id: string) => void; label: string }) {
+// The page broken down into chapters. Wide screens show the list left of the text, with only the
+// current chapter open; narrower ones show one bar with the chapter name that opens the full list.
+function SideMenu({ nav, chapters, active, current, pick, label }: {
+  nav: RefObject<HTMLElement | null>; chapters: readonly Chapter[]; active: Chapter; current: string | null; pick: (id: string) => void; label: string
+}) {
   const [open, setOpen] = useState(false)
   const listId = useId()
-  const hasMenu = stop.groups.length > 1
-  const group = stop.groups.find((item) => item.target === current)
+  const entry = active.entries.find((item) => item.target === current)
   const list = useRef<HTMLOListElement>(null)
-  // A long list scrolls on its own, so keep the marked group in view without moving the page.
+  // A long list scrolls on its own, so keep the marked line in view without moving the page.
   useEffect(() => {
-    const link = list.current?.querySelector<HTMLElement>("[aria-current]")
+    const link = list.current?.querySelector<HTMLElement>('[aria-current="location"]')
     if (!list.current || !link) return
     const box = list.current.getBoundingClientRect()
     const item = link.getBoundingClientRect()
     if (item.top < box.top) list.current.scrollTop -= box.top - item.top
     else if (item.bottom > box.bottom) list.current.scrollTop += item.bottom - box.bottom
   }, [current, open])
+  const go = (event: MouseEvent<HTMLAnchorElement>) => { jump(event, pick); setOpen(false) }
   return (
-    <nav className="ref-side" aria-label={label}
+    <nav ref={nav} className="ref-side" aria-label={label}
       onKeyDown={(event) => { if (event.key === "Escape") setOpen(false) }}
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}>
-      {hasMenu ? (
-        <button type="button" className="ref-side-bar" aria-expanded={open} aria-controls={listId} onClick={() => setOpen(!open)}>
-          <strong>{stop.label}</strong>
-          {group ? <span>{group.label}</span> : null}
-        </button>
-      ) : <p className="ref-side-bar"><strong>{stop.label}</strong></p>}
-      {hasMenu ? (
-        <ol ref={list} id={listId} className={`ref-side-list${stop.numbered ? " numbered" : ""}${open ? " open" : ""}`}>
-          {stop.groups.map((item) => (
-            <li key={item.target}>
-              <a href={`#${item.target}`} aria-current={item === group ? "location" : undefined}
-                onClick={(event) => { jump(event, pick); setOpen(false) }}>{item.label}</a>
-            </li>
-          ))}
-        </ol>
-      ) : null}
+      <button type="button" className="ref-side-bar" aria-expanded={open} aria-controls={listId} onClick={() => setOpen(!open)}>
+        <strong>{active.label}</strong>
+        {entry ? <span>{entry.label}</span> : null}
+      </button>
+      <ol ref={list} id={listId} className={open ? "ref-side-list open" : "ref-side-list"}>
+        {chapters.map((chapter) => (
+          <li key={chapter.target} className={chapter === active ? "ref-side-chapter active" : "ref-side-chapter"}>
+            <a href={`#${chapter.target}`} onClick={go}
+              aria-current={chapter !== active ? undefined : entry ? "true" : "location"}>
+              {chapter.label}
+              {chapter.count > 0 ? <span className="ref-side-count">{chapter.count}</span> : null}
+            </a>
+            {chapter.entries.length > 1 ? (
+              <ol className={chapter.numbered ? "numbered" : undefined}>
+                {chapter.entries.map((item) => (
+                  <li key={item.target} className={item.nested ? "nested" : undefined}>
+                    <a href={`#${item.target}`} aria-current={item === entry ? "location" : undefined} onClick={go}>{item.label}</a>
+                  </li>
+                ))}
+              </ol>
+            ) : null}
+          </li>
+        ))}
+      </ol>
     </nav>
   )
 }

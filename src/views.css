@@ -1,7 +1,11 @@
+/* Two menu levels: groups as tabs, then the pages of the open group. */
+.view-menu {
+  margin: 0 0 24px;
+}
+
 .view-tabs {
   display: flex;
-  gap: 24px;
-  margin: 0 0 24px;
+  gap: 28px;
   overflow-x: auto;
   /* An inset line instead of a border: the scroll box would clip tabs that overlap a border. */
   box-shadow: inset 0 -1px 0 var(--line);
@@ -14,7 +18,7 @@
   border-bottom: 2px solid transparent;
   border-radius: 4px 4px 0 0;
   color: var(--muted);
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
@@ -36,6 +40,37 @@
 .view-tab:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
+}
+
+.view-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.view-page {
+  padding: 6px 12px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 15px;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+
+.view-page:hover {
+  color: var(--ink);
+}
+
+.view-page.on {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.view-page:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
