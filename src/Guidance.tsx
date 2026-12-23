@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from "react"
 import { providerById, type ProviderId, type Row } from "./bench"
 import type { Translate } from "./language"
+import type { AgentEcosystem } from "./reference-filter"
 import { AGENT_MARKS, MARK_PATHS } from "./logos"
 // Full-colour marks (LobeHub Icons 1.107.0 *-color); an img keeps each one's gradient ids to itself.
 import claudeDuet from "./assets/marks/claude-duet.svg"
@@ -10,7 +11,7 @@ import metaColor from "./assets/marks/meta-color.svg"
 import museColor from "./assets/marks/muse-color.svg"
 import openaiMark from "./assets/marks/openai.svg"
 
-import { AI_GATEWAY_GROUPS, CLOUD_PLATFORMS, DAILY_CHOICES, GUIDANCE, HARNESS_GROUPS, KEY_SHARE, LLM_GROUPS, LOCAL_TOOL_GROUPS, AGENT_TOOL_GROUPS, CLI_TERMS, EFFORT_LEVELS, RESIDENT_AGENTS, PLAN_LINKS, PRICE_TABLE_EFFORTS, PRICES, SOURCES, type Openness, type ShareNotes, type Text, type Line, type Price, type ToolRow } from "./guidance-data"
+import { CLOUD_PLATFORMS, DAILY_CHOICES, GUIDANCE, KEY_SHARE, LLM_GROUPS, LOCAL_TOOL_GROUPS, CLI_TERMS, EFFORT_LEVELS, PLAN_LINKS, PRICE_TABLE_EFFORTS, PRICES, SOURCES, type Openness, type ShareNotes, type Text, type Line, type Price, type ToolRow } from "./guidance-data"
 
 // A 24x24 mark: a full-colour image, or a single path (monochrome marks follow the text colour).
 type MarkProps = { src: string; adaptive?: boolean } | { d: string; color?: string; viewBox?: string; width?: number; adaptive?: boolean }
@@ -309,7 +310,7 @@ export default function Guidance({ t, aaRows }: { t: Translate; aaRows: readonly
   )
 }
 
-function ResidentAgents({ t }: { t: Translate }) {
+function ResidentAgents({ t, rows }: { t: Translate; rows: AgentEcosystem["residents"] }) {
   const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
   return (
     <section className="arena guidance" aria-labelledby="resident-title">
@@ -318,31 +319,34 @@ function ResidentAgents({ t }: { t: Translate }) {
           <h2 id="resident-title">{t("resident_agents")}</h2>
         </div>
       </div>
-      <div className="table-wrap guidance-efforts reference-table reference-resident">
-        <table>
-          <thead>
-            <tr>
-              <th>{t("resident_vendor")}</th>
-              <th>{t("resident_agent")}</th>
-              <th>{t("resident_features")}</th>
+      <div className="table-wrap guidance-efforts reference-table reference-resident" role="region" aria-labelledby="resident-title" tabIndex={0}>
+        <table role="table">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">{t("resident_vendor")}</th>
+              <th scope="col" role="columnheader">{t("resident_agent")}</th>
+              <th scope="col" role="columnheader">{t("resident_features")}</th>
             </tr>
           </thead>
-          <tbody>
-            {RESIDENT_AGENTS.map((row) => (
-              <tr key={row.name}>
-                <td>
+          <tbody role="rowgroup">
+            {rows.map((row) => (
+              <tr key={row.name} role="row">
+                <td role="cell">
+                  <span className="ref-cell-label" aria-hidden="true">{t("resident_vendor")}</span>
                   <span className="arena-model">
                     {COMPANY_MARK[row.provider] && <Mark {...COMPANY_MARK[row.provider]!} />}
                     {row.company ?? providerById(row.provider).creator}
                   </span>
                 </td>
-                <td>
+                <td role="cell">
+                  <span className="ref-cell-label" aria-hidden="true">{t("resident_agent")}</span>
                   <span className="arena-model">
                     {ASSISTANT_MARK[row.provider] && <Mark {...ASSISTANT_MARK[row.provider]!} />}
-                    <a href={row.url}>{row.name}</a>
+                    <a href={row.url} target="_blank" rel="noopener noreferrer">{row.name}</a>
                   </span>
                 </td>
-                <td className="minor">
+                <td className="minor" role="cell">
+                  <span className="ref-cell-label" aria-hidden="true">{t("resident_features")}</span>
                   {say(row.features)}
                   {row.items && (
                     <ul className="resident-list">
@@ -364,7 +368,7 @@ const listSeparator = (t: Translate) => t.language === "zh" ? "、" : ", "
 const listText = (t: Translate, items: readonly string[]) => items.join(listSeparator(t))
 const noteText = (t: Translate, parts: readonly (string | undefined)[]) => parts.filter(Boolean).join(t.language === "zh" ? "；" : "; ")
 
-// Model hosting and API routing share the same columns and keep their own selection notes.
+// Model hosting belongs with the model catalogue and cost comparison.
 function ModelAccess({ t }: { t: Translate }) {
   const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
   return (
@@ -372,6 +376,7 @@ function ModelAccess({ t }: { t: Translate }) {
       <div className="arena-head">
         <div>
           <h2 id="model-access-title">{t("model_access")}</h2>
+          <p className="arena-note">{t("cloud_platforms_note")}</p>
         </div>
       </div>
       <div className="table-wrap guidance-efforts reference-table reference-access">
@@ -385,15 +390,6 @@ function ModelAccess({ t }: { t: Translate }) {
             </tr>
           </thead>
           <tbody>
-            <tr className="harness-group" style={{ "--brand": "#64748b" } as CSSProperties}>
-              <th colSpan={4} scope="rowgroup">{t("cloud_platforms")}</th>
-            </tr>
-            <tr>
-              <td colSpan={4} className="access-note">
-                <p className="arena-note">{t("cloud_platforms_note")}</p>
-                <a href="https://www.srgresearch.com/articles/cloud-market-growth-rate-surges-to-well-over-50-per-year-q3-revenues-reach-168-billion" target="_blank" rel="noopener noreferrer">Synergy Research</a>
-              </td>
-            </tr>
             {CLOUD_PLATFORMS.map((cloud) => (
               <tr key={cloud.platform}>
                 <td className="cloud-vendor" style={{ "--brand": cloud.color } as CSSProperties}>
@@ -413,38 +409,59 @@ function ModelAccess({ t }: { t: Translate }) {
               </tr>
             ))}
           </tbody>
-          <tbody>
-            <tr className="harness-group" style={{ "--brand": "#3186ff" } as CSSProperties}>
-              <th colSpan={4} scope="rowgroup">{t("ai_gateways")}</th>
-            </tr>
-            <tr>
-              <td colSpan={4} className="access-note">
-                <p className="arena-note">{t("ai_gateways_note")}</p>
-                <p className="arena-note">{t("ai_gateways_sources")}</p>
-              </td>
-            </tr>
-            {AI_GATEWAY_GROUPS.flatMap((group) => group.gateways.map((row) => (
-              <tr key={row.name}>
-                <td className="cloud-vendor" style={{ "--brand": group.color } as CSSProperties}>
-                  <a href={row.url} target="_blank" rel="noopener noreferrer">{row.name}</a>
-                </td>
-                <td><span className="owner-name">{row.maker}</span></td>
-                <td className="minor">
-                  {group.id === "selfhosted" && <>{t("gateway_selfhosted")} · </>}
-                  {say(row.basis)}
-                </td>
-                <td className="minor">{say(row.note)}</td>
-              </tr>
-            )))}
-          </tbody>
         </table>
       </div>
+      <p className="readout"><a href="https://www.srgresearch.com/articles/cloud-market-growth-rate-surges-to-well-over-50-per-year-q3-revenues-reach-168-billion" target="_blank" rel="noopener noreferrer">Synergy Research</a></p>
+    </section>
+  )
+}
+
+function AgentGateways({ t, groups }: { t: Translate; groups: AgentEcosystem["gateways"] }) {
+  const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
+  return (
+    <section className="arena guidance" aria-labelledby="gateway-title">
+      <div className="arena-head">
+        <div>
+          <h2 id="gateway-title">{t("ai_gateways")}</h2>
+          <p className="arena-note">{t("ai_gateways_note")}</p>
+        </div>
+      </div>
+      <div className="table-wrap guidance-efforts reference-table reference-access" role="region" aria-labelledby="gateway-title" tabIndex={0}>
+        <table role="table">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">{t("model_access_product")}</th>
+              <th scope="col" role="columnheader">{t("harness_maker")}</th>
+              <th scope="col" role="columnheader">{t("gateway_details")}</th>
+              <th scope="col" role="columnheader">{t("harness_note")}</th>
+            </tr>
+          </thead>
+          {groups.map((group) => (
+            <tbody key={group.id} id={`gateway-${group.id}`} role="rowgroup">
+              <tr className="harness-group" style={{ "--brand": group.color } as CSSProperties} role="row">
+                <th colSpan={4} scope="rowgroup" role="rowheader">{t(group.id === "hosted" ? "gateway_hosted" : "gateway_selfhosted")}</th>
+              </tr>
+              {group.gateways.map((row) => (
+                <tr key={row.name} role="row">
+                  <td className="cloud-vendor" style={{ "--brand": group.color } as CSSProperties} role="cell">
+                    <a href={row.url} target="_blank" rel="noopener noreferrer">{row.name}</a>
+                  </td>
+                  <td role="cell"><span className="ref-cell-label" aria-hidden="true">{t("harness_maker")}</span><span className="owner-name">{row.maker}</span></td>
+                  <td className="minor" role="cell"><span className="ref-cell-label" aria-hidden="true">{t("gateway_details")}</span>{say(row.basis)}</td>
+                  <td className="minor" role="cell"><span className="ref-cell-label" aria-hidden="true">{t("harness_note")}</span>{say(row.note)}</td>
+                </tr>
+              ))}
+            </tbody>
+          ))}
+        </table>
+      </div>
+      <p className="readout">{t("ai_gateways_sources")}</p>
     </section>
   )
 }
 
 // Well-known agent harnesses grouped by who makes them, with the surfaces each one ships.
-function Harnesses({ t }: { t: Translate }) {
+function Harnesses({ t, groups }: { t: Translate; groups: AgentEcosystem["harnesses"] }) {
   const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
   return (
     <section className="arena guidance" aria-labelledby="harness-title">
@@ -454,34 +471,36 @@ function Harnesses({ t }: { t: Translate }) {
           <p className="arena-note">{t("harnesses_note")}</p>
         </div>
       </div>
-      <div className="table-wrap guidance-efforts reference-table reference-harnesses">
-        <table>
-          <thead>
-            <tr>
-              <th>{t("harness_name")}</th>
-              <th>{t("harness_maker")}</th>
-              <th>{t("harness_surfaces")}</th>
-              <th>{t("harness_note")}</th>
+      <div className="table-wrap guidance-efforts reference-table reference-harnesses" role="region" aria-labelledby="harness-title" tabIndex={0}>
+        <table role="table">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">{t("harness_name")}</th>
+              <th scope="col" role="columnheader">{t("harness_maker")}</th>
+              <th scope="col" role="columnheader">{t("harness_surfaces")}</th>
+              <th scope="col" role="columnheader">{t("harness_note")}</th>
             </tr>
           </thead>
-          {HARNESS_GROUPS.map((group) => (
-            <tbody key={group.id}>
-              <tr className="harness-group" style={{ "--brand": group.color } as CSSProperties}>
-                <th colSpan={4} scope="colgroup">{t(`harness_group_${group.id}`)}</th>
+          {groups.map((group) => (
+            <tbody key={group.id} id={`harness-${group.id}`} role="rowgroup">
+              <tr className="harness-group" style={{ "--brand": group.color } as CSSProperties} role="row">
+                <th colSpan={4} scope="rowgroup" role="rowheader">{t(`harness_group_${group.id}`)}</th>
               </tr>
               {group.harnesses.map((row) => (
-                <tr key={row.name}>
-                  <td className="cloud-vendor" style={{ "--brand": row.color ?? group.color } as CSSProperties}>
+                <tr key={row.name} role="row">
+                  <td className="cloud-vendor" style={{ "--brand": row.color ?? group.color } as CSSProperties} role="cell">
                     <a href={row.url} target="_blank" rel="noopener noreferrer">{row.name}</a>
                   </td>
-                  <td>
+                  <td role="cell">
+                    <span className="ref-cell-label" aria-hidden="true">{t("harness_maker")}</span>
                     <span className="owner-name">{row.maker}</span>
                     {row.author && <p className="effort-term">{row.author}</p>}
                   </td>
-                  <td className="tags-cell">
+                  <td className="tags-cell" role="cell">
+                    <span className="ref-cell-label" aria-hidden="true">{t("harness_surfaces")}</span>
                     {listText(t, row.surfaces.map((surface) => t(`harness_surface_${surface}`)))}
                   </td>
-                  <td className="minor">{noteText(t, [row.multiModel ? t("harness_multi_model_note") : undefined, row.note && say(row.note)])}</td>
+                  <td className="minor" role="cell"><span className="ref-cell-label" aria-hidden="true">{t("harness_note")}</span>{noteText(t, [row.multiModel ? t("harness_multi_model_note") : undefined, row.note && say(row.note)])}</td>
                 </tr>
               ))}
             </tbody>
@@ -616,28 +635,15 @@ function LocalTools({ t }: { t: Translate }) {
       id="local-tools"
       title={t("local_tools")}
       note={t("local_tools_note")}
-      nameHeader={t("local_tools_name")}
+      nameHeader={t("tool_name")}
       groups={LOCAL_TOOL_GROUPS.map((group) => ({ id: group.id, label: t(`local_tools_group_${group.id}`), tools: group.tools }))}
     />
   )
 }
 
-// Agent frameworks to code agents with, and visual builders to assemble them.
-function AgentTools({ t }: { t: Translate }) {
-  return (
-    <ToolTable
-      t={t}
-      id="agent-tools"
-      title={t("agent_tools")}
-      note={t("agent_tools_note")}
-      nameHeader={t("agent_tools_name")}
-      groups={AGENT_TOOL_GROUPS.map((group) => ({ id: group.id, label: t(`agent_tools_group_${group.id}`), tools: group.tools }))}
-    />
-  )
-}
+type ToolTableGroup = { id: string; label?: string; tools: readonly ToolRow[] }
 
-function ToolTable({ t, id, title, note, nameHeader, groups }: { t: Translate; id: string; title: string; note?: string; nameHeader: string; groups: readonly { id: string; label: string; tools: readonly ToolRow[] }[] }) {
-  const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
+function ToolTable({ t, id, title, note, nameHeader, groups }: { t: Translate; id: string; title: string; note?: string; nameHeader: string; groups: readonly ToolTableGroup[] }) {
   const titleId = `${id}-title`
   return (
     <section className="arena guidance" aria-labelledby={titleId}>
@@ -647,52 +653,69 @@ function ToolTable({ t, id, title, note, nameHeader, groups }: { t: Translate; i
           {note ? <p className="arena-note">{note}</p> : null}
         </div>
       </div>
-      <div className="table-wrap guidance-efforts reference-table reference-llms">
-        <table>
-          <thead>
-            <tr>
-              <th>{nameHeader}</th>
-              <th>{t("resident_vendor")}</th>
-              <th>{t("llm_openness")}</th>
-              <th>{t("harness_note")}</th>
-            </tr>
-          </thead>
-          {groups.map((group) => (
-            <tbody key={group.id} id={`${id}-${group.id}`}>
-              <tr className="harness-group" style={{ "--brand": "#64748b" } as CSSProperties}>
-                <th colSpan={4} scope="colgroup">{group.label}</th>
-              </tr>
-              {group.tools.map((row) => (
-                <tr key={row.name}>
-                  <td className="cloud-vendor" style={{ "--brand": "#64748b" } as CSSProperties}>
-                    <a href={row.url} target="_blank" rel="noopener noreferrer">{row.name}</a>
-                  </td>
-                  <td>
-                    <span className="owner-name">{row.owner}</span>
-                  </td>
-                  <td className="openness-cell">
-                    <OpennessTag openness={row.openness} t={t} />
-                  </td>
-                  <td className="minor">{say(row.note)}</td>
-                </tr>
-              ))}
-            </tbody>
-          ))}
-        </table>
-      </div>
+      <ToolDetailsTable t={t} id={id} nameHeader={nameHeader} groups={groups} />
     </section>
+  )
+}
+
+export function ToolDetailsTable({ t, id, nameHeader, groups, markTool, titleTool }: { t: Translate; id: string; nameHeader: string; groups: readonly ToolTableGroup[]; markTool?: (row: ToolRow) => string | undefined; titleTool?: (row: ToolRow) => string | undefined }) {
+  const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
+  return (
+    <div className={`table-wrap guidance-efforts reference-table reference-llms${markTool ? " reference-agent-tools" : ""}`} tabIndex={0} role="region" aria-label={nameHeader}>
+      <table role="table">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">{nameHeader}</th>
+            <th scope="col" role="columnheader">{t("resident_vendor")}</th>
+            <th scope="col" role="columnheader">{t("llm_openness")}</th>
+            <th scope="col" role="columnheader">{t("harness_note")}</th>
+          </tr>
+        </thead>
+        {groups.map((group) => (
+          <tbody key={group.id} id={`${id}-${group.id}`} role="rowgroup">
+            {group.label && (
+              <tr className="harness-group" style={{ "--brand": "#64748b" } as CSSProperties} role="row">
+                <th colSpan={4} scope="rowgroup" role="rowheader">{group.label}</th>
+              </tr>
+            )}
+            {group.tools.map((row) => (
+              <tr key={row.name} role="row">
+                <td className="cloud-vendor" style={{ "--brand": "#64748b" } as CSSProperties} role="cell">
+                  <span className={markTool ? `ref-mark ref-name ${markTool(row) ?? "mainstream"}` : undefined}>
+                    <a href={row.url} target="_blank" rel="noopener noreferrer" title={titleTool?.(row)}>
+                      {markTool && <span className="ref-signal" aria-hidden="true" />}{row.name}
+                      {titleTool && <span className="ref-visually-hidden"> ({titleTool(row)})</span>}
+                    </a>
+                  </span>
+                </td>
+                <td role="cell">{markTool && <span className="ref-cell-label" aria-hidden="true">{t("resident_vendor")}</span>}<span className="owner-name">{row.owner}</span></td>
+                <td className="openness-cell" role="cell">{markTool && <span className="ref-cell-label" aria-hidden="true">{t("llm_openness")}</span>}<OpennessTag openness={row.openness} t={t} /></td>
+                <td className="minor" role="cell">{markTool && <span className="ref-cell-label" aria-hidden="true">{t("harness_note")}</span>}{say(row.note)}</td>
+              </tr>
+            ))}
+          </tbody>
+        ))}
+      </table>
+    </div>
   )
 }
 
 export function EcosystemSections({ t }: { t: Translate }) {
   return (
     <>
-      <ResidentAgents t={t} />
       <ModelAccess t={t} />
-      <Harnesses t={t} />
       <LlmFamilies t={t} />
       <LocalTools t={t} />
-      <AgentTools t={t} />
+    </>
+  )
+}
+
+export function AgentEcosystemSections({ t, ecosystem }: { t: Translate; ecosystem: AgentEcosystem }) {
+  return (
+    <>
+      {ecosystem.gateways.length > 0 && <AgentGateways t={t} groups={ecosystem.gateways} />}
+      {ecosystem.harnesses.length > 0 && <Harnesses t={t} groups={ecosystem.harnesses} />}
+      {ecosystem.residents.length > 0 && <ResidentAgents t={t} rows={ecosystem.residents} />}
     </>
   )
 }

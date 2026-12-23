@@ -143,20 +143,21 @@ export const CLOUD_PLATFORMS: readonly { owner: string; cloud: string; color: st
 ]
 
 // Well-known AI gateways and model routers (checked 2026-12-09).
-// Criterion: major hosted/cloud AI gateway, or open-source repo with 10k+ GitHub stars, not archived, and updated within 90 days.
+// Criterion: major hosted/cloud AI gateway, active open-source repo with 10k+ GitHub stars, or the AAIF agentgateway project.
 export const AI_GATEWAY_GROUPS: readonly { id: "hosted" | "selfhosted"; color: string; gateways: readonly { name: string; maker: string; url: string; basis: Text; note: Text }[] }[] = [
   { id: "hosted", color: "#3186ff", gateways: [
-    { name: "OpenRouter", maker: "OpenRouter", url: "https://openrouter.ai", basis: ["Hosted router (~5.5% fee on credit purchases)", "託管路由（購買額度約 5.5% 手續費）"], note: ["600+ models, unified billing & automatic failover", "模型最全（600+）、單一帳單與自動備援"] },
-    { name: "Vercel AI Gateway", maker: "Vercel", url: "https://vercel.com/ai-gateway", basis: ["Hosted (0% markup)", "託管路由（零加價）"], note: ["Native Next.js / Vercel AI SDK integration", "與 Next.js／Vercel AI SDK 原生整合"] },
-    { name: "Cloudflare AI Gateway", maker: "Cloudflare", url: "https://developers.cloudflare.com/ai-gateway", basis: ["Cloud edge (BYOK free tier)", "雲端邊緣（BYOK 基本免費）"], note: ["Edge caching, rate limiting & analytics", "邊緣低延遲快取、限流與用量監控"] },
+    { name: "OpenRouter", maker: "OpenRouter", url: "https://openrouter.ai", basis: ["Hosted router (~5.5% fee on credit purchases)", "託管路由（購買額度約 5.5% 手續費）"], note: ["600+ models, unified billing, automatic failover and per-model pricing; Stripe agreed to acquire it in August 2026", "600+ 模型、單一帳單、自動備援與依模型計價；2026 年 8 月 Stripe 宣布收購"] },
+    { name: "Vercel AI Gateway", maker: "Vercel", url: "https://vercel.com/ai-gateway", basis: ["Hosted (0% token markup; $5 monthly free credit for eligible models)", "託管路由（Token 零加價；符合資格模型每月 5 美元免費額度）"], note: ["Native Next.js and Vercel AI SDK integration with provider failover, ordered model fallbacks, budgets and usage observability; BYOK requires the paid tier", "與 Next.js 和 Vercel AI SDK 原生整合，支援供應商自動切換、依序模型備援、預算與用量觀測；BYOK 需付費層"] },
+    { name: "Cloudflare AI Gateway", maker: "Cloudflare", url: "https://developers.cloudflare.com/ai-gateway", basis: ["Cloud edge (BYOK free tier)", "雲端邊緣（BYOK 基本免費）"], note: ["Edge caching, rate limiting, retries and analytics", "邊緣低延遲快取、限流、重試與用量監控"] },
     { name: "HF Inference Providers", maker: "Hugging Face", url: "https://huggingface.co/docs/inference-providers/index", basis: ["Hosted routing (monthly credits and pay-as-you-go billing)", "託管路由（每月額度與按量計費）"], note: ["OpenRouter-powered routing with automatic failover if a provider is down or rate limited", "由 OpenRouter 路由，供應商停機或限流時自動切換"] },
   ] },
   { id: "selfhosted", color: "#16a34a", gateways: [
-    { name: "LiteLLM", maker: "BerriAI", url: "https://github.com/BerriAI/litellm", basis: ["64.8k stars (MIT)", "6.48 萬星（MIT）"], note: ["Proxy for 100+ providers with virtual keys and budgets; routing runs on a Rust core since v1.110", "生態最廣，接 100+ 供應商、虛擬 Key 與預算控管；v1.110 起路由改由 Rust 核心執行"] },
+    { name: "LiteLLM Gateway", maker: "BerriAI", url: "https://github.com/BerriAI/litellm", basis: ["64.8k stars (MIT core)", "6.48 萬星（核心 MIT）"], note: ["OpenAI-style proxy for 100+ providers with virtual keys and budgets; routing runs on a Rust core since v1.110. PyPI releases 1.82.7 and 1.82.8 were backdoored in March 2026. Pin verified versions, check provenance and rotate credentials on affected hosts.", "以 OpenAI 格式接 100+ 供應商、虛擬 Key 與預算控管；v1.110 起路由改由 Rust 核心執行。2026 年 3 月 PyPI 上的 1.82.7、1.82.8 曾遭植入後門，應鎖定已驗證版本、確認來源，受影響主機須輪替憑證。"] },
     { name: "New API", maker: "QuantumNous", url: "https://github.com/QuantumNous/new-api", basis: ["53.2k stars", "5.32 萬星"], note: ["Active successor to One API (37.5k, stale); multi-channel UI", "承接已停更的 One API；後台直覺、多渠道與額度分發"] },
     { name: "Kong AI Gateway", maker: "Kong", url: "https://github.com/Kong/kong", basis: ["44.5k stars (Apache 2.0)", "4.45 萬星（Apache 2.0）"], note: ["Extends Kong API Gateway with LLM plugins & policies", "既有 Kong API Gateway 延伸，適合企業既有架構"] },
     { name: "Portkey AI Gateway", maker: "Palo Alto Networks", url: "https://github.com/Portkey-AI/gateway", basis: ["13.5k stars (MIT)", "1.35 萬星（MIT）"], note: ["Lightweight gateway with routing, fallbacks, retries, caching and guardrails; Palo Alto Networks acquired it in May 2026", "輕量閘道，整合路由、備援、重試、快取與防護；2026 年 5 月由 Palo Alto Networks 收購"] },
     { name: "Bifrost", maker: "Maxim AI", url: "https://github.com/maximhq/bifrost", basis: ["10.3k stars (Apache 2.0)", "1.03 萬星（Apache 2.0）"], note: ["Low-latency Go binary with routing, budgets & MCP", "Go 單一二進位檔、極低延遲，整合路由與 MCP"] },
+    { name: "agentgateway", maker: "agentgateway", url: "https://github.com/agentgateway/agentgateway", basis: ["Emerging AAIF agent protocol project", "新興 AAIF 代理協定專案"], note: ["Rust proxy for MCP, A2A and LLM traffic with per-tool authorization; started at Solo.io and an AAIF project since June 2026", "以 Rust 撰寫的 MCP、A2A 與 LLM 流量代理，可逐一工具授權；源自 Solo.io，2026 年 6 月起為 AAIF 專案"] },
   ] },
 ]
 
@@ -233,35 +234,6 @@ export const LOCAL_TOOL_GROUPS: readonly { id: "run" | "train" | "monitor" | "co
   { id: "common", tools: [
     { name: "Open WebUI", owner: "Open WebUI", url: "https://github.com/open-webui/open-webui", openness: "partial", note: ["Self-hosted ChatGPT-style web UI for Ollama", "自架 ChatGPT 式網頁介面，接 Ollama"] },
     { name: "AnythingLLM", owner: "Mintplex Labs", url: "https://github.com/Mintplex-Labs/anything-llm", openness: "open", note: ["Desktop app to chat with your documents", "桌面 App，丟文件就能問"] },
-  ] },
-]
-
-// Tools for building, debugging and monitoring agents (checked 2026-12-16: active within 90 days; each framework and builder repo ships an Ollama example, provider or component).
-export const AGENT_TOOL_GROUPS: readonly { id: "framework" | "builder" | "debug"; tools: readonly ToolRow[] }[] = [
-  { id: "framework", tools: [
-    { name: "LangChain", owner: "LangChain", url: "https://github.com/langchain-ai/langchain", openness: "open", note: ["The most used agent framework; LangChain 1.x agents run on LangGraph", "最多人用的 agent 框架；LangChain 1.x 的 agent 跑在 LangGraph 上"] },
-    { name: "LangGraph", owner: "LangChain", url: "https://github.com/langchain-ai/langgraph", openness: "open", note: ["Agents as stateful graphs with checkpoints and human-in-the-loop", "以狀態圖建構 agent，支援檢查點與人工介入"] },
-    { name: "LlamaIndex", owner: "LlamaIndex", url: "https://github.com/run-llama/llama_index", openness: "open", note: ["Document parsing, RAG and agent workflows", "文件解析、RAG 與 agent 工作流程"] },
-    { name: "CrewAI", owner: "crewAI", url: "https://github.com/crewAIInc/crewAI", openness: "open", note: ["Teams of role-based agents working on one task", "多個角色分工的 agent 團隊協作"] },
-    { name: "OpenAI Agents SDK", owner: "OpenAI", url: "https://github.com/openai/openai-agents-python", openness: "open", note: ["Lightweight agents, handoffs and tracing; works with other providers", "輕量 agent、交接與追蹤；也能接其他廠商模型"] },
-    { name: "Google ADK", owner: "Google", url: "https://github.com/google/adk-python", openness: "open", note: ["Google's Agent Development Kit; runs non-Gemini models too", "Google 官方 agent 開發套件；也能跑非 Gemini 模型"] },
-    { name: "Microsoft Agent Framework", owner: "Microsoft", url: "https://github.com/microsoft/agent-framework", openness: "open", note: ["Microsoft's successor to AutoGen and Semantic Kernel for Python and .NET agents", "微軟接替 AutoGen 與 Semantic Kernel 的 agent 框架，支援 Python 與 .NET"] },
-    { name: "Pydantic AI", owner: "Pydantic", url: "https://github.com/pydantic/pydantic-ai", openness: "open", note: ["Type-safe Python agents with validated structured output", "型別安全的 Python agent，輸出經結構驗證"] },
-    { name: "Mastra", owner: "Mastra", url: "https://github.com/mastra-ai/mastra", openness: "partial", note: ["TypeScript agents and workflows. Apache 2.0 except the ee/ modules.", "TypeScript 的 agent 與工作流程。ee/ 模組以外採 Apache 2.0。"] },
-  ] },
-  { id: "builder", tools: [
-    { name: "Dify", owner: "LangGenius", url: "https://github.com/langgenius/dify", openness: "partial", note: ["Self-hosted platform for agents, RAG and workflows. Modified Apache 2.0: multi-tenant hosting needs a commercial license.", "自架 agent、RAG 與工作流程平台。修改版 Apache 2.0：多租戶營運需商業授權。"] },
-    { name: "n8n", owner: "n8n", url: "https://github.com/n8n-io/n8n", openness: "partial", note: ["Workflow automation with AI agent nodes. Sustainable Use License; .ee files need an enterprise license.", "工作流程自動化，內建 AI agent 節點。採 Sustainable Use License；.ee 檔案需企業授權。"] },
-    { name: "Langflow", owner: "Langflow", url: "https://github.com/langflow-ai/langflow", openness: "open", note: ["Drag-and-drop builder for agents and RAG flows; part of IBM through its DataStax acquisition", "拖拉式建構 agent 與 RAG 流程；隨 DataStax 併入 IBM"] },
-  ] },
-  { id: "debug", tools: [
-    { name: "Kepler", owner: "GitKraken", url: "https://www.gitkraken.com/kepler", openness: "closed", note: ["GitKraken's agent development environment: runs coding agents (Claude Code, Codex, Copilot and more) per issue; Agent Graph shows each session's steps live. Free in public preview.", "GitKraken 的 agent 開發環境：依 issue 派程式碼代理（Claude Code、Codex、Copilot 等）執行，Agent Graph 即時顯示每個 session 的步驟。公開預覽期間免費。"] },
-    { name: "Langfuse", owner: "Langfuse", url: "https://github.com/langfuse/langfuse", openness: "partial", note: ["MIT core traces prompts, latency and token usage. Enterprise modules require a commercial license. ClickHouse acquired Langfuse in January 2026.", "MIT 授權的核心功能可追蹤 prompt、延遲與 token 用量。Enterprise 模組採商業授權。2026 年 1 月由 ClickHouse 收購。"] },
-    { name: "Opik", owner: "Comet", url: "https://github.com/comet-ml/opik", openness: "open", note: ["Traces, automated evaluations and dashboards for agents and RAG", "追蹤、自動評估與儀表板，涵蓋 agent 與 RAG"] },
-    { name: "Arize Phoenix", owner: "Arize AI", url: "https://github.com/Arize-ai/phoenix", openness: "partial", note: ["Tracing and evaluation built on OpenTelemetry. Elastic License 2.0. Dynatrace acquired Arize in October 2026.", "以 OpenTelemetry 為基礎的追蹤與評估。採 Elastic License 2.0。2026 年 10 月 Dynatrace 收購 Arize。"] },
-    { name: "LangSmith", owner: "LangChain", url: "https://www.langchain.com/langsmith", openness: "closed", note: ["LangChain's tracing, evaluation and production monitoring for any framework", "LangChain 的追蹤、評測與正式環境監控，不限框架"] },
-    { name: "MLflow", owner: "MLflow", url: "https://github.com/mlflow/mlflow", openness: "open", note: ["Tracing, evaluation, prompt registry and an AI gateway for agents, beside classic ML tracking", "除了傳統 ML 實驗追蹤，也涵蓋 agent 追蹤、評測、prompt 管理與 AI Gateway"] },
-    { name: "Promptfoo", owner: "promptfoo", url: "https://github.com/promptfoo/promptfoo", openness: "open", note: ["Evals and red teaming for prompts, agents and RAG; OpenAI announced its acquisition in March 2026 and keeps it open source", "針對 prompt、agent 與 RAG 的評測與紅隊測試；OpenAI 於 2026 年 3 月宣布收購並維持開源"] },
   ] },
 ]
 
