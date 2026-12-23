@@ -284,7 +284,12 @@
   font-weight: 400;
 }
 
-.ref-filters button:hover,
+/* The past grey is too faint to show which filter is on. */
+.ref-filters button.low-use[aria-pressed="true"] {
+  border-color: var(--muted);
+}
+
+.ref-filters button:not([aria-pressed="true"]):hover,
 .ref-detail-toggle:hover,
 .ref-clear:hover {
   border-color: var(--accent);
@@ -733,7 +738,7 @@
 .tone-green { --tone: #157a50; }
 .tone-teal { --tone: #0f6f78; }
 .tone-indigo { --tone: #4f46e5; }
-.tone-orange { --tone: #b45309; }
+.tone-orange { --tone: #9a4708; }
 .tone-blue { --tone: #1d4ed8; }
 
 :root[data-theme="dark"] .tone-green { --tone: #6ee7b7; }

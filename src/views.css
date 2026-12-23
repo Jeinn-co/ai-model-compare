@@ -265,6 +265,11 @@
   font: inherit;
 }
 
+/* An empty box has nothing to clear: give that space to the placeholder. */
+.search-field input:placeholder-shown::-webkit-search-cancel-button {
+  display: none;
+}
+
 .search-field input::placeholder {
   color: var(--muted);
   opacity: 1;
@@ -400,7 +405,8 @@
   }
 
   .reference-view .docked .search:focus-within {
-    width: clamp(380px, 40vw, 560px);
+    /* Grows only into the space the tabs leave free, so it never covers one. */
+    width: clamp(300px, calc(100vw - 700px), 560px);
   }
 
   .reference-view .docked .search-results {
