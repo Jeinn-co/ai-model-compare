@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef, useState, type MouseEvent, type RefObject } from "react"
-import type { Text, ToolRow } from "./guidance-data"
+import { AI_GATEWAY_GROUPS, HARNESS_GROUPS, RESIDENT_AGENTS, type Text, type ToolRow } from "./guidance-data"
+import { AgentEcosystemSections } from "./Guidance"
 import type { Translate } from "./language"
 import { REF_PAGES, groupTools, type ComparisonItem, type RefPageId, type RefSection, type TermGroup, type ToolGroup } from "./reference-data"
 import "./reference.css"
@@ -72,6 +73,13 @@ export default function ReferencePage({ t, pageId }: { t: Translate; pageId: Ref
     } else {
       stops.push({ target: `${anchor(section)}-title`, label: say(section.title), count: t("ref_item_count", { count: countRows(section) }), numbered: false })
     }
+    if (pageId === "agents" && section.id === "tools") {
+      stops.push(
+        { target: "gateway-title", label: t("ai_gateways"), count: t("ref_item_count", { count: AI_GATEWAY_GROUPS.reduce((sum, group) => sum + group.gateways.length, 0) }), numbered: false },
+        { target: "harness-title", label: t("harnesses"), count: t("ref_item_count", { count: HARNESS_GROUPS.reduce((sum, group) => sum + group.harnesses.length, 0) }), numbered: false },
+        { target: "resident-title", label: t("resident_agents"), count: t("ref_item_count", { count: RESIDENT_AGENTS.length }), numbered: false },
+      )
+    }
   }
   const stopsKey = stops.map((stop) => stop.target).join(" ")
   // Same targets keep the same array, so the scroll listener is not re-attached on every render.
@@ -101,15 +109,20 @@ export default function ReferencePage({ t, pageId }: { t: Translate; pageId: Ref
         ))}
       </ul>
 
-      {page.sections.map((section) => section.kind === "tools" ? (
-        <ToolList key={section.id} t={t} id={anchor(section)} title={say(section.title)}
-          note={section.note ? say(section.note) : undefined} groups={section.groups} numbered={section === railSection} />
-      ) : section.kind === "comparisons" ? (
-        <ComparisonList key={section.id} t={t} id={anchor(section)} title={say(section.title)}
-          note={section.note ? say(section.note) : undefined} items={section.items} />
-      ) : (
-        <TermList key={section.id} t={t} id={anchor(section)} title={say(section.title)}
-          note={section.note ? say(section.note) : undefined} groups={section.groups} />
+      {page.sections.map((section) => (
+        <Fragment key={section.id}>
+          {section.kind === "tools" ? (
+            <ToolList t={t} id={anchor(section)} title={say(section.title)}
+              note={section.note ? say(section.note) : undefined} groups={section.groups} numbered={section === railSection} />
+          ) : section.kind === "comparisons" ? (
+            <ComparisonList t={t} id={anchor(section)} title={say(section.title)}
+              note={section.note ? say(section.note) : undefined} items={section.items} />
+          ) : (
+            <TermList t={t} id={anchor(section)} title={say(section.title)}
+              note={section.note ? say(section.note) : undefined} groups={section.groups} />
+          )}
+          {pageId === "agents" && section.id === "tools" && <AgentEcosystemSections t={t} />}
+        </Fragment>
       ))}
     </div>
   )
