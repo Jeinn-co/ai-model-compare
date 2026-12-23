@@ -18,7 +18,8 @@ export type TermRow = {
   aiNative?: true
   rising?: true
 }
-export type TermGroup = { id: string; label: Text; note?: Text; source?: { label: Text; url: string }; rows: readonly TermRow[] }
+// ordered keeps the rows as written instead of sorting them by colour.
+export type TermGroup = { id: string; label: Text; note?: Text; ordered?: true; source?: { label: Text; url: string }; rows: readonly TermRow[] }
 export type ToolPart = { id: string; label: Text; note?: Text; tools: readonly ToolRow[] }
 // A tool group contains either its own tools or named parts of the same stage or topic.
 export type ToolGroup = { id: string; label: Text; note?: Text; detailed?: true } & ({ tools: readonly ToolRow[] } | { parts: readonly ToolPart[] })
@@ -38,7 +39,7 @@ export type RefSection =
   | { kind: "terms"; id: string; title: Text; note?: Text; groups: readonly TermGroup[] }
   | { kind: "tools"; id: string; title: Text; note?: Text; groups: readonly ToolGroup[] }
   | { kind: "comparisons"; id: string; title: Text; note?: Text; items: readonly ComparisonItem[] }
-export type RefPageId = "agents" | "devops" | "security" | "engineering" | "more"
+export type RefPageId = "agents" | "devops" | "security" | "engineering" | "management" | "more"
 // rail: the section whose groups form a numbered sequence at the top of the page; without it the
 // page opens with an unnumbered map of its sections, because they are not steps.
 export type RefPage = { id: RefPageId; rail?: { section: string }; mapLabel: Text; sections: readonly RefSection[] }
@@ -114,7 +115,7 @@ export const DEVOPS_PAGE: RefPage = {
       ] },
       { id: "delivery", label: ["Delivery", "交付"], rows: [
         term("CI/CD", "https://martinfowler.com/bliki/ContinuousDelivery.html", "Continuous integration merges and verifies changes often. Continuous delivery keeps software ready to release. Continuous deployment sends passing changes to production automatically.", "持續整合會頻繁合併與自動驗證變更。持續交付讓軟體隨時可發布。持續部署會將通過驗證的變更自動部署到正式環境。"),
-        term("Deployment environments", "https://en.wikipedia.org/wiki/Deployment_environment", "The gates a change passes before users see it. 1. Pull request: code review, type checks, lint and unit tests. 2. Test environment: services and APIs work together. 3. Staging, close to production: QA, end-to-end tests, user acceptance testing (UAT) and a database migration rehearsal. 4. Production: smoke tests and error-rate monitoring. If a gate fails, fix it on a short branch and start again from the pull request. Small projects often need only the first gate.", "部署環境：改動到使用者手上之前要過的四關。1. PR：程式審查、型別檢查、lint、單元測試 → 2. 測試環境：各服務與 API 接起來是否正常 → 3. 預備環境（staging），接近正式環境：QA、E2E、使用者驗收（UAT）、資料庫遷移試跑 → 4. 正式環境：冒煙測試、監控錯誤率。沒過就開短分支修好，從 PR 重走一次。小專案常只需要第 1 關"),
+        term("Deployment environments", "https://en.wikipedia.org/wiki/Deployment_environment", "A common four-stage path to production. 1. Pull request: code review, type checks, lint and unit tests. 2. Test environment: services and APIs work together. 3. Staging, close to production: QA, end-to-end tests, user acceptance testing (UAT) and a database migration rehearsal. 4. Production: smoke tests and error-rate monitoring. Before release, fix a failure on a short branch and start again from the pull request; in production, restore service first, usually by rolling back. Small projects can merge stages but still verify after release.", "部署環境：常見的四階段上線流程。1. PR：程式審查、型別檢查、lint、單元測試 → 2. 測試環境：各服務與 API 接起來是否正常 → 3. 預備環境（staging），接近正式環境：QA、E2E、使用者驗收（UAT）、資料庫遷移試跑 → 4. 正式環境：冒煙測試、監控錯誤率。上線前沒過，就開短分支修好，從 PR 重走；上線後出問題，先恢復服務，通常是回滾，再修正。小專案可以合併階段，但上線後仍要驗證"),
         term("DORA metrics", "https://dora.dev/insights/dora-metrics-history/", "Change lead time, deployment frequency, failed deployment recovery time, change fail rate and deployment rework rate", "變更前置時間、部署頻率、部署失敗復原時間、變更失敗率、部署重工率"),
         term("Infrastructure as Code (IaC)", "https://martinfowler.com/bliki/InfrastructureAsCode.html", "Servers and networks defined in code: versioned, reviewed, rebuilt on demand", "用程式碼定義伺服器與網路，可版本控管、審查與重建"),
         term("Immutable infrastructure and configuration drift", "https://martinfowler.com/bliki/ImmutableServer.html", "Build a new image and replace running instances to keep their configuration from drifting away from the intended state.", "不可變基礎設施與組態漂移：重建映像並替換執行中的實例，避免實際組態逐漸偏離預期。"),
@@ -455,6 +456,11 @@ export const DEVOPS_PAGE: RefPage = {
             tool("LitmusChaos", "LitmusChaos", "https://github.com/litmuschaos/litmus", "open", "CNCF chaos engineering framework for Kubernetes", "CNCF 的 Kubernetes 混沌工程框架"),
             tool("AWS Fault Injection Service", "Amazon", "https://aws.amazon.com/fis/", "closed", "Managed fault injection for EC2, ECS, EKS and RDS", "對 EC2、ECS、EKS、RDS 的託管故障注入"),
           ] },
+      ] },
+    ] },
+    { kind: "tools", id: "platform", title: ["Platform engineering", "平台工程"], groups: [
+      { id: "portals", label: ["Internal developer portals", "內部開發者入口"], tools: [
+        tool("Backstage", "Backstage", "https://github.com/backstage/backstage", "open", "Developer portal with a software catalog, templates and TechDocs", "開發者入口網站：軟體目錄、範本與 TechDocs"),
       ] },
     ] },
     { kind: "terms", id: "certifications", title: ["Certifications", "專業認證"], note: ["Common credentials for cloud architecture, Kubernetes and infrastructure automation.", "雲端架構、Kubernetes 與基礎設施自動化常見的專業認證。"], groups: [
@@ -940,6 +946,17 @@ export const ENGINEERING_PAGE: RefPage = {
         term("Local-first and CRDTs", "https://www.inkandswitch.com/essay/local-first/", "Apps keep data on the device and sync later; CRDTs merge concurrent edits without conflicts", "應用把資料留在裝置上、之後再同步；CRDT 讓同時編輯自動合併不衝突"),
         term("Actor model", "https://en.wikipedia.org/wiki/Actor_model", "Independent actors own their state and talk only through messages; Erlang, Akka and Orleans use it", "各自擁有狀態、只靠訊息溝通的獨立 actor；Erlang、Akka、Orleans 採用"),
       ] },
+      { id: "decisions", label: ["Architecture decisions", "架構決策"], rows: [
+        term("Quality attributes and NFRs (Non-functional requirements)", "https://quality.arc42.org/", "Quality attributes are traits such as performance, availability, security and maintainability; NFRs state the level each must reach. They pull against each other, so rank them and set measurable targets before choosing an architecture.", "品質屬性與非功能需求：品質屬性是效能、可用性、安全、可維護性等系統特性；非功能需求則寫明各要達到什麼程度。彼此會衝突，選架構前先排優先順序，並訂出可量測的目標"),
+        term("ATAM (Architecture Tradeoff Analysis Method)", "https://www.sei.cmu.edu/library/architecture-tradeoff-analysis-method-collection/", "Evaluate an architecture against concrete quality scenarios with its stakeholders to expose risks and trade-offs early", "架構取捨分析：和利害關係人用具體的品質情境評估架構，及早找出風險與取捨點"),
+        term("Architecture fitness functions", "https://www.thoughtworks.com/en-us/insights/articles/fitness-function-driven-development", "Automated checks that an architecture still meets its goals, such as dependency direction in CI or a latency budget measured in production", "適應度函數：把架構目標寫成自動檢查，例如在 CI 檢查依賴方向、在正式環境持續量測延遲，避免架構慢慢走樣"),
+        term("Well-Architected Framework", "https://aws.amazon.com/architecture/well-architected/", "Cloud vendors' review checklists, grouped into pillars such as reliability, security, cost and performance; AWS, Azure and Google Cloud each publish one", "雲端架構完善框架：雲端廠商的架構檢查清單，依可靠性、安全、成本、效能等支柱分類；AWS、Azure、Google Cloud 各有一套"),
+        term("Build vs buy and TCO (Total cost of ownership)", "https://en.wikipedia.org/wiki/Total_cost_of_ownership", "Compare the full cost over the system's life, including operations, upgrades, staff and exit, not just the license or build price. A common rule of thumb is to build what sets the business apart and buy the rest; also weigh skills, risk, integration and vendor lock-in.", "自建或採購，比的是整個生命週期的整體擁有成本：維運、升級、人力與退場都要算，不只看授權費或開發費。常見的經驗法則是差異化的核心自建、其餘採購，但也要考量團隊能力、風險、整合與供應商鎖定"),
+        term("Event storming", "https://www.eventstorming.com/", "A workshop where business and engineering map domain events on a wall to find boundaries; a common start for DDD", "事件風暴：業務與工程一起把領域事件貼上牆，找出流程與邊界；常作為 DDD 的起點"),
+        term("ADR (Architecture decision record)", "https://adr.github.io/", "Records what was decided and why", "架構決策紀錄：做了什麼決定、為什麼"),
+        term("C4 model", "https://c4model.com/", "Four zoom levels of architecture diagrams: context, containers, components, code", "四層縮放的架構圖：系統情境、容器、元件、程式碼"),
+        term("Design docs and RFCs (Requests for comments)", "https://www.industrialempathy.com/posts/design-docs-at-google/", "Write the problem, options and trade-offs before building, and get review while change is cheap", "動工前寫下問題、選項與取捨，趁修改成本低時取得審查"),
+      ] },
       { id: "inside", label: ["Inside the code", "程式內部"], rows: [
         term("Hexagonal (ports and adapters)", "https://alistair.cockburn.us/hexagonal-architecture/", "Core logic reaches the outside through interfaces, so the database and UI can be swapped.", "核心邏輯透過介面接外部，資料庫與 UI 可以替換。"),
         term("Clean Architecture", "https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html", "Concentric layers where dependencies point only inward to business rules; the same idea as hexagonal", "同心圓分層，依賴只往內指向業務規則；與六角架構同一原則"),
@@ -1075,7 +1092,6 @@ export const ENGINEERING_PAGE: RefPage = {
     ] },
     { kind: "terms", id: "practices", title: ["Practices", "開發實務"], groups: [
       { id: "flow", label: ["How work gets done", "開發流程"], rows: [
-        term("User story and acceptance criteria", "https://www.atlassian.com/agile/project-management/user-stories", "A requirement written from the user's side, with the conditions that prove it is done. With coding agents, write this spec and a plan before the agent implements.", "從使用者角度寫的需求，加上證明完成的條件。交給 AI 代理時，先寫好規格與計畫再讓它實作。"),
         term("TDD (Test-driven development)", "https://martinfowler.com/bliki/TestDrivenDevelopment.html", "Write a failing test, make it pass, then refactor", "測試驅動開發：先寫失敗的測試，再寫剛好通過的程式，最後重構"),
         term("BDD (Behavior-driven development) and Gherkin", "https://cucumber.io/docs/bdd/", "Write behavior as Given / When / Then examples that run as tests, with tools such as Cucumber", "把行為寫成 Given / When / Then 範例並當測試執行，工具如 Cucumber"),
         term("Test pyramid", "https://martinfowler.com/articles/practical-test-pyramid.html", "Many unit tests, fewer integration tests, fewest end-to-end tests", "大量單元測試、較少整合測試、最少端對端測試"),
@@ -1085,14 +1101,10 @@ export const ENGINEERING_PAGE: RefPage = {
         term("Monorepo", "https://monorepo.tools", "Many projects in one repo with shared tooling and atomic changes; needs build caching and code owners to scale", "多個專案放在同一 repo，共用工具並可原子變更；要靠建置快取與程式碼負責人才撐得住規模"),
         term("Code review", "https://google.github.io/eng-practices/review/", "Google's published guide for reviewers and authors", "Google 公開的 code review 指南"),
         term("Pair programming", "https://martinfowler.com/articles/on-pair-programming.html", "Two people at one task; with AI, the agent is often the second", "兩人共同完成一項程式工作，也可由 AI 代理擔任搭檔"),
-        term("Scrum", "https://www.scrumguides.org", "Fixed-length sprints with planning, daily stand-up, review and retrospective", "固定長度的 Sprint，含規劃、每日站會、檢視與回顧"),
-        term("Kanban", "https://en.wikipedia.org/wiki/Kanban_(development)", "Tickets flow across board columns with limits on work in progress", "工作單在看板欄位間流動，限制同時進行的數量"),
         term("Refactoring", "https://refactoring.com/", "Improve structure without changing behavior", "不改行為，改善結構"),
         term("Technical debt", "https://martinfowler.com/bliki/TechnicalDebt.html", "Shortcuts in internal quality that charge interest as extra effort on every later change", "內部品質的妥協會像利息一樣，讓之後每次修改都多花力氣"),
         term("Mutation testing", "https://stryker-mutator.io/docs/", "Change the code on purpose and check that tests fail; measures test quality better than coverage", "刻意改動程式碼，確認測試會失敗；比覆蓋率更能衡量測試品質"),
         term("Snapshot and visual regression testing", undefined, "Compare output or screenshots with an approved version to catch unintended UI changes", "把輸出或截圖與核准版本比對，抓出非預期的 UI 變化"),
-        term("Definition of Done", "https://scrumguides.org/scrum-guide.html", "The team's shared checklist an item must meet to count as done, such as reviewed, tested and documented", "團隊共同訂定、項目算完成的清單，例如已審查、已測試、有文件"),
-        term("Retrospective", "https://scrumguides.org/scrum-guide.html", "A regular look back at how the team worked, ending with one or two changes to try", "定期回顧團隊的工作方式，最後挑一兩項改進來試"),
         term("Mob programming", "https://en.wikipedia.org/wiki/Mob_programming", "The whole team works on one thing at one keyboard, rotating the driver", "全隊在同一台電腦上做同一件事，輪流操作"),
         term("Testing trophy", "https://kentcdodds.com/blog/the-testing-trophy-and-testing-classifications", "Static analysis at the base, then mostly integration tests, fewer unit and end-to-end tests; the common JavaScript alternative to the pyramid", "以靜態分析為底，整合測試為主，單元與端對端測試較少；JavaScript 圈常用來取代測試金字塔"),
       ] },
@@ -1100,11 +1112,12 @@ export const ENGINEERING_PAGE: RefPage = {
         term("Trunk-based development", "https://trunkbaseddevelopment.com/", "Short-lived branches merged back to main often", "短命分支，頻繁合回主幹"),
         term("Stacked PRs", "https://www.stacking.dev/", "Split a large change into a chain of small dependent PRs that are reviewed and merged in order", "把大改動拆成一串相依的小 PR，依序審查合併"),
         term("GitHub Flow", "https://docs.github.com/en/get-started/using-github/github-flow", "One long-lived branch, main, which always stays deployable. How to use it: branch from main, commit and push, open a pull request for review and CI, merge into main and deploy, then delete the branch. If something breaks, revert the pull request. Best for web apps that deploy at any time and run one version.", "只有 main 一條長期分支，而且隨時可部署。用法：從 main 開短分支 → 修改並 push → 發 PR，審查並跑 CI → 合回 main 並部署 → 刪除分支；出問題就 revert 那個 PR。適合隨時部署、只有一個線上版本的 Web 應用"),
-        term("GitLab Flow", "https://about.gitlab.com/topics/version-control/what-is-gitlab-flow/", "The middle ground: no develop branch, but main plus a separate production branch. How to use it: merge features into main through pull requests, then merge main into pre-production and production in turn. To support several versions, keep a release branch for each. Best for teams that must pass a test environment before going live (see Deployment environments on the DevOps page).", "介於 GitHub Flow 與 Gitflow 之間：沒有 develop，但在 main 之外多一條 production 分支。用法：功能先經 PR 合進 main → 合進 pre-production 測試 → 再合進 production 上線；要維護多個版本時，每版各留一條 release 分支。適合上線前要先過測試環境的團隊（四道關卡見 DevOps 頁的 Deployment environments）"),
-        aiReplaceable(term("Gitflow", "https://nvie.com/posts/a-successful-git-branching-model/", "Two long-lived branches, main and develop. How to use it: branch features from develop and merge them back, cut a release branch from develop for final fixes, then merge it into main with a tag and back into develop. Urgent fixes start from main as a hotfix branch and merge into both. Best for software with scheduled releases or several supported versions. In 2020 its author advised teams doing continuous delivery to use a simpler flow such as GitHub Flow, because web apps are rarely rolled back and run only one version.", "長期維持 main 與 develop 兩條分支。用法：從 develop 開 feature，完成後合回 → 從 develop 開 release 做最後修正 → 合進 main 打 tag 上線，也合回 develop；緊急修正從 main 開 hotfix，再合回兩邊。適合有固定發布時程或要同時維護多個版本的軟體。持續交付的 Web 應用，原作者 2020 年建議改用更簡單的流程，例如 GitHub Flow：這類應用通常不回滾，也只有一個線上版本")),
+        term("GitLab Flow", "https://about.gitlab.com/topics/version-control/what-is-gitlab-flow/", "The middle ground: no develop branch, but main plus environment or release branches as needed. How to use it: merge features into main through merge requests (GitLab's name for pull requests), then promote main through branches such as pre-production and production. To support several versions, keep a release branch for each. Best for teams that must pass a test environment before going live (see Deployment environments on the DevOps page).", "介於 GitHub Flow 與 Gitflow 之間：沒有 develop，在 main 之外依需要加環境分支或版本分支。用法：功能先經 MR（Merge Request，等同 PR）合進 main → 合進 pre-production 測試 → 再合進 production 上線；要維護多個版本時，每版各留一條 release 分支。適合上線前要先過測試環境的團隊（四個階段見 DevOps 頁的 Deployment environments）"),
+        aiReplaceable(term("Gitflow", "https://nvie.com/posts/a-successful-git-branching-model/", "Two long-lived branches, main and develop. How to use it: branch features from develop and merge them back, cut a release branch from develop for final fixes, then merge it into main with a tag and back into develop. Urgent fixes start from main as a hotfix branch, merge back into main with a new tag, and also into develop, or into the release branch if one is open. Best for software with scheduled releases or several supported versions. In 2020 its author advised teams doing continuous delivery to use a simpler flow such as GitHub Flow, because web apps are rarely rolled back and run only one version.", "長期維持 main 與 develop 兩條分支。用法：從 develop 開 feature，完成後合回 → 從 develop 開 release 做最後修正 → 合進 main 打 tag 上線，也合回 develop；緊急修正從 main 開 hotfix，合回 main 並打新 tag，也合回 develop；若當時有 release 分支，則改合進該分支。適合有固定發布時程或要同時維護多個版本的軟體。持續交付的 Web 應用，原作者 2020 年建議改用更簡單的流程，例如 GitHub Flow：這類應用通常不回滾，也只有一個線上版本")),
       ] },
       { id: "coding-agents", label: ["Working with coding agents", "與 AI 代理協作寫程式"], rows: [
         aiNative(term("AGENTS.md", "https://agents.md", "A README for AI coding agents: build, test and style rules they read before working", "供 AI 代理開工前閱讀的 README，包含建置、測試與程式風格規則")),
+        aiNative(term("Git worktree", "https://git-scm.com/docs/git-worktree", "Several working folders from one repository, each on its own branch, so parallel agents do not overwrite each other's files. Merge conflicts are still possible. How to use it with GitHub Flow: write the task and its done criteria, give each agent one worktree and one short branch, push and open a pull request, run CI, review the diff, then merge into main. If it fails before merging, fix or drop the branch; revert only after merging. Keep each pull request to one task so it is easy to review and undo. With a single agent, a plain branch is enough.", "同一個 repo 開出多個工作資料夾，各自在不同分支，多個代理同時改也不會互相覆蓋檔案，但合併時仍可能衝突。搭配 GitHub Flow 的用法：寫清楚任務與完成條件 → 一個代理用一個 worktree、一條短分支 → push 並發 PR → 跑 CI、審查 diff → 合回 main。合併前沒過就修正或放棄分支，合併後才用 revert。一個 PR 只做一件事，才好審查與退回。只跑一個代理時，用一般分支就夠")),
         rising(term("Spec-driven development", "https://github.com/github/spec-kit", "Write the spec and plan first, then implement and verify against them; with coding agents, the spec is what the agent builds and checks itself against", "先寫規格與計畫，再依此實作與驗證；交給程式碼代理時，規格就是它實作與自我檢查的依據")),
         aiNative(term("Vibe coding", "https://en.wikipedia.org/wiki/Vibe_coding", "Building by prompting and accepting AI output without reading it closely; fine for prototypes, risky in production", "靠提示詞、不細看就接受 AI 產出的寫法；適合原型，用在正式環境有風險")),
         aiNative(term("Harness engineering", "https://openai.com/index/harness-engineering/", "Build the repository context, enforceable constraints, tools and feedback loops that let coding agents work reliably", "建立 repo 上下文、可強制的限制、工具與回饋迴圈，讓程式碼代理可靠地工作")),
@@ -1112,10 +1125,7 @@ export const ENGINEERING_PAGE: RefPage = {
       { id: "conventions", label: ["Versions and documentation", "版本與文件慣例"], rows: [
         term("Semantic Versioning (SemVer)", "https://semver.org/", "Use major, minor and patch versions. From 1.0.0 onward, bump the major version when the public API changes incompatibly.", "版號分為主版號、次版號與修訂號。自 1.0.0 起，公開 API 出現不相容變更時升主版號。"),
         term("Conventional Commits", "https://www.conventionalcommits.org/", "Commit messages like feat: and fix:, so changelogs can be generated", "feat:、fix: 等格式化 commit 訊息，可自動產生 changelog"),
-        term("ADR (Architecture decision record)", "https://adr.github.io/", "Records what was decided and why", "架構決策紀錄：做了什麼決定、為什麼"),
-        term("C4 model", "https://c4model.com/", "Four zoom levels of architecture diagrams: context, containers, components, code", "四層縮放的架構圖：系統情境、容器、元件、程式碼"),
         term("Diátaxis", "https://diataxis.fr/", "Split docs into tutorials, how-to guides, reference and explanation, each written for a different need", "把文件分成教學、操作指南、參考與說明四類，各自服務不同需求"),
-        term("Design docs and RFCs", "https://www.industrialempathy.com/posts/design-docs-at-google/", "Write the problem, options and trade-offs before building, and get review while change is cheap", "動工前寫下問題、選項與取捨，趁修改成本低時取得審查"),
         term("Keep a Changelog", "https://keepachangelog.com/", "A changelog written for people, grouped into Added, Changed, Fixed and Removed per release", "寫給人看的變更紀錄，每版依新增、變更、修正、移除分類"),
         term("Calendar Versioning (CalVer)", "https://calver.org/", "Version by release date, such as 2026.12; suits apps and tools on a fixed cadence", "以發布日期當版本號，例如 2026.12；適合固定節奏發布的應用與工具"),
       ] },
@@ -1288,6 +1298,72 @@ export const ENGINEERING_PAGE: RefPage = {
             tool("Liveblocks", "Liveblocks", "https://github.com/liveblocks/liveblocks", "partial", "Multiplayer cursors, presence, comments and CRDT storage for collaborative apps", "協作應用的多人游標、在線狀態、留言與 CRDT 儲存"),
           ] },
       ] },
+      { id: "lowcode", label: ["Low-code, no-code and AI app builders", "低程式碼、無程式碼與 AI 生成"], parts: [
+          { id: "internal", label: ["Internal tools", "內部工具"], tools: [
+            aiNative(tool("Retool", "Retool", "https://retool.com", "closed", "Builds internal tools on databases and APIs; since 2026 centered on building apps and agents with AI, with MCP support", "在資料庫與 API 上打造內部工具；2026 年起以 AI 建置應用與代理為主，支援 MCP")),
+            tool("Appsmith", "Appsmith", "https://github.com/appsmithorg/appsmith", "open", "Open alternative to Retool that you can self-host", "可自架的開源 Retool 替代品"),
+          ] },
+          { id: "apps", label: ["Apps and websites", "應用與網站"], tools: [
+            tool("Webflow", "Webflow", "https://webflow.com", "closed", "Visual website builder that produces clean HTML and CSS, with a CMS", "視覺化網站建置，產出乾淨的 HTML 與 CSS，內建 CMS"),
+            tool("Framer", "Framer", "https://www.framer.com", "closed", "Design-to-website builder with AI page generation", "從設計直接產出網站，附 AI 頁面生成"),
+            tool("Wix", "Wix", "https://www.wix.com", "closed", "Drag-and-drop website builder with hosting and an AI site generator", "拖拉式網站建置與託管，附 AI 建站"),
+            tool("Squarespace", "Squarespace", "https://www.squarespace.com", "closed", "Designer templates for small business websites and stores", "設計感強的範本，適合小型企業網站與商店"),
+            tool("Bubble", "Bubble", "https://bubble.io", "closed", "No-code web apps with database, logic and user accounts", "無程式碼建立含資料庫、邏輯與會員的網頁應用"),
+            tool("Microsoft Power Apps", "Microsoft", "https://www.microsoft.com/en-us/power-platform/products/power-apps", "closed", "Low-code business apps on Microsoft 365 and Dataverse", "建立在 Microsoft 365 與 Dataverse 上的低程式碼企業應用"),
+            tool("OutSystems", "OutSystems", "https://www.outsystems.com", "closed", "Enterprise low-code platform for full applications", "打造完整應用的企業級低程式碼平台"),
+            tool("Mendix", "Siemens", "https://www.mendix.com", "closed", "Enterprise low-code platform owned by Siemens", "西門子旗下的企業級低程式碼平台"),
+            tool("AppSheet", "Google", "https://about.appsheet.com", "closed", "Google's no-code apps built from spreadsheets and databases", "Google 的無程式碼應用，從試算表與資料庫產生"),
+            tool("Glide", "Glide", "https://www.glideapps.com", "closed", "Turns spreadsheets into mobile-friendly apps", "把試算表變成適合手機的應用"),
+          ] },
+          { id: "ai-builders", label: ["AI app builders", "AI 應用生成"], note: ["Visual agent and workflow builders are covered in AI Agents.", "視覺化代理與工作流程平台統一收錄於 AI 代理頁。"], tools: [
+            aiNative(tool("Lovable", "Lovable", "https://lovable.dev", "closed", "Builds full-stack web apps from a chat prompt, with Supabase for data", "以對話產生全端網頁應用，資料用 Supabase")),
+            aiNative(tool("Bolt.new", "StackBlitz", "https://bolt.new", "closed", "Generates and runs full-stack apps in the browser from a prompt", "以提示詞在瀏覽器中產生並執行全端應用")),
+            aiNative(tool("v0", "Vercel", "https://v0.app", "closed", "Vercel's AI builder for React and Next.js apps", "Vercel 的 AI 生成工具，產出 React 與 Next.js 應用")),
+            aiNative(tool("Replit", "Replit", "https://replit.com", "closed", "Cloud IDE whose agent builds and deploys full apps from a prompt", "雲端 IDE，代理可依提示詞打造並部署完整應用")),
+          ] },
+      ] },
+      { id: "cms", label: ["CMS and headless CMS", "CMS 與 Headless CMS"], note: ["A headless CMS serves content over an API to any front end", "Headless CMS 以 API 提供內容，前端可自由選擇"], tools: [
+        tool("WordPress", "WordPress", "https://github.com/WordPress/WordPress", "open", "The CMS behind a large share of the web; its REST API also serves headless front ends", "全球大量網站使用的 CMS；REST API 也能供 headless 前端使用"),
+        tool("Strapi", "Strapi", "https://github.com/strapi/strapi", "partial", "The most popular open headless CMS, in Node.js; paid enterprise features", "最熱門的開源 headless CMS，以 Node.js 寫成；企業功能付費"),
+        tool("Contentful", "Contentful", "https://www.contentful.com", "closed", "Enterprise headless CMS as a service", "企業級 headless CMS 服務"),
+        tool("Sanity", "Sanity", "https://github.com/sanity-io/sanity", "partial", "Structured content with a customizable open-source Studio and hosted content store", "結構化內容；可自訂的開源 Studio 搭配託管內容庫"),
+        rising(tool("Payload", "Payload", "https://github.com/payloadcms/payload", "open", "TypeScript headless CMS that installs into a Next.js app", "以 TypeScript 寫成、可直接裝進 Next.js 專案的 headless CMS")),
+        tool("Directus", "Directus", "https://github.com/directus/directus", "partial", "Instant API and admin app on top of any SQL database; Business Source License", "在既有 SQL 資料庫上直接產生 API 與管理介面；採 BSL 授權"),
+        tool("Storyblok", "Storyblok", "https://www.storyblok.com", "closed", "Headless CMS with a visual editor for marketing teams", "附視覺化編輯器的 headless CMS，行銷團隊好上手"),
+        tool("Ghost", "Ghost Foundation", "https://github.com/TryGhost/Ghost", "open", "Publishing platform for blogs and newsletters with a content API", "部落格與電子報的發布平台，附內容 API"),
+        tool("Drupal", "Drupal", "https://www.drupal.org", "open", "Long-standing PHP CMS, common at governments and universities", "老牌 PHP CMS，政府與大學常用"),
+        tool("Sitecore", "Sitecore", "https://www.sitecore.com", "closed", "Enterprise digital experience platform for large brands", "大型品牌的企業數位體驗平台"),
+        tool("Adobe Experience Manager", "Adobe", "https://business.adobe.com/products/experience-manager/adobe-experience-manager.html", "closed", "Adobe's enterprise CMS and digital asset management", "Adobe 的企業 CMS 與數位資產管理"),
+        lowUse(tool("Joomla", "Open Source Matters", "https://github.com/joomla/joomla-cms", "open", "Once a top-three CMS alongside WordPress and Drupal", "曾與 WordPress、Drupal 並列前三大 CMS")),
+      ] },
+      { id: "commerce", label: ["E-commerce", "電子商務"], parts: [
+          { id: "platforms", label: ["Store platforms", "開店平台"], tools: [
+            tool("Shopify", "Shopify", "https://www.shopify.com", "closed", "The leading hosted store platform; Hydrogen and the Storefront API go headless", "主流的託管開店平台；Hydrogen 與 Storefront API 可做 headless"),
+            tool("SHOPLINE", "SHOPLINE", "https://shopline.tw", "closed", "Hosted store platform founded in Hong Kong, widely used in Taiwan and Southeast Asia, with social commerce, POS and omnichannel tools", "香港起家的託管開店平台，台灣與東南亞普及，整合社群電商、POS 與全通路"),
+            tool("WooCommerce", "WooCommerce", "https://github.com/woocommerce/woocommerce", "open", "Store plugin for WordPress, the most installed open e-commerce software", "WordPress 的商店外掛，安裝量最大的開源電商軟體"),
+            tool("BigCommerce", "BigCommerce", "https://www.bigcommerce.com", "closed", "Hosted store platform aimed at mid-size and B2B sellers", "託管開店平台，主攻中型與 B2B 賣家"),
+            tool("PrestaShop", "PrestaShop", "https://github.com/PrestaShop/PrestaShop", "open", "Open PHP store software for small and mid-size shops", "中小型商店用的開源 PHP 電商軟體"),
+            tool("Adobe Commerce (Magento)", "Adobe", "https://github.com/magento/magento2", "partial", "Enterprise store platform; Magento Open Source is free, Adobe Commerce is paid", "企業電商平台；Magento Open Source 免費，Adobe Commerce 付費"),
+          ] },
+          { id: "enterprise", label: ["Enterprise and headless commerce", "企業與 Headless 電商"], tools: [
+            tool("commercetools", "commercetools", "https://commercetools.com", "closed", "API-first headless commerce for large retailers", "大型零售商用的 API 優先 headless 電商"),
+            tool("Salesforce Commerce Cloud", "Salesforce", "https://www.salesforce.com/commerce/", "closed", "Enterprise commerce for large B2C and B2B brands", "大型 B2C 與 B2B 品牌的企業電商"),
+            tool("Medusa", "Medusa", "https://github.com/medusajs/medusa", "open", "Open headless commerce framework in Node.js", "以 Node.js 寫成的開源 headless 電商框架"),
+            tool("Saleor", "Saleor", "https://github.com/saleor/saleor", "open", "Open GraphQL-first headless commerce in Python", "以 Python 寫成、GraphQL 優先的開源 headless 電商"),
+          ] },
+          { id: "payments", label: ["Payments", "金流"], tools: [
+            tool("Stripe", "Stripe", "https://stripe.com", "closed", "Developer-first payments API: cards, wallets, subscriptions and checkout", "開發者導向的金流 API：信用卡、電子錢包、訂閱與結帳"),
+            tool("PayPal", "PayPal", "https://www.paypal.com", "closed", "Widely trusted online wallet and checkout; also owns Braintree", "廣受信任的線上錢包與結帳；旗下有 Braintree"),
+            tool("Adyen", "Adyen", "https://www.adyen.com", "closed", "Global payment platform for large merchants, online and in store", "大型商家的全球金流平台，線上與實體皆可"),
+            tool("Square", "Block", "https://squareup.com", "closed", "Payments and point of sale for in-person businesses", "實體店面的收款與 POS"),
+            tool("Paddle", "Paddle", "https://www.paddle.com", "closed", "Merchant of record for software sales: it is the legal seller and handles global sales tax and compliance", "軟體銷售的 Merchant of Record：由它擔任法定賣方，處理全球稅務與合規"),
+            tool("LINE Pay", "LY Corporation", "https://pay.line.me", "closed", "LINE's mobile wallet, widely used in Taiwan", "LINE 的行動支付，台灣普及"),
+            tool("ECPay", "ECPay", "https://www.ecpay.com.tw", "closed", "Taiwan's most common payment gateway for cards, ATM transfers and convenience-store payments, plus e-invoices and logistics", "綠界科技：台灣最常見的金流，支援信用卡、ATM 轉帳與超商代碼，並整合電子發票與物流"),
+            tool("NewebPay", "NewebPay", "https://www.newebpay.com", "closed", "Taiwanese payment gateway for cards, transfers and convenience-store payments", "藍新金流：台灣的金流，支援信用卡、轉帳與超商代碼"),
+            tool("TapPay", "Cherri Tech", "https://www.tappaysdk.com", "closed", "Taiwanese payment SDK that combines cards, Apple Pay, Google Pay, LINE Pay and JKOPay", "台灣的支付 SDK，整合信用卡、Apple Pay、Google Pay、LINE Pay、街口"),
+            tool("Antom", "Ant International", "https://www.antom.com", "closed", "Ant International's merchant payments for global cards and Asian wallets", "螞蟻國際的商家收款，支援全球信用卡與亞洲錢包"),
+          ] },
+      ] },
       { id: "editor", label: ["Editors and dev environments", "編輯器與開發環境"], tools: [
         tool("Visual Studio Code", "Microsoft", "https://github.com/microsoft/vscode", "partial", "The most used code editor, with debugging, Git, remote containers and AI agents built in; MIT source, proprietary build", "使用最廣的程式碼編輯器，內建除錯、Git、遠端容器與 AI 代理；原始碼 MIT，發行版為專有授權"),
         tool("Visual Studio", "Microsoft", "https://visualstudio.microsoft.com", "closed", "Full IDE for .NET and C++ on Windows; the Community edition is free for individuals and small teams", "Windows 上 .NET 與 C++ 的完整 IDE；Community 版個人與小團隊免費"),
@@ -1394,6 +1470,22 @@ export const ENGINEERING_PAGE: RefPage = {
         tool("Graphite", "Cursor", "https://graphite.dev", "closed", "Stacked pull requests and AI code review on top of GitHub; joined Cursor in December 2025", "在 GitHub 上做堆疊 PR 與 AI 程式碼審查；2025 年 12 月加入 Cursor"),
         aiReplaceable(tool("Sourcetree", "Atlassian", "https://www.sourcetreeapp.com", "closed", "Free visual Git client for macOS and Windows", "免費的 macOS、Windows 圖形化 Git 用戶端")),
       ] },
+      { id: "modeling", label: ["Architecture modeling", "架構建模"], tools: [
+        tool("Structurizr", "Structurizr", "https://structurizr.com", "partial", "Architecture diagrams as code for the C4 model", "以程式碼描述 C4 模型的架構圖"),
+      ] },
+      { id: "docs", label: ["API and developer docs", "API 與技術文件"], tools: [
+        tool("Swagger UI", "SmartBear", "https://github.com/swagger-api/swagger-ui", "open", "Renders an OpenAPI file as interactive API docs where you can send requests", "把 OpenAPI 檔轉成可互動的 API 文件，能直接送出請求"),
+        tool("Docusaurus", "Meta", "https://github.com/meta/docusaurus", "open", "React-based documentation sites", "以 React 建置的文件網站"),
+        tool("VitePress", "Vue", "https://github.com/vuejs/vitepress", "open", "Vite-powered docs sites, used by the Vite, Vue and Vitest docs", "以 Vite 驅動的文件網站，Vite、Vue、Vitest 官方文件都用它"),
+        rising(tool("Starlight", "Astro", "https://github.com/withastro/starlight", "open", "Astro's documentation framework with search, i18n and dark mode built in", "Astro 的文件框架，內建搜尋、多語系與深色模式")),
+        aiNative(tool("Mintlify", "Mintlify", "https://www.mintlify.com", "closed", "Docs platform built for AI readers: llms.txt, an MCP server and an assistant generated from your docs", "為 AI 讀者打造的文件平台：從文件自動產生 llms.txt、MCP 伺服器與助理")),
+        tool("GitBook", "GitBook", "https://www.gitbook.com", "closed", "Hosted docs and knowledge base edited like Notion and synced with Git", "像 Notion 一樣編輯、可與 Git 同步的託管文件"),
+        tool("Read the Docs", "Read the Docs", "https://github.com/readthedocs/readthedocs.org", "open", "Free hosting for open-source docs built with Sphinx or MkDocs", "免費託管以 Sphinx 或 MkDocs 建置的開源文件"),
+        tool("Sphinx", "Sphinx", "https://github.com/sphinx-doc/sphinx", "open", "Python's standard documentation generator", "Python 的標準文件產生器"),
+        tool("Redoc", "Redocly", "https://github.com/Redocly/redoc", "open", "Renders an OpenAPI spec as a clean three-panel reference", "把 OpenAPI 規格渲染成三欄式參考文件"),
+        rising(tool("Scalar", "Scalar", "https://github.com/scalar/scalar", "open", "Modern OpenAPI reference docs and API client in one", "結合 OpenAPI 參考文件與 API 用戶端的新工具")),
+        lowUse(tool("Material for MkDocs", "squidfunk", "https://github.com/squidfunk/mkdocs-material", "open", "Markdown documentation sites with search, common in Python projects; in maintenance mode since November 2025, with Zensical from the same team as its successor", "以 Markdown 建置、附搜尋的文件網站，Python 專案常用；2025 年 11 月起進入維護模式，由同團隊的 Zensical 接班")),
+      ] },
       { id: "databases", label: ["Databases", "資料庫"], parts: [
           { id: "relational", label: ["Relational", "關聯式"], tools: [
             tool("PostgreSQL", "PostgreSQL", "https://www.postgresql.org", "open", "The most used database among developers; relational, with JSON, full-text search and extensions such as pgvector", "開發者最常用的資料庫；關聯式，支援 JSON、全文檢索與 pgvector 等擴充"),
@@ -1435,6 +1527,10 @@ export const ENGINEERING_PAGE: RefPage = {
             tool("StarRocks", "StarRocks", "https://github.com/StarRocks/starrocks", "open", "Fast MPP analytics database for real-time dashboards and lakehouse queries", "高速 MPP 分析資料庫，用於即時儀表板與湖倉查詢"),
             tool("Apache Druid", "The Apache Software Foundation", "https://github.com/apache/druid", "open", "Real-time analytics database for event streams", "針對事件串流的即時分析資料庫"),
             lowUse(tool("Teradata", "Teradata", "https://www.teradata.com", "closed", "Long-standing enterprise data warehouse, steadily losing ground to cloud warehouses", "老牌企業資料倉儲，持續被雲端倉儲取代")),
+          ] },
+          { id: "timeseries", label: ["Time-series data", "時序資料"], tools: [
+            tool("InfluxDB", "InfluxData", "https://github.com/influxdata/influxdb", "open", "Time-series database for sensor and metric data", "感測器與指標資料的時序資料庫"),
+            tool("TimescaleDB", "Timescale", "https://github.com/timescale/timescaledb", "partial", "Time-series extension for PostgreSQL", "PostgreSQL 的時序資料擴充"),
           ] },
           { id: "vector", label: ["Vector search", "向量搜尋"], tools: [
             tool("pgvector", "pgvector", "https://github.com/pgvector/pgvector", "open", "Vector search inside PostgreSQL", "在 PostgreSQL 內做向量搜尋"),
@@ -1621,19 +1717,6 @@ export const ENGINEERING_PAGE: RefPage = {
             tool("Artillery", "Artillery", "https://github.com/artilleryio/artillery", "open", "Load tests in YAML or JavaScript, including Playwright browser load tests", "以 YAML 或 JavaScript 撰寫負載測試，也能用 Playwright 做瀏覽器負載測試"),
           ] },
       ] },
-      { id: "diagram", label: ["Diagrams", "繪圖"], tools: [
-        tool("Mermaid", "mermaid-js", "https://github.com/mermaid-js/mermaid", "open", "Flowcharts and sequence diagrams from text; GitHub and Notion render it", "用文字寫流程圖、時序圖，GitHub、Notion 直接顯示"),
-        aiReplaceable(tool("PlantUML", "PlantUML", "https://github.com/plantuml/plantuml", "open", "UML diagrams from text", "用文字寫 UML 圖")),
-        tool("draw.io", "draw.io", "https://github.com/jgraph/drawio", "open", "Free drag-and-drop diagrams that save as editable SVG", "免費拖拉式繪圖，可存成可再編輯的 SVG"),
-        tool("Excalidraw", "Excalidraw", "https://github.com/excalidraw/excalidraw", "open", "Hand-drawn style whiteboard diagrams", "手繪風格的白板繪圖"),
-        tool("Graphviz", "Graphviz", "https://graphviz.org", "open", "The classic graph layout engine behind the DOT language", "DOT 語言背後的經典圖形排版引擎"),
-        tool("Structurizr", "Structurizr", "https://structurizr.com", "partial", "Architecture diagrams as code for the C4 model", "以程式碼描述 C4 模型的架構圖"),
-        tool("D2", "Terrastruct", "https://github.com/d2lang/d2", "open", "Modern diagram scripting language with automatic layouts", "現代的圖表腳本語言，自動排版"),
-        rising(tool("tldraw", "tldraw", "https://github.com/tldraw/tldraw", "partial", "Infinite canvas whiteboard and SDK for building canvas apps", "無限畫布白板，也是打造畫布應用的 SDK")),
-        aiNative(tool("Eraser", "Eraser", "https://www.eraser.io", "closed", "Diagrams and docs generated from prompts or code", "依提示詞或程式碼產生圖表與文件")),
-        aiReplaceable(tool("Microsoft Visio", "Microsoft", "https://www.microsoft.com/en-us/microsoft-365/visio/flowchart-software", "closed", "Microsoft's long-standing diagramming app", "微軟的老牌繪圖應用")),
-        tool("Lucidchart", "Lucid", "https://www.lucidchart.com", "closed", "Online diagramming for flowcharts, org charts and architecture", "線上繪製流程圖、組織圖與架構圖"),
-      ] },
     ] },
     { kind: "comparisons", id: "comparisons", title: ["Architecture comparisons", "架構選型對照"], note: ["Side-by-side architecture trade-offs, data flows and production topologies.", "常見技術選型的架構邊界、資料流向與上線部署拓撲對照。"], items: [
       {
@@ -1805,11 +1888,10 @@ export const ENGINEERING_PAGE: RefPage = {
         aiNative(term("AWS Certified AI Practitioner", "https://aws.amazon.com/certification/certified-ai-practitioner/", "Foundational awareness credential covering generative AI, foundation models, prompt engineering and responsible AI on AWS", "AWS 基礎認知級 AI 認證，涵蓋生成式 AI、基礎模型、提示工程與負責任的 AI 實務")),
         term("AWS Certified Developer – Associate", "https://aws.amazon.com/certification/certified-developer-associate/", "Developing, testing and deploying cloud-native applications and serverless workloads on AWS", "在 AWS 上開發、測試與部署雲端原生與 Serverless 應用的認證"),
       ] },
-      { id: "arch-qa-agile", label: ["Architecture, testing and delivery", "架構、測試與敏捷交付"], rows: [
+      { id: "arch-qa-agile", label: ["Architecture and testing", "架構與測試"], rows: [
         term("TOGAF Enterprise Architecture (Foundation / Practitioner)", "https://www.opengroup.org/certifications/togaf-certification-portfolio", "The Open Group's international framework certification (10th Edition) for enterprise systems architecture", "The Open Group 的國際企業系統架構標準認證（第 10 版，分 Foundation 與 Practitioner）"),
         term("iSAQB CPSA (Certified Professional for Software Architecture)", "https://www.isaqb.org/certifications/", "Practice-oriented software architecture certification (Foundation, Advanced and Expert) focused on real system design", "偏向工程實務的軟體架構師認證（分 Foundation、Advanced 與 Expert），聚焦實際系統設計與決策"),
         term("ISTQB Certified Tester (CTFL / Advanced)", "https://www.istqb.org/certifications/", "International software testing and QA certification covering test design, automation and quality engineering", "國際通用的軟體測試與 QA 認證（含 CTFL 基礎與進階），涵蓋測試設計、自動化與品質工程"),
-        term("PSM I (Professional Scrum Master)", "https://www.scrum.org/assessments/professional-scrum-master-i-certification", "Scrum.org's lifetime certification for Scrum and agile software delivery; no mandatory course required", "Scrum.org 頒發的終身有效敏捷交付認證，無須綁定強制課程即可報考"),
       ] },
       { id: "ecosystems", label: ["Languages, data and front-end ecosystems", "語言、資料與前端生態"], rows: [
         term("Oracle Certified Professional: Java SE Developer (SE 21 / 25)", "https://education.oracle.com/java-se-21-developer-professional/pexam_1Z0-830", "Official Oracle credential validating core Java language, concurrency and modern JDK APIs", "Oracle 官方 Java 開發者認證（SE 21／25），驗證語言核心、並發與現代 JDK API 能力"),
@@ -2080,13 +2162,119 @@ export const AGENTS_PAGE: RefPage = {
   ],
 }
 
-// Concepts shared by every page: things that belong to no single field.
+export const MANAGEMENT_PAGE: RefPage = {
+  id: "management",
+  mapLabel: ["Page sections", "本頁段落"],
+  sections: [
+    { kind: "terms", id: "overview", title: ["Overview", "總覽"], groups: [
+      { id: "definition", label: ["Definition", "定義"], rows: [
+        term("Project management", "https://en.wikipedia.org/wiki/Project_management", "Lead a team to an outcome stakeholders value, balancing scope, time, cost and quality", "帶領團隊交付對利害關係人有價值的成果，並在範圍、時間、成本與品質之間取得平衡"),
+        term("Projects versus products", "https://martinfowler.com/articles/products-over-projects.html", "A project ends when its scope is delivered; a product team stays with the problem to build, run and improve it", "專案在範圍交付後結束；產品團隊則長期負責同一個問題，持續開發、維運與改進"),
+      ] },
+      { id: "direction", label: ["Direction", "方向"], rows: [
+        term("From projects to long-lived product teams", "https://martinfowler.com/articles/products-over-projects.html", "Fund stable teams around a business problem instead of forming one per project, so knowledge stays and direction can change quickly", "以長期團隊負責業務問題，而不是每個專案重新組隊，知識留得住，也能快速調整方向"),
+        term("AI agents that take tickets", "https://linear.app/docs/agents-in-linear", "Issue trackers now let teams delegate issues to agents, so clear scope and acceptance criteria matter even more", "議題追蹤工具已能把工作單交給 AI 代理，範圍與驗收條件寫得清楚因此更重要"),
+      ] },
+      { id: "approach", label: ["Approach", "做法"], rows: [
+        term("1. Pick the method by uncertainty", "https://en.wikipedia.org/wiki/Agile_software_development", "Use short iterations when requirements are unclear, plan further ahead when they are stable, and mix both when governance or contracts need fixed milestones", "需求不明確就用短迭代；需求穩定可以規劃得更遠；治理或合約要求固定里程碑時，兩者混合"),
+        term("2. Make work visible and limit it", "https://en.wikipedia.org/wiki/Kanban_(development)", "Put all work on one board and cap what is in progress, so bottlenecks show and items finish sooner", "所有工作放在同一個看板，並限制同時進行的數量，讓瓶頸浮現、工作更快完成"),
+        term("3. Tackle the riskiest part first", "https://en.wikipedia.org/wiki/Risk_register", "List risks with an owner and a response, and test the biggest technical unknown before committing to dates", "列出風險、負責人與對策；先驗證最大的技術未知，再承諾時程"),
+      ] },
+      { id: "risks", label: ["Risks", "風險"], rows: [
+        term("Scope creep", "https://en.wikipedia.org/wiki/Scope_creep", "Scope keeps growing without a matching change in time or budget", "範圍蔓延：需求持續增加，時程與預算卻沒有跟著調整"),
+        term("Adding people to a late project", "https://en.wikipedia.org/wiki/Brooks%27s_law", "Brooks's law: new people need onboarding and coordination, which can make a late project later", "布魯克斯法則：新人需要帶領與協調，可能讓已延遲的專案更晚完成"),
+        term("Metrics as targets", "https://en.wikipedia.org/wiki/Goodhart%27s_law", "Once velocity or ticket counts become goals, teams optimize the number instead of the result", "一旦把速率或工作單數量當成目標，團隊就會追數字，而不是追成果"),
+      ] },
+      { id: "debates", label: ["Open debates", "尚無定論"], rows: [
+        term("Estimate or not", "https://martinfowler.com/bliki/PurposeOfEstimation.html", "Estimates earn their cost when they inform a decision; critics prefer small, similar-sized items and measured throughput", "估算若能幫助決策就值得；反對者主張把工作切成相近的小塊，改看實際產出"),
+        term("Agile at scale", "https://en.wikipedia.org/wiki/Scaled_agile_framework", "Frameworks such as SAFe coordinate many teams; critics say they add hierarchy and keep old habits under new names", "SAFe 等框架能協調多個團隊；批評者認為它增加層級，只是舊做法換了新名稱"),
+      ] },
+    ] },
+    { kind: "terms", id: "methods", title: ["Methods and practices", "方法與實務"], groups: [
+      { id: "methods", label: ["Ways of working", "工作方法"], rows: [
+        term("Agile", "https://agilemanifesto.org/", "Deliver in small steps and adjust from feedback. Scrum, Kanban and XP are common ways to practice it.", "敏捷：小步交付、依回饋調整。Scrum、Kanban、XP 是常見的實踐方法"),
+        term("Scrum", "https://www.scrumguides.org", "Fixed-length sprints that turn a prioritized Product Backlog into a usable increment, with planning, daily stand-up, review and retrospective. Three accountabilities: Product Owner, Scrum Master and Developers.", "以固定長度的 Sprint，把排好優先順序的 Product Backlog 做成可用的增量，過程含規劃、每日站會、檢視與回顧。三種職責：Product Owner、Scrum Master、Developers"),
+        term("Kanban", "https://en.wikipedia.org/wiki/Kanban_(development)", "Tickets flow across board columns with limits on work in progress", "工作單在看板欄位間流動，限制同時進行的數量"),
+        term("XP (Extreme Programming)", "https://martinfowler.com/bliki/ExtremeProgramming.html", "The agile method centered on engineering practices: TDD, pair programming, continuous integration and refactoring. Often combined with Scrum, which does not say how to write code.", "極限製程：以工程實務為核心的敏捷方法，包括 TDD、結對程式設計、持續整合與重構。Scrum 不規定程式怎麼寫，所以兩者常一起用"),
+        term("Lean software development", "https://en.wikipedia.org/wiki/Lean_software_development", "Principles from the Toyota Production System: eliminate waste, deliver fast, decide at the last responsible moment and optimize the whole. Kanban comes from the same roots.", "精實開發：源自豐田生產方式，消除浪費、盡快交付、在最後合理時點才做決定、看整體而不只優化局部。Kanban 與它同源"),
+        term("SAFe (Scaled Agile Framework)", "https://en.wikipedia.org/wiki/Scaled_agile_framework", "Scales lean and agile practices across many teams in large enterprises; widely adopted, and often criticized as hierarchical and inflexible", "把精實與敏捷做法擴大到大型企業的多個團隊；採用廣，也常被批評層級太多、不夠靈活"),
+        aiReplaceable(term("Waterfall", "https://en.wikipedia.org/wiki/Waterfall_model", "Requirements, design, build and test in sequence. Late changes are costly, so it suits work with stable, well-understood requirements. Regulated projects can also be delivered with agile or hybrid methods.", "瀑布式：需求、設計、開發、測試依序完成。後期改動代價高，適合需求穩定且明確的工作，不適合需求常變的產品。受法規監管的專案也可以用敏捷或混合式交付")),
+      ] },
+      { id: "planning", label: ["Planning and governance", "規劃與治理"], rows: [
+        term("PMBOK Guide (Project Management Body of Knowledge)", "https://en.wikipedia.org/wiki/Project_Management_Body_of_Knowledge", "PMI's reference for project management terms, principles and practices; the eighth edition came out in 2025", "專案管理知識體指南：PMI 整理的專案管理術語、原則與實務；第八版於 2025 年出版"),
+        term("WBS (Work breakdown structure)", "https://en.wikipedia.org/wiki/Work_breakdown_structure", "Break the full scope into deliverables and smaller work packages to estimate, assign and track", "工作分解結構：把整個範圍拆成交付成果與更小的工作包，用來估算、分派與追蹤"),
+        term("CPM (Critical path method)", "https://en.wikipedia.org/wiki/Critical_path_method", "Find the longest chain of dependent tasks; a delay on it delays the whole project", "關鍵路徑法：找出相依任務中最長的一條；這條上的任務延遲，整個專案就跟著延遲"),
+        term("RACI matrix", "https://en.wikipedia.org/wiki/Responsibility_assignment_matrix", "Shows who is Responsible, Accountable, Consulted and Informed for each task or decision", "權責分工矩陣：標明每項工作或決策由誰執行、誰負最終責任、該諮詢誰、該通知誰"),
+      ] },
+      { id: "team", label: ["Team practices", "團隊實務"], rows: [
+        term("User story and acceptance criteria", "https://www.atlassian.com/agile/project-management/user-stories", "A requirement written from the user's side, with the conditions that prove it is done. With coding agents, write this spec and a plan before the agent implements.", "從使用者角度寫的需求，加上證明完成的條件。交給 AI 代理時，先寫好規格與計畫再讓它實作。"),
+        term("Definition of Done", "https://scrumguides.org/scrum-guide.html", "The quality bar every product increment must meet, such as reviewed, tested and documented. It applies to all work, while acceptance criteria belong to one requirement.", "完成的定義：每個產品增量都要達到的品質標準，例如已審查、已測試、有文件。它適用於所有工作；驗收條件則只針對單一需求"),
+        term("Retrospective", "https://scrumguides.org/scrum-guide.html", "A regular look back at how the team worked, ending with one or two changes to try", "定期回顧團隊的工作方式，最後挑一兩項改進來試"),
+      ] },
+    ] },
+    { kind: "tools", id: "tools", title: ["Tools", "工具"], groups: [
+      { id: "tracking", label: ["Work tracking and boards", "工作追蹤與看板"], tools: [
+        tool("Jira", "Atlassian", "https://www.atlassian.com/software/jira", "closed", "The enterprise standard for tickets, sprints and boards", "工作單、Sprint 與看板的企業標準"),
+        tool("Linear", "Linear", "https://linear.app", "closed", "Fast issue tracker popular with startups, with AI agents built in", "新創愛用的快速 issue 工具，內建 AI 代理"),
+        tool("GitHub Issues", "GitHub", "https://github.com/features/issues", "closed", "Issues and Projects boards next to the code", "跟程式碼放在一起的 issue 與 Projects 看板"),
+        tool("Azure Boards", "Microsoft", "https://azure.microsoft.com/products/devops/boards", "closed", "Work items in Azure DevOps", "Azure DevOps 裡的工作項目"),
+        tool("YouTrack", "JetBrains", "https://www.jetbrains.com/youtrack/", "closed", "JetBrains' issue tracker with agile boards and a knowledge base; free for teams of up to 10", "JetBrains 的議題追蹤工具，附敏捷看板與知識庫；10 人以下團隊免費"),
+        tool("Trello", "Atlassian", "https://trello.com", "closed", "Simple Kanban boards with cards and lists", "以卡片與清單組成的簡單看板"),
+        tool("Plane", "Plane", "https://github.com/makeplane/plane", "partial", "Self-hosted alternative to Jira and Linear, with an AGPL community edition", "可自架的 Jira、Linear 替代品，社群版採 AGPL"),
+        lowUse(tool("Redmine", "Redmine", "https://github.com/redmine/redmine", "open", "Self-hosted open issue tracker and wiki; still common in Asian companies", "可自架的開源議題追蹤與 wiki，亞洲企業仍常見")),
+      ] },
+      { id: "planning", label: ["Planning across teams", "跨團隊規劃"], tools: [
+        tool("Asana", "Asana", "https://asana.com", "closed", "Project and task management across teams", "跨團隊的專案與任務管理"),
+        tool("ClickUp", "ClickUp", "https://clickup.com", "closed", "All-in-one tasks, docs and goals", "任務、文件與目標集於一處"),
+        tool("monday.com", "monday.com", "https://monday.com", "closed", "Visual work boards for project and team workflows", "以視覺化看板管理專案與團隊流程"),
+        tool("Smartsheet", "Smartsheet", "https://www.smartsheet.com", "closed", "Spreadsheet-style planning for enterprise projects and portfolios", "以試算表形式規劃企業專案與專案組合"),
+        tool("Wrike", "Wrike", "https://www.wrike.com", "closed", "Work management for cross-department projects in larger companies", "大型企業跨部門專案的工作管理平台"),
+        tool("Microsoft Planner", "Microsoft", "https://www.microsoft.com/en-us/microsoft-365/planner/microsoft-planner", "closed", "Task and project planning inside Microsoft 365 and Teams", "Microsoft 365 與 Teams 內的任務與專案規劃"),
+        tool("Basecamp", "37signals", "https://basecamp.com", "closed", "37signals' simple project management built around to-dos and message boards", "37signals 的簡潔專案管理，以待辦與討論板為核心"),
+        tool("OpenProject", "OpenProject", "https://github.com/opf/openproject", "open", "Self-hosted project management with Gantt charts, agile boards and time tracking", "可自架的專案管理，有甘特圖、敏捷看板與工時追蹤"),
+        aiReplaceable(tool("Microsoft Project", "Microsoft", "https://www.microsoft.com/en-us/microsoft-365/project/project-management-software", "closed", "Gantt-chart planning for traditional waterfall projects; Project Online retired in September 2026, while the desktop app and Project Server Subscription Edition remain supported", "傳統瀑布式專案的甘特圖規劃；Project Online 已於 2026 年 9 月退役，桌面版與 Project Server Subscription Edition 仍持續支援")),
+      ] },
+      { id: "roadmap", label: ["Product roadmaps", "產品路線圖"], tools: [
+        tool("Jira Product Discovery", "Atlassian", "https://www.atlassian.com/software/jira/product-discovery", "closed", "Collects and ranks ideas, then links the roadmap to Jira delivery", "收集點子並排優先順序，路線圖直接連到 Jira 的開發工作"),
+        tool("Productboard", "Productboard", "https://www.productboard.com", "closed", "Turns customer feedback into priorities and a roadmap", "把客戶回饋整理成優先順序與路線圖"),
+        tool("Aha!", "Aha! Labs", "https://www.aha.io", "closed", "Product strategy and roadmaps linked to delivery work", "產品策略與路線圖，並連到實際開發工作"),
+      ] },
+      { id: "collaboration", label: ["Communication and design collaboration", "溝通與設計協作"], tools: [
+        tool("Slack", "Salesforce", "https://slack.com", "closed", "Team chat with channels, threads and integrations", "以頻道、討論串與整合為主的團隊聊天"),
+        tool("Microsoft Teams", "Microsoft", "https://www.microsoft.com/en-us/microsoft-teams/group-chat-software", "closed", "Chat and meetings bundled with Microsoft 365", "隨 Microsoft 365 提供的聊天與會議"),
+        tool("Discord", "Discord", "https://discord.com", "closed", "Voice and text communities; common for open-source and game teams", "語音與文字社群，開源與遊戲團隊常用"),
+        tool("Figma", "Figma", "https://www.figma.com", "closed", "Collaborative UI design with Dev Mode for handoff to code", "多人協作的 UI 設計，Dev Mode 用於交付給開發"),
+        tool("Miro", "Miro", "https://miro.com", "closed", "Online whiteboard for workshops, mapping and planning", "線上白板，用於工作坊、流程圖與規劃"),
+        tool("Zoom", "Zoom", "https://www.zoom.com", "closed", "Video meetings and webinars", "視訊會議與網路研討會"),
+        tool("Google Workspace", "Google", "https://workspace.google.com", "closed", "Gmail, Docs, Sheets and Meet for teams", "團隊用的 Gmail、文件、試算表與 Meet"),
+        tool("Mattermost", "Mattermost", "https://github.com/mattermost/mattermost", "partial", "Self-hosted Slack alternative used by security-sensitive teams", "可自架的 Slack 替代品，資安敏感團隊常用"),
+        tool("Loom", "Atlassian", "https://www.loom.com", "closed", "Short async screen recordings", "非同步的簡短螢幕錄影"),
+        tool("Penpot", "Kaleidos", "https://github.com/penpot/penpot", "open", "Open-source design tool built on web standards, a Figma alternative", "以網頁標準打造的開源設計工具，Figma 替代品"),
+        lowUse(tool("Sketch", "Sketch", "https://www.sketch.com", "closed", "The Mac UI design tool that came before Figma", "Figma 之前的 Mac UI 設計工具")),
+        lowUse(tool("Adobe XD", "Adobe", "https://helpx.adobe.com/xd/help/adobe-xd-faq.html", "closed", "Adobe's UI design tool, no longer developed since 2023", "Adobe 的 UI 設計工具，2023 年起停止開發")),
+      ] },
+      { id: "knowledge", label: ["Wikis and knowledge bases", "知識庫與 wiki"], tools: [
+        tool("Confluence", "Atlassian", "https://www.atlassian.com/software/confluence", "closed", "Team wiki that pairs with Jira", "團隊 wiki，與 Jira 搭配"),
+        tool("Notion", "Notion", "https://www.notion.com", "closed", "Docs, wikis and databases in one place", "文件、wiki 與資料庫放在一起"),
+        tool("Obsidian", "Obsidian", "https://obsidian.md", "closed", "Local Markdown notes with links and a graph view; many developers' second brain", "本機 Markdown 筆記，支援雙向連結與關聯圖；許多開發者的第二大腦"),
+      ] },
+    ] },
+    { kind: "terms", id: "certifications", title: ["Certifications", "專業認證"], groups: [
+      { id: "all", label: ["Certifications", "認證"], rows: [
+        term("PMP (Project Management Professional)", "https://www.pmi.org/certifications/project-management-pmp", "PMI's project management certification, covering predictive, agile and hybrid delivery", "PMI 的專案管理認證，涵蓋預測式、敏捷與混合式交付"),
+        term("PSM I (Professional Scrum Master)", "https://www.scrum.org/assessments/professional-scrum-master-i-certification", "Scrum.org's lifetime certification for Scrum and agile software delivery; no mandatory course required", "Scrum.org 頒發的 Scrum Master 認證，終身有效，無須綁定強制課程即可報考"),
+      ] },
+    ] },
+  ],
+}
+
+// Knowledge used by several pages, or without a page of its own.
 export const MORE_PAGE: RefPage = {
   id: "more",
   mapLabel: ["Page sections", "本頁段落"],
   sections: [
-    { kind: "terms", id: "cloud", title: ["Cloud service models", "雲端服務模式"], note: ["Ordered from infrastructure through platform to finished applications.", "由基礎設施、平台排到應用。"], groups: [
-      { id: "all", label: ["Service models", "服務模式"], rows: [
+    { kind: "terms", id: "cloud", title: ["Cloud", "雲端"], groups: [
+      { id: "models", label: ["Service models", "服務模式"], ordered: true, note: ["Ordered from infrastructure through platform to finished applications.", "由基礎設施、平台排到應用。"], rows: [
         term("IaaS (Infrastructure as a service)", "https://csrc.nist.gov/pubs/sp/800/145/final", "Rent virtual machines, storage and networks; you manage the operating system and everything above it. Example: Amazon EC2.", "基礎設施即服務：租用虛擬機、儲存與網路；作業系統以上都由你管理。例：Amazon EC2"),
         term("PaaS (Platform as a service)", "https://csrc.nist.gov/pubs/sp/800/145/final", "You deploy application code; the provider manages the servers, operating system and runtime. Example: Render.", "平台即服務：你只部署應用程式，伺服器、作業系統與執行環境由供應商管理。例：Render"),
         term("FaaS (Function as a service)", "https://www.ibm.com/think/topics/faas", "Deploy single serverless functions that run on events or an HTTP request and are billed by use. Example: AWS Lambda, where a function URL or API Gateway gives the function an endpoint.", "函式即服務：部署單一函式（serverless function），由事件或 HTTP 請求觸發，依用量計費。例：AWS Lambda，可用 Function URL 或 API Gateway 取得端點"),
@@ -2095,9 +2283,7 @@ export const MORE_PAGE: RefPage = {
         aiNative(term("AIaaS (AI as a service)", "https://azure.microsoft.com/en-us/resources/cloud-computing-dictionary/what-is-aiaas", "The broad term for AI capabilities rented from the cloud, such as speech, vision and language APIs. Example: Google Cloud Vision API.", "AI 即服務：雲端租用 AI 能力的總稱，如語音、視覺與語言 API。例：Google Cloud Vision API")),
         term("SaaS (Software as a service)", "https://csrc.nist.gov/pubs/sp/800/145/final", "A finished application used over the internet; the provider runs everything. Example: Gmail.", "軟體即服務：透過網路使用的現成軟體，全部由供應商營運。例：Gmail"),
       ] },
-    ] },
-    { kind: "terms", id: "serverless", title: ["Serverless and scaling", "無伺服器與擴充"], groups: [
-      { id: "all", label: ["Concepts", "觀念"], rows: [
+      { id: "serverless", label: ["Serverless and scaling", "無伺服器與擴充"], rows: [
         term("Serverless", "https://martinfowler.com/articles/serverless.html", "The provider manages the underlying compute. Apps can use managed functions and backend services.", "無伺服器：由供應商管理底層運算環境，可使用託管函式與後端服務。"),
         term("Cold start", "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html", "The extra delay when a serverless platform has to start a new environment before running your code.", "冷啟動：無伺服器平台要先啟動新的執行環境才能跑程式，因而多出的延遲"),
         term("Stateless", "https://12factor.net/processes", "The app keeps nothing between requests; state lives in a database, cache or object storage, so any instance can serve any request.", "無狀態：程式不記得前一次請求，狀態放在資料庫、快取或物件儲存，因此任何一份執行個體都能處理任何請求"),
@@ -2185,51 +2371,6 @@ export const MORE_PAGE: RefPage = {
       ] },
     ] },
     { kind: "tools", id: "tools", title: ["Cross-domain tools", "跨領域工具"], groups: [
-      { id: "collaboration", label: ["Communication and design collaboration", "溝通與設計協作"], tools: [
-        tool("Slack", "Salesforce", "https://slack.com", "closed", "Team chat with channels, threads and integrations", "以頻道、討論串與整合為主的團隊聊天"),
-        tool("Microsoft Teams", "Microsoft", "https://www.microsoft.com/en-us/microsoft-teams/group-chat-software", "closed", "Chat and meetings bundled with Microsoft 365", "隨 Microsoft 365 提供的聊天與會議"),
-        tool("Discord", "Discord", "https://discord.com", "closed", "Voice and text communities; common for open-source and game teams", "語音與文字社群，開源與遊戲團隊常用"),
-        tool("Figma", "Figma", "https://www.figma.com", "closed", "Collaborative UI design with Dev Mode for handoff to code", "多人協作的 UI 設計，Dev Mode 用於交付給開發"),
-        tool("Miro", "Miro", "https://miro.com", "closed", "Online whiteboard for workshops, mapping and planning", "線上白板，用於工作坊、流程圖與規劃"),
-        tool("Zoom", "Zoom", "https://www.zoom.com", "closed", "Video meetings and webinars", "視訊會議與網路研討會"),
-        tool("Google Workspace", "Google", "https://workspace.google.com", "closed", "Gmail, Docs, Sheets and Meet for teams", "團隊用的 Gmail、文件、試算表與 Meet"),
-        tool("Mattermost", "Mattermost", "https://github.com/mattermost/mattermost", "partial", "Self-hosted Slack alternative used by security-sensitive teams", "可自架的 Slack 替代品，資安敏感團隊常用"),
-        tool("Loom", "Atlassian", "https://www.loom.com", "closed", "Short async screen recordings", "非同步的簡短螢幕錄影"),
-        tool("Penpot", "Kaleidos", "https://github.com/penpot/penpot", "open", "Open-source design tool built on web standards, a Figma alternative", "以網頁標準打造的開源設計工具，Figma 替代品"),
-        tool("Canva", "Canva", "https://www.canva.com", "closed", "Easy graphic design for slides, social posts and marketing", "簡單好上手的平面設計，用於簡報、社群貼文與行銷"),
-        lowUse(tool("Sketch", "Sketch", "https://www.sketch.com", "closed", "The Mac UI design tool that came before Figma", "Figma 之前的 Mac UI 設計工具")),
-        lowUse(tool("Adobe XD", "Adobe", "https://helpx.adobe.com/xd/help/adobe-xd-faq.html", "closed", "Adobe's UI design tool, no longer developed since 2023", "Adobe 的 UI 設計工具，2023 年起停止開發")),
-      ] },
-      { id: "tracking", label: ["Work tracking and project management", "工作追蹤與專案管理"], tools: [
-        tool("Jira", "Atlassian", "https://www.atlassian.com/software/jira", "closed", "The enterprise standard for tickets, sprints and boards", "工作單、Sprint 與看板的企業標準"),
-        tool("Linear", "Linear", "https://linear.app", "closed", "Fast issue tracker popular with startups, with AI agents built in", "新創愛用的快速 issue 工具，內建 AI 代理"),
-        tool("GitHub Issues", "GitHub", "https://github.com/features/issues", "closed", "Issues and Projects boards next to the code", "跟程式碼放在一起的 issue 與 Projects 看板"),
-        tool("Azure Boards", "Microsoft", "https://azure.microsoft.com/products/devops/boards", "closed", "Work items in Azure DevOps", "Azure DevOps 裡的工作項目"),
-        tool("Trello", "Atlassian", "https://trello.com", "closed", "Simple Kanban boards with cards and lists", "以卡片與清單組成的簡單看板"),
-        tool("Asana", "Asana", "https://asana.com", "closed", "Project and task management across teams", "跨團隊的專案與任務管理"),
-        tool("ClickUp", "ClickUp", "https://clickup.com", "closed", "All-in-one tasks, docs and goals", "任務、文件與目標集於一處"),
-        tool("monday.com", "monday.com", "https://monday.com", "closed", "Visual work boards for project and team workflows", "以視覺化看板管理專案與團隊流程"),
-        tool("Basecamp", "37signals", "https://basecamp.com", "closed", "37signals' simple project management built around to-dos and message boards", "37signals 的簡潔專案管理，以待辦與討論板為核心"),
-        aiReplaceable(tool("Microsoft Project", "Microsoft", "https://www.microsoft.com/en-us/microsoft-365/project/project-management-software", "closed", "Gantt-chart planning for traditional waterfall projects; Project Online retired in September 2026, and the desktop app remains", "傳統瀑布式專案的甘特圖規劃；Project Online 已於 2026 年 9 月退役，只剩桌面版")),
-        lowUse(tool("Redmine", "Redmine", "https://github.com/redmine/redmine", "open", "Self-hosted open issue tracker and wiki; still common in Asian companies", "可自架的開源議題追蹤與 wiki，亞洲企業仍常見")),
-      ] },
-      { id: "docs", label: ["Docs, catalogs and knowledge", "文件、目錄與知識庫"], tools: [
-        tool("Confluence", "Atlassian", "https://www.atlassian.com/software/confluence", "closed", "Team wiki that pairs with Jira", "團隊 wiki，與 Jira 搭配"),
-        tool("Notion", "Notion", "https://www.notion.com", "closed", "Docs, wikis and databases in one place", "文件、wiki 與資料庫放在一起"),
-        tool("Swagger UI", "SmartBear", "https://github.com/swagger-api/swagger-ui", "open", "Renders an OpenAPI file as interactive API docs where you can send requests", "把 OpenAPI 檔轉成可互動的 API 文件，能直接送出請求"),
-        tool("Backstage", "Backstage", "https://github.com/backstage/backstage", "open", "Developer portal with a software catalog, templates and TechDocs", "開發者入口網站：軟體目錄、範本與 TechDocs"),
-        tool("Docusaurus", "Meta", "https://github.com/meta/docusaurus", "open", "React-based documentation sites", "以 React 建置的文件網站"),
-        tool("VitePress", "Vue", "https://github.com/vuejs/vitepress", "open", "Vite-powered docs sites, used by the Vite, Vue and Vitest docs", "以 Vite 驅動的文件網站，Vite、Vue、Vitest 官方文件都用它"),
-        rising(tool("Starlight", "Astro", "https://github.com/withastro/starlight", "open", "Astro's documentation framework with search, i18n and dark mode built in", "Astro 的文件框架，內建搜尋、多語系與深色模式")),
-        aiNative(tool("Mintlify", "Mintlify", "https://www.mintlify.com", "closed", "Docs platform built for AI readers: llms.txt, an MCP server and an assistant generated from your docs", "為 AI 讀者打造的文件平台：從文件自動產生 llms.txt、MCP 伺服器與助理")),
-        tool("GitBook", "GitBook", "https://www.gitbook.com", "closed", "Hosted docs and knowledge base edited like Notion and synced with Git", "像 Notion 一樣編輯、可與 Git 同步的託管文件"),
-        tool("Read the Docs", "Read the Docs", "https://github.com/readthedocs/readthedocs.org", "open", "Free hosting for open-source docs built with Sphinx or MkDocs", "免費託管以 Sphinx 或 MkDocs 建置的開源文件"),
-        tool("Sphinx", "Sphinx", "https://github.com/sphinx-doc/sphinx", "open", "Python's standard documentation generator", "Python 的標準文件產生器"),
-        tool("Redoc", "Redocly", "https://github.com/Redocly/redoc", "open", "Renders an OpenAPI spec as a clean three-panel reference", "把 OpenAPI 規格渲染成三欄式參考文件"),
-        rising(tool("Scalar", "Scalar", "https://github.com/scalar/scalar", "open", "Modern OpenAPI reference docs and API client in one", "結合 OpenAPI 參考文件與 API 用戶端的新工具")),
-        tool("Obsidian", "Obsidian", "https://obsidian.md", "closed", "Local Markdown notes with links and a graph view; many developers' second brain", "本機 Markdown 筆記，支援雙向連結與關聯圖；許多開發者的第二大腦"),
-        lowUse(tool("Material for MkDocs", "squidfunk", "https://github.com/squidfunk/mkdocs-material", "open", "Markdown documentation sites with search, common in Python projects; in maintenance mode since November 2025, with Zensical from the same team as its successor", "以 Markdown 建置、附搜尋的文件網站，Python 專案常用；2025 年 11 月起進入維護模式，由同團隊的 Zensical 接班")),
-      ] },
       { id: "bi", label: ["BI and dashboards", "BI 與儀表板"], tools: [
         tool("Microsoft Power BI", "Microsoft", "https://www.microsoft.com/en-us/power-platform/products/power-bi", "closed", "The most used BI tool, tied into Excel, Microsoft 365 and Fabric", "使用最廣的 BI 工具，與 Excel、Microsoft 365、Fabric 整合"),
         tool("Tableau", "Salesforce", "https://www.tableau.com", "closed", "Drag-and-drop visual analytics, long the BI benchmark", "拖拉式視覺化分析，長年的 BI 標竿"),
@@ -2242,6 +2383,19 @@ export const MORE_PAGE: RefPage = {
         tool("Google Sheets", "Google", "https://workspace.google.com/products/sheets/", "closed", "Collaborative spreadsheets, often a team's first dashboard", "協作試算表，常是團隊的第一個儀表板"),
         aiNative(tool("ThoughtSpot", "ThoughtSpot", "https://www.thoughtspot.com", "closed", "Search- and AI-driven analytics that answers questions asked in plain language", "以搜尋與 AI 驅動的分析，用自然語言回答問題")),
         lowUse(tool("Redash", "Redash", "https://github.com/getredash/redash", "open", "Simple SQL dashboards; Databricks acquired it in 2020 and the community now maintains it", "簡單的 SQL 儀表板；2020 年被 Databricks 收購，現由社群維護")),
+      ] },
+      { id: "diagram", label: ["Diagrams and graphics", "繪圖與平面設計"], tools: [
+        tool("Mermaid", "mermaid-js", "https://github.com/mermaid-js/mermaid", "open", "Flowcharts and sequence diagrams from text; GitHub and Notion render it", "用文字寫流程圖、時序圖，GitHub、Notion 直接顯示"),
+        aiReplaceable(tool("PlantUML", "PlantUML", "https://github.com/plantuml/plantuml", "open", "UML diagrams from text", "用文字寫 UML 圖")),
+        tool("draw.io", "draw.io", "https://github.com/jgraph/drawio", "open", "Free drag-and-drop diagrams that save as editable SVG", "免費拖拉式繪圖，可存成可再編輯的 SVG"),
+        tool("Excalidraw", "Excalidraw", "https://github.com/excalidraw/excalidraw", "open", "Hand-drawn style whiteboard diagrams", "手繪風格的白板繪圖"),
+        tool("Graphviz", "Graphviz", "https://graphviz.org", "open", "The classic graph layout engine behind the DOT language", "DOT 語言背後的經典圖形排版引擎"),
+        tool("D2", "Terrastruct", "https://github.com/d2lang/d2", "open", "Modern diagram scripting language with automatic layouts", "現代的圖表腳本語言，自動排版"),
+        rising(tool("tldraw", "tldraw", "https://github.com/tldraw/tldraw", "partial", "Infinite canvas whiteboard and SDK for building canvas apps", "無限畫布白板，也是打造畫布應用的 SDK")),
+        aiNative(tool("Eraser", "Eraser", "https://www.eraser.io", "closed", "Diagrams and docs generated from prompts or code", "依提示詞或程式碼產生圖表與文件")),
+        aiReplaceable(tool("Microsoft Visio", "Microsoft", "https://www.microsoft.com/en-us/microsoft-365/visio/flowchart-software", "closed", "Microsoft's long-standing diagramming app", "微軟的老牌繪圖應用")),
+        tool("Lucidchart", "Lucid", "https://www.lucidchart.com", "closed", "Online diagramming for flowcharts, org charts and architecture", "線上繪製流程圖、組織圖與架構圖"),
+        tool("Canva", "Canva", "https://www.canva.com", "closed", "Easy graphic design for slides, social posts and marketing", "簡單好上手的平面設計，用於簡報、社群貼文與行銷"),
       ] },
       { id: "ml", label: ["AI and machine learning", "AI 與機器學習"], parts: [
           { id: "ml-libs", label: ["ML libraries and LLM app frameworks", "ML 函式庫與 LLM 應用框架"], tools: [
@@ -2278,79 +2432,13 @@ export const MORE_PAGE: RefPage = {
             tool("Feast", "Feast", "https://github.com/feast-dev/feast", "open", "Open feature store that serves the same ML features in training and production", "開源特徵倉庫，讓訓練與正式環境使用一致的特徵"),
           ] },
       ] },
-      { id: "cms", label: ["CMS and headless CMS", "CMS 與 Headless CMS"], note: ["A headless CMS serves content over an API to any front end", "Headless CMS 以 API 提供內容，前端可自由選擇"], tools: [
-        tool("WordPress", "WordPress", "https://github.com/WordPress/WordPress", "open", "The CMS behind a large share of the web; its REST API also serves headless front ends", "全球大量網站使用的 CMS；REST API 也能供 headless 前端使用"),
-        tool("Strapi", "Strapi", "https://github.com/strapi/strapi", "partial", "The most popular open headless CMS, in Node.js; paid enterprise features", "最熱門的開源 headless CMS，以 Node.js 寫成；企業功能付費"),
-        tool("Contentful", "Contentful", "https://www.contentful.com", "closed", "Enterprise headless CMS as a service", "企業級 headless CMS 服務"),
-        tool("Sanity", "Sanity", "https://github.com/sanity-io/sanity", "partial", "Structured content with a customizable open-source Studio and hosted content store", "結構化內容；可自訂的開源 Studio 搭配託管內容庫"),
-        rising(tool("Payload", "Payload", "https://github.com/payloadcms/payload", "open", "TypeScript headless CMS that installs into a Next.js app", "以 TypeScript 寫成、可直接裝進 Next.js 專案的 headless CMS")),
-        tool("Directus", "Directus", "https://github.com/directus/directus", "partial", "Instant API and admin app on top of any SQL database; Business Source License", "在既有 SQL 資料庫上直接產生 API 與管理介面；採 BSL 授權"),
-        tool("Storyblok", "Storyblok", "https://www.storyblok.com", "closed", "Headless CMS with a visual editor for marketing teams", "附視覺化編輯器的 headless CMS，行銷團隊好上手"),
-        tool("Ghost", "Ghost Foundation", "https://github.com/TryGhost/Ghost", "open", "Publishing platform for blogs and newsletters with a content API", "部落格與電子報的發布平台，附內容 API"),
-        tool("Drupal", "Drupal", "https://www.drupal.org", "open", "Long-standing PHP CMS, common at governments and universities", "老牌 PHP CMS，政府與大學常用"),
-        tool("Sitecore", "Sitecore", "https://www.sitecore.com", "closed", "Enterprise digital experience platform for large brands", "大型品牌的企業數位體驗平台"),
-        tool("Adobe Experience Manager", "Adobe", "https://business.adobe.com/products/experience-manager/adobe-experience-manager.html", "closed", "Adobe's enterprise CMS and digital asset management", "Adobe 的企業 CMS 與數位資產管理"),
-        lowUse(tool("Joomla", "Open Source Matters", "https://github.com/joomla/joomla-cms", "open", "Once a top-three CMS alongside WordPress and Drupal", "曾與 WordPress、Drupal 並列前三大 CMS")),
-      ] },
-      { id: "commerce", label: ["E-commerce", "電子商務"], parts: [
-          { id: "platforms", label: ["Store platforms", "開店平台"], tools: [
-            tool("Shopify", "Shopify", "https://www.shopify.com", "closed", "The leading hosted store platform; Hydrogen and the Storefront API go headless", "主流的託管開店平台；Hydrogen 與 Storefront API 可做 headless"),
-            tool("SHOPLINE", "SHOPLINE", "https://shopline.tw", "closed", "Hosted store platform founded in Hong Kong, widely used in Taiwan and Southeast Asia, with social commerce, POS and omnichannel tools", "香港起家的託管開店平台，台灣與東南亞普及，整合社群電商、POS 與全通路"),
-            tool("WooCommerce", "WooCommerce", "https://github.com/woocommerce/woocommerce", "open", "Store plugin for WordPress, the most installed open e-commerce software", "WordPress 的商店外掛，安裝量最大的開源電商軟體"),
-            tool("BigCommerce", "BigCommerce", "https://www.bigcommerce.com", "closed", "Hosted store platform aimed at mid-size and B2B sellers", "託管開店平台，主攻中型與 B2B 賣家"),
-            tool("PrestaShop", "PrestaShop", "https://github.com/PrestaShop/PrestaShop", "open", "Open PHP store software for small and mid-size shops", "中小型商店用的開源 PHP 電商軟體"),
-            tool("Adobe Commerce (Magento)", "Adobe", "https://github.com/magento/magento2", "partial", "Enterprise store platform; Magento Open Source is free, Adobe Commerce is paid", "企業電商平台；Magento Open Source 免費，Adobe Commerce 付費"),
-          ] },
-          { id: "enterprise", label: ["Enterprise and headless commerce", "企業與 Headless 電商"], tools: [
-            tool("commercetools", "commercetools", "https://commercetools.com", "closed", "API-first headless commerce for large retailers", "大型零售商用的 API 優先 headless 電商"),
-            tool("Salesforce Commerce Cloud", "Salesforce", "https://www.salesforce.com/commerce/", "closed", "Enterprise commerce for large B2C and B2B brands", "大型 B2C 與 B2B 品牌的企業電商"),
-            tool("Medusa", "Medusa", "https://github.com/medusajs/medusa", "open", "Open headless commerce framework in Node.js", "以 Node.js 寫成的開源 headless 電商框架"),
-            tool("Saleor", "Saleor", "https://github.com/saleor/saleor", "open", "Open GraphQL-first headless commerce in Python", "以 Python 寫成、GraphQL 優先的開源 headless 電商"),
-          ] },
-          { id: "payments", label: ["Payments", "金流"], tools: [
-            tool("Stripe", "Stripe", "https://stripe.com", "closed", "Developer-first payments API: cards, wallets, subscriptions and checkout", "開發者導向的金流 API：信用卡、電子錢包、訂閱與結帳"),
-            tool("PayPal", "PayPal", "https://www.paypal.com", "closed", "Widely trusted online wallet and checkout; also owns Braintree", "廣受信任的線上錢包與結帳；旗下有 Braintree"),
-            tool("Adyen", "Adyen", "https://www.adyen.com", "closed", "Global payment platform for large merchants, online and in store", "大型商家的全球金流平台，線上與實體皆可"),
-            tool("Square", "Block", "https://squareup.com", "closed", "Payments and point of sale for in-person businesses", "實體店面的收款與 POS"),
-            tool("Paddle", "Paddle", "https://www.paddle.com", "closed", "Merchant of record for software sales: it is the legal seller and handles global sales tax and compliance", "軟體銷售的 Merchant of Record：由它擔任法定賣方，處理全球稅務與合規"),
-            tool("LINE Pay", "LY Corporation", "https://pay.line.me", "closed", "LINE's mobile wallet, widely used in Taiwan", "LINE 的行動支付，台灣普及"),
-            tool("ECPay", "ECPay", "https://www.ecpay.com.tw", "closed", "Taiwan's most common payment gateway for cards, ATM transfers and convenience-store payments, plus e-invoices and logistics", "綠界科技：台灣最常見的金流，支援信用卡、ATM 轉帳與超商代碼，並整合電子發票與物流"),
-            tool("NewebPay", "NewebPay", "https://www.newebpay.com", "closed", "Taiwanese payment gateway for cards, transfers and convenience-store payments", "藍新金流：台灣的金流，支援信用卡、轉帳與超商代碼"),
-            tool("TapPay", "Cherri Tech", "https://www.tappaysdk.com", "closed", "Taiwanese payment SDK that combines cards, Apple Pay, Google Pay, LINE Pay and JKOPay", "台灣的支付 SDK，整合信用卡、Apple Pay、Google Pay、LINE Pay、街口"),
-            tool("Antom", "Ant International", "https://www.antom.com", "closed", "Ant International's merchant payments for global cards and Asian wallets", "螞蟻國際的商家收款，支援全球信用卡與亞洲錢包"),
-          ] },
-      ] },
-      { id: "lowcode", label: ["Low-code and no-code", "低程式碼與無程式碼"], parts: [
-          { id: "internal", label: ["Internal tools", "內部工具"], tools: [
-            aiNative(tool("Retool", "Retool", "https://retool.com", "closed", "Builds internal tools on databases and APIs; since 2026 centered on building apps and agents with AI, with MCP support", "在資料庫與 API 上打造內部工具；2026 年起以 AI 建置應用與代理為主，支援 MCP")),
-            tool("Appsmith", "Appsmith", "https://github.com/appsmithorg/appsmith", "open", "Open alternative to Retool that you can self-host", "可自架的開源 Retool 替代品"),
-          ] },
-          { id: "apps", label: ["Apps and websites", "應用與網站"], tools: [
-            tool("Webflow", "Webflow", "https://webflow.com", "closed", "Visual website builder that produces clean HTML and CSS, with a CMS", "視覺化網站建置，產出乾淨的 HTML 與 CSS，內建 CMS"),
-            tool("Framer", "Framer", "https://www.framer.com", "closed", "Design-to-website builder with AI page generation", "從設計直接產出網站，附 AI 頁面生成"),
-            tool("Wix", "Wix", "https://www.wix.com", "closed", "Drag-and-drop website builder with hosting and an AI site generator", "拖拉式網站建置與託管，附 AI 建站"),
-            tool("Squarespace", "Squarespace", "https://www.squarespace.com", "closed", "Designer templates for small business websites and stores", "設計感強的範本，適合小型企業網站與商店"),
-            tool("Bubble", "Bubble", "https://bubble.io", "closed", "No-code web apps with database, logic and user accounts", "無程式碼建立含資料庫、邏輯與會員的網頁應用"),
-            tool("Microsoft Power Apps", "Microsoft", "https://www.microsoft.com/en-us/power-platform/products/power-apps", "closed", "Low-code business apps on Microsoft 365 and Dataverse", "建立在 Microsoft 365 與 Dataverse 上的低程式碼企業應用"),
-            tool("OutSystems", "OutSystems", "https://www.outsystems.com", "closed", "Enterprise low-code platform for full applications", "打造完整應用的企業級低程式碼平台"),
-            tool("Mendix", "Siemens", "https://www.mendix.com", "closed", "Enterprise low-code platform owned by Siemens", "西門子旗下的企業級低程式碼平台"),
-            tool("AppSheet", "Google", "https://about.appsheet.com", "closed", "Google's no-code apps built from spreadsheets and databases", "Google 的無程式碼應用，從試算表與資料庫產生"),
-            tool("Glide", "Glide", "https://www.glideapps.com", "closed", "Turns spreadsheets into mobile-friendly apps", "把試算表變成適合手機的應用"),
-          ] },
-          { id: "automation", label: ["Data and automation", "資料與自動化"], tools: [
-            tool("Airtable", "Airtable", "https://www.airtable.com", "closed", "Spreadsheet-like database with views, forms and automations", "像試算表的資料庫，有多種檢視、表單與自動化"),
-            tool("Zapier", "Zapier", "https://zapier.com", "closed", "Connects thousands of SaaS apps with trigger-action automations", "以觸發與動作串接數千種 SaaS"),
-            tool("Make", "Make", "https://www.make.com", "closed", "Visual automation scenarios across apps, formerly Integromat", "以視覺化流程串接各種應用，前身為 Integromat"),
-            aiNative(tool("n8n", "n8n", "https://github.com/n8n-io/n8n", "partial", "Self-hostable workflow automation with AI nodes; Sustainable Use License", "可自架的流程自動化，附 AI 節點；採 Sustainable Use License")),
-            tool("Microsoft Power Automate", "Microsoft", "https://www.microsoft.com/en-us/power-platform/products/power-automate", "closed", "Microsoft's workflow automation across Microsoft 365 and hundreds of connectors", "微軟的流程自動化，串接 Microsoft 365 與數百種連接器"),
-            aiReplaceable(tool("IFTTT", "IFTTT", "https://ifttt.com", "closed", "Consumer if-this-then-that automations between apps and devices", "消費者用的「若這樣就那樣」自動化，串接 App 與裝置")),
-          ] },
-          { id: "ai-builders", label: ["AI app builders", "AI 應用生成"], note: ["Visual agent and workflow builders are covered in AI Agents.", "視覺化代理與工作流程平台統一收錄於 AI 代理頁。"], tools: [
-            aiNative(tool("Lovable", "Lovable", "https://lovable.dev", "closed", "Builds full-stack web apps from a chat prompt, with Supabase for data", "以對話產生全端網頁應用，資料用 Supabase")),
-            aiNative(tool("Bolt.new", "StackBlitz", "https://bolt.new", "closed", "Generates and runs full-stack apps in the browser from a prompt", "以提示詞在瀏覽器中產生並執行全端應用")),
-            aiNative(tool("v0", "Vercel", "https://v0.app", "closed", "Vercel's AI builder for React and Next.js apps", "Vercel 的 AI 生成工具，產出 React 與 Next.js 應用")),
-            aiNative(tool("Replit", "Replit", "https://replit.com", "closed", "Cloud IDE whose agent builds and deploys full apps from a prompt", "雲端 IDE，代理可依提示詞打造並部署完整應用")),
-          ] },
+      { id: "automation", label: ["Data and automation", "資料與自動化"], tools: [
+        tool("Airtable", "Airtable", "https://www.airtable.com", "closed", "Spreadsheet-like database with views, forms and automations", "像試算表的資料庫，有多種檢視、表單與自動化"),
+        tool("Zapier", "Zapier", "https://zapier.com", "closed", "Connects thousands of SaaS apps with trigger-action automations", "以觸發與動作串接數千種 SaaS"),
+        tool("Make", "Make", "https://www.make.com", "closed", "Visual automation scenarios across apps, formerly Integromat", "以視覺化流程串接各種應用，前身為 Integromat"),
+        aiNative(tool("n8n", "n8n", "https://github.com/n8n-io/n8n", "partial", "Self-hostable workflow automation with AI nodes; Sustainable Use License", "可自架的流程自動化，附 AI 節點；採 Sustainable Use License")),
+        tool("Microsoft Power Automate", "Microsoft", "https://www.microsoft.com/en-us/power-platform/products/power-automate", "closed", "Microsoft's workflow automation across Microsoft 365 and hundreds of connectors", "微軟的流程自動化，串接 Microsoft 365 與數百種連接器"),
+        aiReplaceable(tool("IFTTT", "IFTTT", "https://ifttt.com", "closed", "Consumer if-this-then-that automations between apps and devices", "消費者用的「若這樣就那樣」自動化，串接 App 與裝置")),
       ] },
       { id: "iot", label: ["IoT and AIoT", "IoT 與 AIoT"], parts: [
           { id: "iot-platforms", label: ["Device platforms and messaging", "裝置平台與訊息"], tools: [
@@ -2362,10 +2450,6 @@ export const MORE_PAGE: RefPage = {
             tool("ThingsBoard", "ThingsBoard", "https://github.com/thingsboard/thingsboard", "open", "Open IoT platform for device management, rules and dashboards", "開源 IoT 平台，含裝置管理、規則與儀表板"),
             tool("Home Assistant", "Open Home Foundation", "https://github.com/home-assistant/core", "open", "Open-source home automation hub with thousands of device integrations", "開源智慧家庭中樞，整合數千種裝置"),
             tool("AWS IoT Greengrass", "Amazon", "https://aws.amazon.com/greengrass/", "closed", "Runs functions, containers and ML models on edge devices, managed from AWS", "在邊緣裝置上執行函式、容器與 ML 模型，由 AWS 集中管理"),
-          ] },
-          { id: "timeseries", label: ["Time-series data", "時序資料"], tools: [
-            tool("InfluxDB", "InfluxData", "https://github.com/influxdata/influxdb", "open", "Time-series database for sensor and metric data", "感測器與指標資料的時序資料庫"),
-            tool("TimescaleDB", "Timescale", "https://github.com/timescale/timescaledb", "partial", "Time-series extension for PostgreSQL", "PostgreSQL 的時序資料擴充"),
           ] },
           { id: "edge-ai", label: ["Edge AI runtimes and hardware", "邊緣 AI 執行與硬體"], tools: [
             tool("NVIDIA Jetson", "NVIDIA", "https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/", "closed", "Embedded GPU modules for robots, cameras and edge AI", "用於機器人、攝影機與邊緣 AI 的嵌入式 GPU 模組"),
@@ -2398,4 +2482,4 @@ export const MORE_PAGE: RefPage = {
   ],
 }
 
-export const REF_PAGES: Readonly<Record<RefPageId, RefPage>> = { agents: AGENTS_PAGE, devops: DEVOPS_PAGE, security: SECURITY_PAGE, engineering: ENGINEERING_PAGE, more: MORE_PAGE }
+export const REF_PAGES: Readonly<Record<RefPageId, RefPage>> = { agents: AGENTS_PAGE, devops: DEVOPS_PAGE, security: SECURITY_PAGE, engineering: ENGINEERING_PAGE, management: MANAGEMENT_PAGE, more: MORE_PAGE }
