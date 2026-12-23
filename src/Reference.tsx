@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type MouseEvent, type RefObject } from "react"
 import type { Text, ToolRow } from "./guidance-data"
 import type { Translate } from "./language"
-import { REF_PAGES, groupTools, type ComparisonItem, type RefPageId, type RefSection, type TermGroup, type ToolGroup } from "./reference-data"
+import { REF_PAGES, groupTools, type ComparisonDiagram, type ComparisonItem, type RefPageId, type RefSection, type TermGroup, type ToolGroup } from "./reference-data"
 import "./reference.css"
 
 // Jump within the page without touching the URL: a #hash change fires popstate, which the app
@@ -127,10 +127,51 @@ function countRows(section: RefSection) {
   return section.groups.reduce((sum, group) => sum + group.rows.length, 0)
 }
 
+// Two cards side by side, each read top-down: rows of boxes, with arrows where work flows to the next row.
+function Diagram({ say, diagram }: { say: (text: Text) => string; diagram: ComparisonDiagram }) {
+  return (
+    <figure className="ref-comp-figure">
+      <figcaption>
+        <strong>{say(diagram.title)}</strong>
+        <span>{say(diagram.caption)}</span>
+      </figcaption>
+      <div className="ref-dia">
+        {diagram.sides.map((side) => (
+          <div key={side.name} className={`ref-dia-side tone-${side.tone}`}>
+            <div className="ref-dia-head">
+              <strong>{side.name}</strong>
+              <span>{say(side.tag)}</span>
+            </div>
+            <ol className="ref-dia-stages">
+              {side.stages.map((stage, index) => (
+                <li key={index}>
+                  {stage.flow ? <span className="ref-dia-arrow" aria-hidden="true">↓</span> : null}
+                  <div className={stage.label ? "ref-dia-group" : undefined}>
+                    {stage.label ? <strong className="ref-dia-label">{say(stage.label)}</strong> : null}
+                    <ul className={stage.lead ? "ref-dia-boxes lead" : "ref-dia-boxes"}>
+                      {stage.boxes.map((box) => (
+                        <li key={box.name[0]} className={box.outline}>
+                          {box.note ? <strong>{say(box.name)}{box.beta ? <span className="ref-dia-beta">beta</span> : null}</strong> : say(box.name)}
+                          {box.note ? <span>{say(box.note)}</span> : null}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            {side.takeaway ? <p className="ref-dia-takeaway">{say(side.takeaway)}</p> : null}
+          </div>
+        ))}
+      </div>
+      {diagram.checked ? <p className="ref-dia-checked">{say(diagram.checked)}</p> : null}
+    </figure>
+  )
+}
+
 function ComparisonList({ t, id, title, note, items }: { t: Translate; id: string; title: string; note?: string; items: readonly ComparisonItem[] }) {
   const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
   const titleId = `${id}-title`
-  const base = import.meta.env.BASE_URL
   return (
     <section className="arena guidance" aria-labelledby={titleId}>
       <div className="arena-head">
@@ -162,20 +203,7 @@ function ComparisonList({ t, id, title, note, items }: { t: Translate; id: strin
             </table>
           </div>
           {item.diagrams.length > 0 ? <div className="ref-comp-diagrams">
-            {item.diagrams.map((diagram) => {
-              const src = `${base}${say(diagram.image)}`
-              return (
-                <figure key={diagram.image[0]} className="ref-comp-figure">
-                  <figcaption>
-                    <strong>{say(diagram.title)}</strong>
-                    <span>{say(diagram.caption)}</span>
-                  </figcaption>
-                  <a href={src} target="_blank" rel="noopener noreferrer" title={say(["Open full-size image (new tab)", "點開檢視原圖（開新分頁）"])}>
-                    <img src={src} alt={say(diagram.caption)} width={1344} height={756} loading="lazy" />
-                  </a>
-                </figure>
-              )
-            })}
+            {item.diagrams.map((diagram) => <Diagram key={diagram.title[0]} say={say} diagram={diagram} />)}
           </div> : null}
           <div className="ref-comp-verdict">
             <strong>{say(["Selection takeaway", "一句話選型結論"])}</strong>

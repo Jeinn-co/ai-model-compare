@@ -24,7 +24,17 @@ export type ToolPart = { id: string; label: Text; note?: Text; tools: readonly T
 export type ToolGroup = { id: string; label: Text; note?: Text } & ({ tools: readonly ToolRow[] } | { parts: readonly ToolPart[] })
 export const groupTools = (group: ToolGroup) => "parts" in group ? group.parts.flatMap((part) => part.tools) : group.tools
 export type ComparisonTableRow = { aspect: Text; left: Text; right: Text }
-export type ComparisonDiagram = { title: Text; caption: Text; image: Text }
+export type DiagramBox = { name: Text; note?: Text; beta?: true; outline?: "solid" | "dashed" }
+// One row of boxes. flow draws an arrow from the row above; lead tints the row; label frames it as a named group.
+export type DiagramStage = { boxes: readonly DiagramBox[]; flow?: true; lead?: true; label?: Text }
+export type DiagramSide = {
+  name: string
+  tag: Text
+  tone: "green" | "teal" | "indigo" | "orange" | "blue"
+  stages: readonly DiagramStage[]
+  takeaway?: Text
+}
+export type ComparisonDiagram = { title: Text; caption: Text; sides: readonly [DiagramSide, DiagramSide]; checked?: Text }
 export type ComparisonItem = {
   id: string
   title: Text
@@ -43,6 +53,9 @@ export type RefPageId = "agents" | "devops" | "security" | "engineering"
 // page opens with an unnumbered map of its sections, because they are not steps.
 export type RefPage = { id: RefPageId; rail?: { section: string }; mapLabel: Text; sections: readonly RefSection[] }
 
+const box = (en: string, zh: string, noteEn?: string, noteZh?: string, extra?: Pick<DiagramBox, "beta" | "outline">): DiagramBox =>
+  ({ name: [en, zh], ...(noteEn && noteZh ? { note: [noteEn, noteZh] as const } : {}), ...extra })
+const SUPABASE_NEON_CHECKED: Text = ["Checked 2026-12-22 against Supabase and Neon documentation", "2026-12-22 依 Supabase 與 Neon 官方文件查證"]
 const term = (name: string, url: string | undefined, en: string, zh: string): TermRow => ({ name, url, note: [en, zh] })
 const termL = (name: Text, url: string | undefined, en: string, zh: string): TermRow => ({ name: name[0], label: name, url, note: [en, zh] })
 const tool = (name: string, owner: string, url: string, openness: Openness, en: string, zh: string): ToolRow => ({ name, owner, url, openness, note: [en, zh] })
@@ -1914,7 +1927,39 @@ export const ENGINEERING_PAGE: RefPage = {
               "Similar services; the difference is the engine, maturity and how branching works.",
               "服務項目相近，差在引擎、成熟度與分支方式。",
             ],
-            image: ["diagrams/neon-vs-supabase-overview-en.jpg", "diagrams/neon-vs-supabase-overview.jpg"],
+            checked: SUPABASE_NEON_CHECKED,
+            sides: [
+              {
+                name: "Supabase", tone: "green", tag: ["Mature platform · dedicated compute", "成熟平台 · 專屬運算資源"],
+                stages: [
+                  { lead: true, boxes: [box("Postgres", "Postgres", "1 primary by default · paid read replicas · Free: pauses after 7 low-activity days · OrioleDB beta · Multigres private alpha: 3-node HA, auto failover, pooling · sharding planned", "預設一個主庫 · 付費可加唯讀副本 · 免費方案低活動量 7 天後暫停 · OrioleDB 測試中 · Multigres 私有 alpha：三節點 HA、自動容錯切換、連線池 · 分片規劃中")] },
+                  { boxes: [
+                    box("Auth", "Auth 登入", "Email, OAuth, SSO; passkeys in beta", "Email、OAuth、SSO；passkey 測試中"),
+                    box("Storage", "Storage 檔案", "S3-compatible files guarded by RLS", "相容 S3，以 RLS 控管"),
+                    box("Realtime", "Realtime 即時", "DB changes, broadcast, presence; unavailable on Multigres alpha", "資料變更、廣播、在線狀態；Multigres alpha 尚不支援"),
+                    box("Edge Functions", "Edge Functions", "Deno, short-lived, close to users", "Deno 執行，短時、靠近使用者"),
+                    box("Data API", "Data API", "REST (PostgREST) and GraphQL", "REST（PostgREST）與 GraphQL"),
+                    box("Queues & Cron", "Queues 與 Cron", "Message queues and scheduled jobs", "訊息佇列與排程工作"),
+                  ] },
+                ],
+                takeaway: ["Mature core services across regions · Docker self-hosting for core services", "各區域提供成熟核心服務 · 核心服務可用 Docker 自架"],
+              },
+              {
+                name: "Neon", tone: "teal", tag: ["Serverless backend · by Databricks", "Serverless 後端 · Databricks 旗下"],
+                stages: [
+                  { lead: true, boxes: [box("Lakebase Postgres", "Lakebase Postgres", "Compute separated from storage · scales to zero · declared in one neon.ts", "運算與儲存分離 · 閒置縮到零 · 全部在一個 neon.ts 宣告")] },
+                  { boxes: [
+                    box("Managed Better Auth", "Managed Better Auth", "Isolated users and sessions per branch", "各分支有獨立使用者與工作階段"),
+                    box("Object Storage", "Object Storage", "S3-compatible, copy-on-write", "相容 S3，copy-on-write"),
+                    box("Realtime", "Realtime 即時", "Read-only, deterministic SELECTs; joins and aggregates", "唯讀、具確定性的 SELECT，含 join 與彙總", { beta: true }),
+                    box("Functions", "Functions 函式", "Node.js 24 or Python 3.14, long-running", "Node.js 24 或 Python 3.14，長時間執行"),
+                    box("Data API", "Data API", "REST over Postgres", "以 REST 查詢 Postgres"),
+                    box("AI Gateway", "AI Gateway", "One credential for many models", "一組憑證呼叫多家模型"),
+                  ] },
+                ],
+                takeaway: ["Branchable backend · Realtime and new services in 4 AWS regions incl. Singapore", "後端可分支 · Realtime 與新服務在 4 個 AWS 區域（含新加坡）"],
+              },
+            ],
           },
           {
             title: ["Branching: new database vs copy-on-write fork", "分支：新資料庫 vs copy-on-write 分叉"],
@@ -1922,7 +1967,33 @@ export const ENGINEERING_PAGE: RefPage = {
               "A Supabase preview branch starts with schema and optional seed data, with an Include data option when PITR is enabled. Neon forks Postgres and Object Storage copy-on-write, offers schema-only database branches, and runs separate Functions and Auth environments per branch.",
               "Supabase 預覽分支從 schema 與選用的種子資料開始，啟用 PITR 後可選擇 Include data。Neon 以 copy-on-write 分叉 Postgres 與 Object Storage，也提供僅含 schema 的資料庫分支，每個分支有獨立 Functions 與 Auth 環境。",
             ],
-            image: ["diagrams/neon-vs-supabase-branching-en.jpg", "diagrams/neon-vs-supabase-branching.jpg"],
+            checked: SUPABASE_NEON_CHECKED,
+            sides: [
+              {
+                name: "Supabase", tone: "green", tag: ["Schema + optional data", "Schema＋選用資料"],
+                stages: [
+                  { lead: true, boxes: [box("Production project", "正式專案", "Postgres with real data, Auth users, Storage files", "Postgres 真實資料、Auth 使用者、Storage 檔案")] },
+                  { flow: true, boxes: [box("Preview branch", "預覽分支", "New DB: schema from migrations, optional seed.sql. No production data by default.", "全新資料庫：schema 來自 migration，可選用 seed.sql。預設不含正式資料", { outline: "dashed" })] },
+                  { boxes: [
+                    box("Works with or without Git", "可接 Git，也可不接"),
+                    box("PITR add-on: Include data copies production data", "PITR 加購：Include data 複製正式資料"),
+                    box("Files and users start empty by default", "檔案與使用者預設從空白開始"),
+                  ] },
+                ],
+              },
+              {
+                name: "Neon", tone: "teal", tag: ["Copy-on-write + separate services", "Copy-on-write＋獨立服務"],
+                stages: [
+                  { lead: true, boxes: [box("main branch", "main 分支", "Postgres data · Auth users · bucket objects · Functions", "Postgres 資料 · Auth 使用者 · bucket 檔案 · Functions")] },
+                  { flow: true, boxes: [box("preview branch", "preview 分支", "Fast copy-on-write fork of Postgres and Object Storage. Own Functions run at branch-specific URLs; own Auth environment.", "Postgres 與 Object Storage 快速 copy-on-write 分叉，各分支在自己的網址執行獨立 Functions，並有獨立 Auth 環境", { outline: "solid" })] },
+                  { boxes: [
+                    box("Schema-only DB option", "可選僅含 schema 的資料庫"),
+                    box("Reset from parent to start over", "可從上層分支重設重來"),
+                    box("Mask sensitive data before sharing", "分享前先遮蔽敏感資料"),
+                  ] },
+                ],
+              },
+            ],
           },
           {
             title: ["Deploying a Next.js app on each backend", "Next.js 應用接上兩種後端的部署方式"],
@@ -1930,7 +2001,41 @@ export const ENGINEERING_PAGE: RefPage = {
               "Where server code runs, what the browser calls, and where authorization is checked.",
               "伺服器程式、瀏覽器呼叫，以及授權在哪裡檢查。",
             ],
-            image: ["diagrams/neon-vs-supabase-deployment-en.jpg", "diagrams/neon-vs-supabase-deployment.jpg"],
+            checked: SUPABASE_NEON_CHECKED,
+            sides: [
+              {
+                name: "Supabase", tone: "green", tag: ["Browser-direct + server", "瀏覽器直連＋伺服器"],
+                stages: [
+                  { boxes: [
+                    box("Browser", "瀏覽器", "React UI and SDK calls", "React 介面與 SDK 呼叫"),
+                    box("Next.js on Vercel", "Next.js 部署在 Vercel", "Server Actions and route handlers with Drizzle", "Server Actions 與 route handler，搭配 Drizzle"),
+                  ] },
+                  { flow: true, label: ["Supabase project", "Supabase 專案"], boxes: [
+                    box("Postgres via Supavisor", "Postgres 經 Supavisor", "postgres / service_role bypass RLS; authorize in server code", "postgres / service_role 繞過 RLS，須由後端授權"),
+                    box("Data API + RLS", "Data API＋RLS", "Browser may query directly; policies decide", "瀏覽器可直接查詢，由政策把關"),
+                    box("Auth · Storage · Realtime", "Auth · Storage · Realtime", "Supabase SDK in the browser", "瀏覽器端用 Supabase SDK"),
+                    box("Edge Functions", "Edge Functions", "Webhooks and short jobs", "Webhook 與短時工作"),
+                  ] },
+                ],
+                takeaway: ["Fastest path when the browser talks to the backend directly", "瀏覽器直接對後端時，上線最快"],
+              },
+              {
+                name: "Neon", tone: "teal", tag: ["Server-first", "伺服器優先"],
+                stages: [
+                  { boxes: [
+                    box("Browser", "瀏覽器", "React UI and SDK calls", "React 介面與 SDK 呼叫"),
+                    box("Next.js on Vercel", "Next.js 部署在 Vercel", "Server Actions and route handlers with Drizzle", "Server Actions 與 route handler，搭配 Drizzle"),
+                  ] },
+                  { flow: true, label: ["Neon project · Singapore region", "Neon 專案 · 新加坡區域"], boxes: [
+                    box("Postgres via serverless driver", "Postgres 經 serverless 驅動", "Same code per branch; neondb_owner bypasses RLS, so authorize in server code", "各分支共用程式碼，neondb_owner 繞過 RLS，須由後端授權"),
+                    box("Managed Better Auth", "Managed Better Auth", "Sessions checked in your server", "在伺服器端檢查工作階段"),
+                    box("Object Storage", "Object Storage", "Any S3 SDK, signed URLs", "任何 S3 SDK，簽名網址"),
+                    box("Functions + AI Gateway", "Functions＋AI Gateway", "Long agent runs, WebSockets, SSE", "長時間代理、WebSocket、SSE"),
+                  ] },
+                ],
+                takeaway: ["Pick a backend region near users: Singapore for Taiwan", "後端區域選靠近使用者的：台灣用新加坡"],
+              },
+            ],
           },
         ],
         verdict: [
@@ -1984,7 +2089,26 @@ export const ENGINEERING_PAGE: RefPage = {
               "Pure TypeScript SQL-first translation vs declarative schema.prisma with generated client and migration tooling.",
               "純 TS 零 Codegen 直譯 SQL，對照 schema.prisma 宣告式模型與完整遷移工具鏈。",
             ],
-            image: ["diagrams/drizzle-vs-prisma-en.jpg", "diagrams/drizzle-vs-prisma.jpg"],
+            sides: [
+              {
+                name: "Drizzle ORM", tone: "green", tag: ["SQL-first lightweight", "SQL-first 輕量路線"],
+                stages: [
+                  { boxes: [box("TypeScript Schema", "TypeScript Schema", "Tables defined in pure TS", "純 TS 定義表結構")] },
+                  { flow: true, boxes: [box("Zero codegen · direct SQL translation", "零 Codegen · 直接轉譯 SQL", "~7 KB, fast cold starts", "~7 KB，極速冷啟動")] },
+                  { flow: true, boxes: [box("Edge & Serverless DBs", "Edge / Serverless DB", "Neon, Turso, Cloudflare D1, Postgres", "Neon、Turso、Cloudflare D1、Postgres")] },
+                ],
+                takeaway: ["Close to SQL · No binary engine · Ideal for Edge & Serverless", "寫法貼近 SQL · 無原生二進位依賴 · Edge 與 Serverless 首選"],
+              },
+              {
+                name: "Prisma", tone: "indigo", tag: ["Schema-first full ecosystem", "Schema-first 完整生態"],
+                stages: [
+                  { boxes: [box("schema.prisma", "schema.prisma", "Declarative data model", "宣告式模型檔")] },
+                  { flow: true, boxes: [box("Prisma Client", "Prisma Client", "Auto-generated type-safe CRUD & relations", "自動產生型別安全 CRUD 與關聯查詢")] },
+                  { flow: true, boxes: [box("Database & tooling", "資料庫與工具鏈", "Prisma Migrate, Prisma Studio, Postgres / MySQL", "Prisma Migrate、Prisma Studio、Postgres / MySQL")] },
+                ],
+                takeaway: ["Fast onboarding · Mature migrations & Studio · Great for larger teams", "上手最直覺 · 自動遷移與視覺化 Studio · 大型團隊協作首選"],
+              },
+            ],
           },
         ],
         verdict: [
@@ -2038,7 +2162,26 @@ export const ENGINEERING_PAGE: RefPage = {
               "Multi-runtime Web Standard TypeScript API vs classic Node.js HTTP servers (Express for ecosystem, Fastify for throughput).",
               "跨執行環境 Web Standards 輕量框架，對照經典 Node.js 伺服器（Express 重生態、Fastify 重吞吐）。",
             ],
-            image: ["diagrams/hono-vs-express-en.jpg", "diagrams/hono-vs-express.jpg"],
+            sides: [
+              {
+                name: "Hono", tone: "orange", tag: ["Web Standards · multi-runtime", "Web Standards · 跨環境輕量"],
+                stages: [
+                  { boxes: [box("Single TypeScript codebase", "單一 TypeScript 程式碼", "Routing, validation & end-to-end RPC types", "內建路由、驗證與 RPC 型別推導")] },
+                  { flow: true, boxes: [box("Web Standard Request / Response", "Web Standard Request / Response", "Tiny bundle, zero dependencies", "極小體積、零外部依賴")] },
+                  { flow: true, boxes: [box("Deploy anywhere", "隨處部署", "Cloudflare Workers, Bun, Deno, Node.js, Vercel Edge", "Cloudflare Workers、Bun、Deno、Node.js、Vercel Edge")] },
+                ],
+                takeaway: ["Near-zero cold starts · Edge-native & RPC · Ideal for modern APIs", "超快冷啟動 · 原生支援 Edge 與 RPC · 現代全端 API 首選"],
+              },
+              {
+                name: "Express / Fastify", tone: "blue", tag: ["Classic Node.js server", "經典 Node.js 伺服器"],
+                stages: [
+                  { boxes: [box("Node.js HTTP server", "Node.js HTTP 伺服器", "Mature middleware & plugin ecosystem", "成熟中介軟體與外掛生態")] },
+                  { flow: true, boxes: [box("Express / Fastify", "Express / Fastify", "Express: largest community; Fastify: high throughput & JSON Schema", "Express：最龐大社群與教學；Fastify：高吞吐 Schema 驗證")] },
+                  { flow: true, boxes: [box("Long-running servers", "常駐伺服器部署", "Docker, VMs, Render, Kubernetes", "Docker、VM、Render、Kubernetes")] },
+                ],
+                takeaway: ["Battle-tested ecosystem · Huge package support · Ideal for classic servers", "生態最成熟 · 相容海量舊套件 · 傳統長駐後端首選"],
+              },
+            ],
           },
         ],
         verdict: [

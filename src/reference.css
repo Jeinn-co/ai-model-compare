@@ -6,7 +6,7 @@
 
 .ref-page {
   --rail: var(--accent);
-  --nav-clearance: 150px;
+  --nav-clearance: 160px;
 }
 
 .ref-security {
@@ -39,14 +39,14 @@
 
 .ref-rail-name {
   color: var(--ink);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.35;
 }
 
 .ref-rail-count {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .ref-nav a:hover .ref-rail-name {
@@ -107,7 +107,7 @@
   border-radius: 50%;
   background: var(--paper);
   color: var(--rail);
-  font-size: 15px;
+  font-size: 16px;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   transition: background-color 140ms ease, color 140ms ease;
@@ -242,7 +242,7 @@
 
 .ref-term-list li {
   color: var(--muted);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.65;
 }
 
@@ -283,7 +283,7 @@
   border-radius: 50%;
   background: var(--paper);
   color: var(--rail);
-  font-size: 15px;
+  font-size: 16px;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
@@ -310,7 +310,7 @@
 .ref-stage-note {
   margin: 0;
   color: var(--muted);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.5;
 }
 
@@ -390,7 +390,7 @@
   margin: 6px 0 0;
   padding: 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 16px;
   list-style: none;
 }
 
@@ -445,7 +445,7 @@
 .ref-part-note {
   display: block;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 400;
   line-height: 1.45;
 }
@@ -464,7 +464,7 @@
   }
 }
 
-/* Architecture comparisons: compact table, clickable full-width diagrams, and a short verdict. */
+/* Architecture comparisons: compact table, diagrams built from the data, and a short verdict. */
 .ref-comp {
   max-width: 64rem;
 }
@@ -497,7 +497,7 @@
 .ref-comp-summary {
   margin: 0 0 18px;
   color: var(--muted);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.65;
 }
 
@@ -511,7 +511,7 @@
 .ref-comp-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14.5px;
+  font-size: 16px;
   line-height: 1.55;
 }
 
@@ -577,24 +577,172 @@
 
 .ref-comp-figure figcaption span {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.5;
 }
 
-.ref-comp-figure a {
-  display: block;
+/* Diagrams: one card per option, side by side when both fit. --tone colours the card. */
+.ref-dia {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 16px;
 }
 
-.ref-comp-figure img {
-  display: block;
-  width: 100%;
-  height: auto;
+.ref-dia-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-top: 4px solid var(--tone);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
-:root[data-theme="dark"] .ref-comp-figure img {
-  filter: brightness(0.92);
+.tone-green { --tone: #157a50; }
+.tone-teal { --tone: #0f6f78; }
+.tone-indigo { --tone: #4f46e5; }
+.tone-orange { --tone: #b45309; }
+.tone-blue { --tone: #1d4ed8; }
+
+:root[data-theme="dark"] .tone-green { --tone: #6ee7b7; }
+:root[data-theme="dark"] .tone-teal { --tone: #67e8f9; }
+:root[data-theme="dark"] .tone-indigo { --tone: #c7d2fe; }
+:root[data-theme="dark"] .tone-orange { --tone: #fdba74; }
+:root[data-theme="dark"] .tone-blue { --tone: #93c5fd; }
+
+.ref-dia-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ref-dia-head strong {
+  color: var(--tone);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.ref-dia-head span {
+  padding: 2px 12px;
+  border: 1px solid color-mix(in srgb, var(--tone) 30%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--tone) 7%, transparent);
+  color: var(--tone);
+}
+
+.ref-dia-stages,
+.ref-dia-boxes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ref-dia-stages {
+  display: grid;
+  gap: 10px;
+}
+
+.ref-dia-arrow {
+  display: block;
+  margin: -4px 0 6px;
+  color: var(--tone);
+  font-size: 22px;
+  line-height: 1;
+  text-align: center;
+}
+
+/* Boxes share a row while each keeps a readable width; a leftover box fills its row. */
+.ref-dia-boxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ref-dia-boxes li {
+  flex: 1 1 11rem;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.ref-dia-boxes li > strong {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.ref-dia-boxes li > span {
+  display: block;
+}
+
+.ref-dia-boxes.lead li {
+  border-color: color-mix(in srgb, var(--tone) 30%, transparent);
+  border-left: 4px solid var(--tone);
+  background: color-mix(in srgb, var(--tone) 7%, transparent);
+}
+
+.ref-dia-boxes li.solid {
+  border: 2px solid var(--tone);
+}
+
+.ref-dia-boxes li.dashed {
+  border: 2px dashed var(--tone);
+}
+
+.ref-dia-beta {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 0 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.ref-dia-group {
+  padding: 12px;
+  border: 2px solid color-mix(in srgb, var(--tone) 60%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--tone) 7%, transparent);
+}
+
+.ref-dia-label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--tone);
+  font-weight: 600;
+}
+
+/* Pinned to the bottom so both cards' takeaways line up. */
+.ref-dia-takeaway {
+  margin: auto 0 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--tone) 9%, transparent);
+  color: var(--tone);
+  text-align: center;
+}
+
+.ref-dia-checked {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+  text-align: center;
 }
 
 .ref-comp-verdict {
@@ -608,13 +756,13 @@
   display: block;
   margin-bottom: 6px;
   color: var(--ink);
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .ref-comp-verdict ul {
   margin: 0;
   padding-left: 18px;
   color: var(--muted);
-  font-size: 14.5px;
+  font-size: 16px;
   line-height: 1.65;
 }
