@@ -1,6 +1,6 @@
 import type { Openness, Text, ToolRow } from "./guidance-data"
 
-// Reference pages: multi-agent infrastructure (the main page), then DevOps/SRE, security and software engineering as background (updated 2026-12-22).
+// Reference pages: AI Agents (the main reference), then DevOps/SRE, security and software engineering as background (updated 2026-12-23).
 // Add open-source tools only if their repos are not archived and have commits in the last 90 days.
 // Exception: a famous tool that has been archived or abandoned may stay, marked lowUse (gray), with its successor named in the note.
 // Owners use the GitHub profile name or the organization behind the repo. For closed products, use the company.
@@ -21,7 +21,7 @@ export type TermRow = {
 export type TermGroup = { id: string; label: Text; note?: Text; source?: { label: Text; url: string }; rows: readonly TermRow[] }
 export type ToolPart = { id: string; label: Text; note?: Text; tools: readonly ToolRow[] }
 // A tool group contains either its own tools or named parts of the same stage or topic.
-export type ToolGroup = { id: string; label: Text; note?: Text } & ({ tools: readonly ToolRow[] } | { parts: readonly ToolPart[] })
+export type ToolGroup = { id: string; label: Text; note?: Text; detailed?: true } & ({ tools: readonly ToolRow[] } | { parts: readonly ToolPart[] })
 export const groupTools = (group: ToolGroup) => "parts" in group ? group.parts.flatMap((part) => part.tools) : group.tools
 export type ComparisonTableRow = { aspect: Text; left: Text; right: Text }
 export type ComparisonDiagram = { title: Text; caption: Text; image: Text }
@@ -1793,13 +1793,11 @@ export const ENGINEERING_PAGE: RefPage = {
             tool("Microsoft Power Automate", "Microsoft", "https://www.microsoft.com/en-us/power-platform/products/power-automate", "closed", "Microsoft's workflow automation across Microsoft 365 and hundreds of connectors", "微軟的流程自動化，串接 Microsoft 365 與數百種連接器"),
             aiReplaceable(tool("IFTTT", "IFTTT", "https://ifttt.com", "closed", "Consumer if-this-then-that automations between apps and devices", "消費者用的「若這樣就那樣」自動化，串接 App 與裝置")),
           ] },
-          { id: "ai-builders", label: ["AI app builders", "AI 應用生成"], tools: [
+          { id: "ai-builders", label: ["AI app builders", "AI 應用生成"], note: ["Visual agent and workflow builders are covered in AI Agents.", "視覺化代理與工作流程平台統一收錄於 AI Agents。"], tools: [
             aiNative(tool("Lovable", "Lovable", "https://lovable.dev", "closed", "Builds full-stack web apps from a chat prompt, with Supabase for data", "以對話產生全端網頁應用，資料用 Supabase")),
             aiNative(tool("Bolt.new", "StackBlitz", "https://bolt.new", "closed", "Generates and runs full-stack apps in the browser from a prompt", "以提示詞在瀏覽器中產生並執行全端應用")),
             aiNative(tool("v0", "Vercel", "https://v0.app", "closed", "Vercel's AI builder for React and Next.js apps", "Vercel 的 AI 生成工具，產出 React 與 Next.js 應用")),
             aiNative(tool("Replit", "Replit", "https://replit.com", "closed", "Cloud IDE whose agent builds and deploys full apps from a prompt", "雲端 IDE，代理可依提示詞打造並部署完整應用")),
-            aiNative(tool("Dify", "LangGenius", "https://github.com/langgenius/dify", "partial", "Open LLM app platform with visual workflows, RAG and agents; widely used in Asia", "開源 LLM 應用平台，以視覺化流程打造 RAG 與代理；亞洲很普及")),
-            aiNative(tool("Langflow", "Langflow", "https://github.com/langflow-ai/langflow", "open", "Visual builder for LLM agents and RAG flows", "以視覺化方式打造 LLM 代理與 RAG 流程")),
           ] },
       ] },
       { id: "testing", label: ["Specs and tests", "需求與測試"], parts: [
@@ -2069,7 +2067,7 @@ export const ENGINEERING_PAGE: RefPage = {
   ],
 }
 
-// The main page: infrastructure engineering for multi-agent systems. The other three reference pages are background.
+// The main reference page: AI agent development and infrastructure. The other three reference pages are background.
 export const AGENTS_PAGE: RefPage = {
   id: "agents",
   mapLabel: ["Page sections", "本頁段落"],
@@ -2079,6 +2077,12 @@ export const AGENTS_PAGE: RefPage = {
         term("Multi-agent system", "https://www.anthropic.com/engineering/multi-agent-research-system", "Several LLM agents, each with its own role, tools and context, that split one job through an orchestrator, handoffs or protocols", "多個各有角色、工具與上下文的 LLM 代理，透過主代理、交接或協定分工完成同一件工作"),
         term("Infrastructure engineering for agents", undefined, "The layer that keeps agents reliable, safe and within budget in production: execution, state, isolation, identity, communication and observability. Prompts and model choice sit above it.", "讓代理在正式環境可靠、安全、成本可控的那一層：執行、狀態、隔離、身分、通訊與觀測。提示詞與選模型在它之上。"),
         term("Distributed systems plus non-determinism", undefined, "The same problems as microservices, such as partial failure, retries, state and authorization, except each node decides its own next step and may act differently on every run", "與微服務相同的問題，如部分失效、重試、狀態與授權；差別在每個節點自己決定下一步，每次執行的行為還可能不同"),
+      ] },
+      { id: "model-access", label: ["Model access and routing", "模型介面與路由"], rows: [
+        term("Cross-model SDK", "https://ai-sdk.dev/docs/ai-sdk-core/provider-management", "A common interface for model calls, tools, streaming and usage across providers; a provider registry maps model identifiers to their corresponding adapters", "以共通介面跨供應商呼叫模型、工具、串流及統計用量；Provider Registry 將模型識別碼對應至各家的 Adapter"),
+        term("Reasoning effort", "https://ai-sdk.dev/docs/ai-sdk-core/settings", "Adjust a model's reasoning depth per request; AI SDK 7 exposes a common reasoning setting, with supported levels varying by model", "每次請求可調整模型的推理深度；AI SDK 7 提供共通 reasoning 設定，各模型支援的等級可能不同"),
+        term("Model routing", "https://platform.claude.com/docs/en/build-with-claude/prompt-caching", "Send planning to a frontier model and narrow worker steps to cheaper ones, and keep stable prompt prefixes cacheable; the main lever against multi-agent token cost", "規劃交給旗艦模型，窄範圍的子步驟交給較便宜的模型，並讓固定的提示詞前綴吃到快取；這是壓低多代理 token 成本的主要手段"),
+        term("Model fallback and retry", "https://vercel.com/docs/ai-gateway/models-and-providers/model-fallbacks", "A retry attempts the same model again; a fallback tries an ordered backup model. Applications can implement failover with their own SDK calls or delegate it to a router or gateway", "重試會再次呼叫同一模型；備援降級會依序嘗試其他模型。應用程式可自行透過 SDK 實作切換，或交由 Router、Gateway 處理"),
       ] },
       { id: "direction", label: ["Direction", "方向"], rows: [
         term("An open protocol stack", "https://aaif.io/projects", "MCP for tools, A2A between agents and Open Responses for model APIs now sit under the Linux Foundation's AAIF; AG-UI, led by CopilotKit, covers the front end", "MCP（工具）、A2A（代理之間）與 Open Responses（模型 API）已歸 Linux Foundation 的 AAIF；前端則由 CopilotKit 主導的 AG-UI 負責"),
@@ -2163,12 +2167,6 @@ export const AGENTS_PAGE: RefPage = {
         term("Budgets and loop limits", undefined, "Cap tokens, cost, steps and wall-clock time per run and per subagent; runaway loops are the usual multi-agent bill shock", "為每次執行與每個子代理設定 token、成本、步數與時間上限；失控迴圈是多代理帳單暴增的常見原因"),
         term("OWASP Top 10 for Agentic Applications", "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/", "OWASP's agent-specific risk list, such as goal hijacking, tool misuse, identity abuse, memory poisoning and cascading failures", "OWASP 的代理專屬風險清單，例如目標劫持、工具濫用、身分濫用、記憶投毒與連鎖失效"),
       ] },
-      { id: "model-access", label: ["Model access and routing", "模型介面與路由"], rows: [
-        term("Cross-model SDK", "https://ai-sdk.dev/docs/ai-sdk-core/provider-management", "A common interface for model calls, tools, streaming and usage across providers; a provider registry maps model identifiers to their corresponding adapters", "以共通介面跨供應商呼叫模型、工具、串流及統計用量；Provider Registry 將模型識別碼對應至各家的 Adapter"),
-        term("Reasoning effort", "https://ai-sdk.dev/docs/ai-sdk-core/settings", "Adjust a model's reasoning depth per request; AI SDK 7 exposes a common reasoning setting, with supported levels varying by model", "每次請求可調整模型的推理深度；AI SDK 7 提供共通 reasoning 設定，各模型支援的等級可能不同"),
-        term("Model routing", "https://platform.claude.com/docs/en/build-with-claude/prompt-caching", "Send planning to a frontier model and narrow worker steps to cheaper ones, and keep stable prompt prefixes cacheable; the main lever against multi-agent token cost", "規劃交給旗艦模型，窄範圍的子步驟交給較便宜的模型，並讓固定的提示詞前綴吃到快取；這是壓低多代理 token 成本的主要手段"),
-        term("Model fallback and retry", "https://vercel.com/docs/ai-gateway/models-and-providers/model-fallbacks", "A retry attempts the same model again; a fallback tries an ordered backup model. Applications can implement failover with their own SDK calls or delegate it to a router or gateway", "重試會再次呼叫同一模型；備援降級會依序嘗試其他模型。應用程式可自行透過 SDK 實作切換，或交由 Router、Gateway 處理"),
-      ] },
       { id: "observe", label: ["Observability and evals", "觀測與評測"], rows: [
         rising(term("OpenTelemetry GenAI agent conventions", "https://github.com/open-telemetry/semantic-conventions-genai", "Standard span names and attributes for agent invocations, tool calls and model calls, so traces read the same in any backend; still in Development status", "代理呼叫、工具呼叫與模型呼叫的標準 span 名稱與屬性，讓追蹤在任何後端都能一致解讀；仍在 Development 階段")),
         term("Trajectory evaluation", "https://developers.openai.com/api/docs/guides/agent-evals", "Grade the path an agent took, such as which tools it called, in what order and with what arguments, not just its final answer", "評估代理走過的路徑，例如呼叫了哪些工具、順序與參數，而不只看最終答案"),
@@ -2176,26 +2174,27 @@ export const AGENTS_PAGE: RefPage = {
         term("pass@k and pass^k", "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents", "pass@k is the chance at least one of k tries succeeds; pass^k is the chance all k succeed, which is what a production agent needs", "pass@k 是 k 次嘗試至少成功一次的機率；pass^k 是 k 次全部成功的機率，正式環境的代理要看的是後者"),
       ] },
     ] },
-    { kind: "tools", id: "tools", title: ["Tools", "工具"], note: ["Cross-model SDKs and agent frameworks, then the infrastructure that routes, runs, isolates, remembers, authorizes and observes agents.", "先列跨模型 SDK 與代理框架，再列負責路由、執行、隔離、記憶、授權與觀測的基礎架構。"], groups: [
-      { id: "model-sdks", label: ["Cross-model SDKs", "跨模型 SDK"], note: ["Application libraries for switching model providers while keeping model calls, tools and agent logic portable.", "應用程式端的函式庫，切換模型供應商時仍可沿用模型呼叫、工具與代理邏輯。"], parts: [
+    { kind: "tools", id: "tools", title: ["Tools", "工具"], note: ["Cross-model SDKs and agent frameworks, followed by the infrastructure that runs, isolates, remembers, authorizes and observes agents. Grouped by function rather than a usage ranking.", "先列跨模型 SDK 與代理框架，再列負責執行、隔離、記憶、授權與觀測的基礎架構。各組依功能分類，沒有同口徑使用量排名。"], groups: [
+      { id: "model-sdks", label: ["Cross-model SDKs", "跨模型 SDK"], detailed: true, note: ["SDKs selected for their common model interface and provider routing. Mastra, LangChain and Pydantic AI also support agents and local models through Ollama.", "以共通模型介面及跨供應商路由為主要選型依據的 SDK。Mastra、LangChain 與 Pydantic AI 也支援代理及透過 Ollama 接入地端模型。"], parts: [
           { id: "typescript", label: ["JavaScript / TypeScript", "JavaScript／TypeScript"], tools: [
             aiNative(tool("Vercel AI SDK", "Vercel", "https://github.com/vercel/ai", "open", "Unified provider registry, streaming, tool calling, reasoning control and agents; model fallbacks are available through AI Gateway", "統一 Provider Registry、串流、工具呼叫、推理深度與代理；可透過 AI Gateway 使用模型備援降級")),
-            aiNative(tool("Mastra", "Mastra", "https://github.com/mastra-ai/mastra", "partial", "TypeScript agent framework with direct multi-provider model routing, built-in model fallbacks, workflows, memory, evals and RAG", "TypeScript 代理框架，支援直接跨供應商模型路由、內建模型備援降級、工作流程、記憶、評測與 RAG")),
+            aiNative(tool("Mastra", "Mastra", "https://github.com/mastra-ai/mastra", "partial", "TypeScript agent framework with direct multi-provider routing, model fallbacks, workflows, memory, evals and RAG; fits Next.js or Hono. Apache 2.0 except the ee/ modules.", "TypeScript 代理框架，支援直接跨供應商路由、內建模型備援、工作流程、記憶、評測與 RAG；適合 Next.js 或 Hono。ee/ 模組以外採 Apache 2.0。")),
             aiNative(tool("TanStack AI", "TanStack", "https://github.com/TanStack/ai", "open", "Type-safe provider adapters for multiple models, tool calling, agent loops, approvals and streaming across UI frameworks", "以型別安全的 Provider Adapter 整合多模型，支援工具呼叫、代理迴圈、核准與跨前端框架串流")),
             aiNative(tool("LangChain.js", "LangChain", "https://github.com/langchain-ai/langchainjs", "open", "Standard chat model and tool interfaces across providers, with agent middleware and LangGraph orchestration", "跨供應商的聊天模型與工具介面，搭配代理 Middleware 和 LangGraph 編排")),
           ] },
           { id: "python", label: ["Python", "Python"], tools: [
-            aiNative(tool("LiteLLM SDK", "Berri AI", "https://docs.litellm.ai/docs/python_sdk", "partial", "One Python interface and OpenAI-style response for 100+ providers, with streaming, Router-based retries and model fallbacks, and cost tracking", "以同一套 Python 與 OpenAI 格式的回應整合 100+ 供應商，支援串流、Router 重試與模型備援降級、成本追蹤")),
+            aiNative(tool("LiteLLM SDK", "BerriAI", "https://docs.litellm.ai/docs/python_sdk", "partial", "One Python interface for 100+ providers, with OpenAI-style responses, streaming, Router retries and fallbacks, and cost tracking. PyPI releases 1.82.7 and 1.82.8 were backdoored in March 2026. Pin verified versions, check provenance and rotate credentials on affected hosts.", "以同一套 Python 介面及 OpenAI 格式整合 100+ 供應商，支援串流、Router 重試與模型備援、成本追蹤。2026 年 3 月 PyPI 的 1.82.7、1.82.8 遭植入後門，應鎖定已驗證版本、確認來源，受影響主機須輪替憑證。")),
             aiNative(tool("Pydantic AI", "Pydantic", "https://github.com/pydantic/pydantic-ai", "open", "Model-agnostic, type-safe Python agents with structured output, model fallback, Logfire tracing and composable harness capabilities", "跨模型、型別安全的 Python 代理，支援結構化輸出、模型備援、Logfire 追蹤與可組合的 Harness 能力")),
             aiNative(tool("LangChain (Python)", "LangChain", "https://github.com/langchain-ai/langchain", "open", "Common model and tool interfaces with customizable agent middleware; create_agent runs on LangGraph", "共通模型與工具介面、可自訂代理 Middleware；create_agent 建構於 LangGraph")),
             aiNative(tool("AI SDK for Python", "Vercel", "https://github.com/vercel-labs/ai-python", "open", "Public beta for Python 3.12+, with multi-model access, streaming, structured output and agent loops; defaults to AI Gateway, with its own release cycle", "Python 3.12+ 的公開 Beta，支援跨模型呼叫、串流、結構化輸出與代理迴圈；預設透過 AI Gateway，採獨立版本週期")),
           ] },
       ] },
-      { id: "agent-frameworks", label: ["Agent frameworks", "AI 代理框架"], tools: [
+      { id: "agent-frameworks", label: ["Agent frameworks", "AI 代理框架"], detailed: true, note: ["Frameworks and harnesses for agent execution, orchestration and state. LangGraph, LlamaIndex, CrewAI, OpenAI Agents SDK, Google ADK and Microsoft Agent Framework can use local models through Ollama (checked 2026-12-16).", "以代理執行、編排及狀態管理為核心的框架與 Harness。LangGraph、LlamaIndex、CrewAI、OpenAI Agents SDK、Google ADK 與 Microsoft Agent Framework 可透過 Ollama 接入地端模型（2026-12-16 查核）。"], tools: [
         aiNative(tool("LangGraph", "LangChain", "https://github.com/langchain-ai/langgraph", "open", "Agents as stateful graphs with checkpoints, human-in-the-loop and durable runs; the most used agent runtime", "以有狀態圖建構代理，支援檢查點、人工介入與持久執行；使用最廣的代理執行框架")),
         aiNative(tool("Deep Agents", "LangChain", "https://github.com/langchain-ai/deepagents", "open", "An opinionated harness on top of LangGraph with planning, subagents and a pluggable filesystem, in Python and TypeScript", "建在 LangGraph 上的成套代理執行框架，內建規劃、子代理與可替換的檔案系統，支援 Python 與 TypeScript")),
         aiNative(tool("Claude Agent SDK", "Anthropic", "https://code.claude.com/docs/en/agent-sdk/overview", "partial", "The harness behind Claude Code as a library: tools, subagents, skills, hooks and MCP in Python and TypeScript", "把 Claude Code 背後的執行框架做成函式庫：工具、子代理、技能、hooks 與 MCP，支援 Python 與 TypeScript")),
-        aiNative(tool("OpenAI Agents SDK", "OpenAI", "https://github.com/openai/openai-agents-js", "open", "Lightweight agents with handoffs, guardrails and tracing, in TypeScript and Python; supports other model providers through adapters", "輕量代理框架，支援交接、防護與追蹤，有 TypeScript 與 Python 版，也可透過 Adapter 接其他供應商模型")),
+        aiNative(tool("OpenAI Agents SDK (TypeScript)", "OpenAI", "https://github.com/openai/openai-agents-js", "open", "Lightweight TypeScript agents with handoffs, guardrails and tracing; supports other model providers through adapters", "輕量 TypeScript 代理框架，支援交接、防護與追蹤，也可透過 Adapter 接其他供應商模型")),
+        aiNative(tool("OpenAI Agents SDK (Python)", "OpenAI", "https://github.com/openai/openai-agents-python", "open", "Python agent SDK with tool execution, handoffs, serialized run state, human approvals and tracing; supports other model providers through adapters", "Python 代理 SDK，支援工具執行、交接、可序列化執行狀態、人工核准及追蹤，也可透過 Adapter 接其他供應商模型")),
         aiNative(tool("LlamaIndex", "LlamaIndex", "https://github.com/run-llama/llama_index", "open", "Document parsing, RAG and agent workflows", "文件解析、RAG 與代理工作流程")),
         aiNative(tool("VoltAgent", "VoltAgent", "https://github.com/VoltAgent/voltagent", "open", "TypeScript multi-agent framework with supervisors and sub-agents, memory, workflows and MCP; VoltOps adds tracing and evals, cloud or self-hosted", "TypeScript 多代理框架，有主管與子代理、記憶、工作流程與 MCP；VoltOps 提供追蹤與評測，可雲端或自架")),
         aiNative(tool("Google ADK", "Google", "https://github.com/google/adk-python", "open", "Google's Agent Development Kit for multi-agent systems, deployable to Google Cloud's Agent Platform; also works with non-Gemini models", "Google 的代理開發套件，打造多代理系統並可部署到 Google Cloud 的 Agent Platform，也能跑非 Gemini 模型")),
@@ -2207,8 +2206,11 @@ export const AGENTS_PAGE: RefPage = {
         aiNative(tool("smolagents", "Hugging Face", "https://github.com/huggingface/smolagents", "open", "Hugging Face's minimal agents that write Python code as their actions", "Hugging Face 的極簡代理，以撰寫 Python 程式碼作為行動")),
         lowUse(tool("AutoGen", "Microsoft", "https://github.com/microsoft/autogen", "open", "Microsoft's early multi-agent framework, archived; Microsoft Agent Framework replaces it", "微軟早期的多代理框架，已封存；由 Microsoft Agent Framework 接替")),
       ] },
-      { id: "agent-builders", label: ["Visual agent and workflow builders", "視覺化代理與工作流程平台"], note: ["All three builders support local models through Ollama (checked 2026-12-16).", "三套平台皆能透過 Ollama 接入地端模型（2026-12-16 查核）。"], tools: [
-        aiNative(tool("Dify", "LangGenius", "https://github.com/langgenius/dify", "partial", "Self-hosted platform for agents, RAG and workflows. Modified Apache 2.0: multi-tenant hosting needs a commercial license.", "自架代理、RAG 與工作流程平台。修改版 Apache 2.0：多租戶營運需商業授權。")),
+      { id: "coding-agent-environments", label: ["Coding agent development environments", "程式代理開發環境"], detailed: true, tools: [
+        aiNative(tool("Kepler", "GitKraken", "https://www.gitkraken.com/kepler", "closed", "GitKraken's agent development environment runs coding agents per issue; Agent Graph shows each session's steps live. Free in public preview.", "GitKraken 的代理開發環境，依 issue 派發程式代理；Agent Graph 即時顯示每個 session 的步驟。公開預覽期間免費。")),
+      ] },
+      { id: "agent-builders", label: ["Visual agent and workflow builders", "視覺化代理與工作流程平台"], detailed: true, note: ["All three builders support local models through Ollama (checked 2026-12-16).", "三套平台皆能透過 Ollama 接入地端模型（2026-12-16 查核）。"], tools: [
+        aiNative(tool("Dify", "LangGenius", "https://github.com/langgenius/dify", "partial", "Self-hosted platform for agents, RAG and workflows, widely used in Asia. Modified Apache 2.0: multi-tenant hosting needs a commercial license.", "自架代理、RAG 與工作流程平台，在亞洲廣泛使用。修改版 Apache 2.0：多租戶營運需商業授權。")),
         aiNative(tool("n8n", "n8n", "https://github.com/n8n-io/n8n", "partial", "Workflow automation with AI agent nodes. Sustainable Use License; .ee files need an enterprise license.", "工作流程自動化，內建 AI 代理節點。採 Sustainable Use License；.ee 檔案需企業授權。")),
         aiNative(tool("Langflow", "Langflow", "https://github.com/langflow-ai/langflow", "open", "Drag-and-drop builder for agents and RAG flows; part of IBM through its DataStax acquisition", "拖拉式建構代理與 RAG 流程；隨 DataStax 併入 IBM")),
       ] },
@@ -2259,7 +2261,7 @@ export const AGENTS_PAGE: RefPage = {
         aiNative(tool("Arcade", "Arcade", "https://www.arcade.dev", "partial", "Tool-calling runtime that handles each user's OAuth, so agents act in Gmail, Slack or GitHub with that user's consent; open MCP framework", "工具呼叫執行環境，處理每位使用者的 OAuth，讓代理經同意後操作 Gmail、Slack 或 GitHub；MCP 框架開源")),
         aiNative(tool("Composio", "Composio", "https://github.com/ComposioHQ/composio", "partial", "Hundreds of prebuilt app toolkits with managed per-user OAuth and token refresh; open SDK, hosted platform", "數百個預建應用工具組，代管每位使用者的 OAuth 與權杖更新；SDK 開源、平台託管")),
       ] },
-      { id: "llmobs", label: ["AI application and agent observability", "AI 應用與代理觀測"], note: ["Traces of prompts, agent steps, tool calls, tokens and cost, plus evals on live traffic", "追蹤提示詞、代理步驟、工具呼叫、token 與成本，並對線上流量做評測"], tools: [
+      { id: "llmobs", label: ["AI application and agent observability", "AI 應用與代理觀測"], detailed: true, note: ["Traces of prompts, agent steps, tool calls, tokens and cost, plus evals on live traffic", "追蹤提示詞、代理步驟、工具呼叫、token 與成本，並對線上流量做評測"], tools: [
         aiNative(tool("Langfuse", "Langfuse", "https://github.com/langfuse/langfuse", "partial", "LLM tracing, evals and prompt management. MIT core, commercial enterprise modules. ClickHouse acquired it in January 2026.", "提供 LLM 追蹤、評測與提示詞管理。核心採 MIT，企業模組採商業授權。ClickHouse 於 2026 年 1 月收購。")),
         aiNative(tool("Arize Phoenix", "Arize AI", "https://github.com/Arize-ai/phoenix", "partial", "LLM tracing and evals on OpenTelemetry. Elastic License 2.0. Dynatrace acquired Arize in October 2026.", "建立在 OpenTelemetry 上的 LLM 追蹤與評測。採 Elastic License 2.0；Dynatrace 於 2026 年 10 月收購 Arize。")),
         aiNative(tool("LangSmith", "LangChain", "https://www.langchain.com/langsmith", "closed", "LangChain's tracing, evals and monitoring for LLM apps and agents, with or without LangChain", "LangChain 的 LLM 應用與代理追蹤、評測與監控，不用 LangChain 也能接")),
@@ -2267,7 +2269,6 @@ export const AGENTS_PAGE: RefPage = {
         aiNative(tool("Helicone", "Helicone", "https://github.com/Helicone/helicone", "open", "Proxy that logs LLM calls with cost, latency and caching; one-line setup", "以代理記錄 LLM 呼叫的成本、延遲與快取，一行設定即可")),
         aiNative(tool("W&B Weave", "Weights & Biases", "https://github.com/wandb/weave", "partial", "Weights & Biases' tracing and evals for LLM apps; open SDK, hosted platform", "Weights & Biases 的 LLM 應用追蹤與評測；SDK 開源、平台託管")),
         aiNative(tool("Opik", "Comet", "https://github.com/comet-ml/opik", "open", "Open LLM tracing, evals and production monitoring from Comet", "Comet 出品的開源 LLM 追蹤、評測與正式環境監控")),
-        aiNative(tool("Kepler", "GitKraken", "https://www.gitkraken.com/kepler", "closed", "GitKraken's agent development environment runs coding agents per issue; Agent Graph shows each session's steps live. Free in public preview.", "GitKraken 的代理開發環境，依 issue 派發程式代理；Agent Graph 即時顯示每個 session 的步驟。公開預覽期間免費。")),
         aiNative(tool("MLflow", "MLflow", "https://github.com/mlflow/mlflow", "open", "Tracing, evaluation, prompt registry and an AI gateway for agents, beside classic ML tracking", "除了傳統 ML 實驗追蹤，也涵蓋代理的追蹤、評測、prompt 管理與 AI Gateway")),
         aiNative(tool("Promptfoo", "Promptfoo", "https://github.com/promptfoo/promptfoo", "open", "Evals and red teaming for prompts, agents and RAG; OpenAI announced its acquisition in March 2026 and keeps it open source", "針對 prompt、代理與 RAG 的評測與紅隊測試；OpenAI 於 2026 年 3 月宣布收購並維持開源")),
       ] },

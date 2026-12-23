@@ -47,7 +47,7 @@ const VIEW_INTRO = { agents: "view_agents_intro", devops: "view_devops_intro", s
 const VIEW_TITLE: Record<View, string> = {
   compare: "AI Model Compare — Score vs. Cost",
   timeline: "AI Model Compare — Release trends",
-  agents: "AI Model Compare — Multi-agent infrastructure",
+  agents: "AI Model Compare — AI Agents",
   devops: "AI Model Compare — DevOps / SRE",
   security: "AI Model Compare — Security",
   engineering: "AI Model Compare — Software engineering",

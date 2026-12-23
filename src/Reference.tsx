@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState, type MouseEvent, type RefObject } from "react"
 import { AI_GATEWAY_GROUPS, HARNESS_GROUPS, RESIDENT_AGENTS, type Text, type ToolRow } from "./guidance-data"
-import { AgentEcosystemSections } from "./Guidance"
+import { AgentEcosystemSections, ToolDetailsTable } from "./Guidance"
 import type { Translate } from "./language"
 import { REF_PAGES, groupTools, type ComparisonItem, type RefPageId, type RefSection, type TermGroup, type ToolGroup } from "./reference-data"
 import "./reference.css"
@@ -45,12 +45,27 @@ function useCurrentStop(stops: readonly Stop[], nav: RefObject<HTMLElement | nul
       setCurrent(found)
     }
     const schedule = () => { if (!frame) frame = requestAnimationFrame(measure) }
+    const bar = nav.current
+    const page = bar?.parentElement
+    const updateClearance = () => {
+      if (!bar || !page) return
+      if (getComputedStyle(bar).position === "sticky" && bar.offsetHeight > 0) {
+        page.style.setProperty("--nav-clearance", `${bar.offsetHeight + 12}px`)
+      } else {
+        page.style.removeProperty("--nav-clearance")
+      }
+      schedule()
+    }
+    const resize = new ResizeObserver(updateClearance)
+    if (bar) resize.observe(bar)
     window.addEventListener("scroll", schedule, { passive: true })
-    window.addEventListener("resize", schedule)
-    schedule()
+    window.addEventListener("resize", updateClearance)
+    updateClearance()
     return () => {
+      resize.disconnect()
+      page?.style.removeProperty("--nav-clearance")
       window.removeEventListener("scroll", schedule)
-      window.removeEventListener("resize", schedule)
+      window.removeEventListener("resize", updateClearance)
       if (frame) cancelAnimationFrame(frame)
     }
   }, [stops, nav])
@@ -75,9 +90,9 @@ export default function ReferencePage({ t, pageId }: { t: Translate; pageId: Ref
     }
     if (pageId === "agents" && section.id === "tools") {
       stops.push(
-        { target: "gateway-title", label: t("ai_gateways"), count: t("ref_item_count", { count: AI_GATEWAY_GROUPS.reduce((sum, group) => sum + group.gateways.length, 0) }), numbered: false },
-        { target: "harness-title", label: t("harnesses"), count: t("ref_item_count", { count: HARNESS_GROUPS.reduce((sum, group) => sum + group.harnesses.length, 0) }), numbered: false },
-        { target: "resident-title", label: t("resident_agents"), count: t("ref_item_count", { count: RESIDENT_AGENTS.length }), numbered: false },
+        { target: "gateway-title", label: say(["Gateways", "閘道"]), count: t("ref_item_count", { count: AI_GATEWAY_GROUPS.reduce((sum, group) => sum + group.gateways.length, 0) }), numbered: false },
+        { target: "harness-title", label: say(["Coding harnesses", "程式代理"]), count: t("ref_item_count", { count: HARNESS_GROUPS.reduce((sum, group) => sum + group.harnesses.length, 0) }), numbered: false },
+        { target: "resident-title", label: say(["Assistants", "常駐助理"]), count: t("ref_item_count", { count: RESIDENT_AGENTS.length }), numbered: false },
       )
     }
   }
@@ -275,10 +290,10 @@ const rank = (item: Momentum) =>
 function ToolList({ t, id, title, note, groups, numbered }: { t: Translate; id: string; title: string; note?: string; groups: readonly ToolGroup[]; numbered: boolean }) {
   const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
   const titleId = `${id}-title`
+  const sortedTools = (tools: readonly ToolRow[]) => [...tools].sort((a, b) => rank(a) - rank(b))
   const names = (tools: readonly ToolRow[]) => (
     <p className="ref-tools">
-      {/* The sort is stable, so each set keeps its order. */}
-      {[...tools].sort((a, b) => rank(a) - rank(b)).map((tool, index) => (
+      {sortedTools(tools).map((tool, index) => (
         <Fragment key={tool.name}>
           {index > 0 ? say([", ", "、"]) : null}
           <a href={tool.url} target="_blank" rel="noopener noreferrer" className={markClass(tool)}
@@ -286,6 +301,18 @@ function ToolList({ t, id, title, note, groups, numbered }: { t: Translate; id: 
         </Fragment>
       ))}
     </p>
+  )
+  const details = (group: ToolGroup) => (
+    <ToolDetailsTable t={t} id={`${id}-${group.id}`} nameHeader={t("tool_name")}
+      groups={"parts" in group ? group.parts.map((part) => ({
+        id: part.id,
+        label: part.note ? `${say(part.label)} · ${say(part.note)}` : say(part.label),
+        tools: sortedTools(part.tools),
+      })) : [{ id: "details", tools: sortedTools(group.tools) }]}
+      markTool={markClass} titleTool={(row) => {
+        const title = markTitle(row)
+        return title ? say(title) : undefined
+      }} />
   )
   return (
     <section className="arena guidance" aria-labelledby={titleId}>
@@ -300,7 +327,7 @@ function ToolList({ t, id, title, note, groups, numbered }: { t: Translate; id: 
           <li key={group.id} id={`${id}-${group.id}`} className="ref-stage">
             <h3>{say(group.label)}</h3>
             {group.note ? <p className="ref-stage-note">{say(group.note)}</p> : null}
-            {"parts" in group ? (
+            {group.detailed ? details(group) : "parts" in group ? (
               <dl className="ref-parts">
                 {group.parts.map((part) => (
                   <div key={part.id} className="ref-part">
