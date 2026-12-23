@@ -1,6 +1,10 @@
 /* Two menu levels: groups as tabs, then the pages of the open group. */
 :root {
-  --menu-bg: color-mix(in srgb, var(--accent) 5%, var(--paper));
+  --menu-bg: #faf7f2;
+}
+
+:root[data-theme="dark"] {
+  --menu-bg: #3b3e46;
 }
 
 /* The tint runs the full width of the window: a wide shadow, clipped to the height of the menu. */
@@ -28,7 +32,7 @@
   border-radius: 4px 4px 0 0;
   color: var(--muted);
   font-size: 17px;
-  font-weight: 500;
+  font-weight: 400;
   text-decoration: none;
   white-space: nowrap;
   touch-action: manipulation;
@@ -43,7 +47,7 @@
 .view-tab.on {
   border-bottom-color: var(--accent);
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 400;
 }
 
 .view-tab:focus-visible {
@@ -55,7 +59,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 12px;
+  margin: 12px 0 0 16px;
 }
 
 .view-page {
@@ -74,7 +78,7 @@
 .view-page.on {
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 400;
 }
 
 .view-page:focus-visible {
@@ -313,6 +317,10 @@
 .search-results p strong {
   color: var(--ink);
   font-size: 16px;
+}
+
+.search-results strong {
+  font-weight: 400;
 }
 
 .search-results .search-yes strong {

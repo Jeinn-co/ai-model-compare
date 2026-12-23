@@ -2,7 +2,7 @@
   --paper: #f8fafc;
   --surface: #ffffff;
   --ink: #333333;
-  --muted: #475569;
+  --muted: #5e6c80;
   --line: #e2e8f0;
   --line-strong: #cbd5e1;
   --sheet: #f1f5f9;
@@ -1491,7 +1491,7 @@ h2 {
   padding: 1px 8px;
   border-radius: 999px;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 400;
   white-space: nowrap;
   color: var(--brand);
   background: color-mix(in srgb, var(--brand) 12%, transparent);

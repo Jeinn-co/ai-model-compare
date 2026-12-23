@@ -237,7 +237,6 @@
   "view_management_intro": "How teams plan and deliver work: agile methods, team practices, tracking, planning, roadmap and collaboration tools, and common certifications. Entries link to official or reference documentation.",
   "view_more_intro": "Knowledge used across fields or without a page of its own: LLM applications, IoT, design, mobile and desktop, classic books and cross-domain tools. Entries link to official or reference documentation.",
   "ref_pending": "More to come",
-  "ref_item_count": "{{count}} items",
   "search_label": "Search every page",
   "search_placeholder": "Is it covered? Search every page…",
   "search_included": "“{{query}}” is covered",
@@ -256,12 +255,10 @@
   "ref_trend_declining": "Declining",
   "ref_trend_past": "Past peak",
   "ref_color_key": "Color key",
-  "ref_result_count": "{{shown}} of {{total}} items",
   "ref_trend_scope": "Trend applies to terms and tools.",
   "ref_clear": "Clear filters",
   "ref_no_results": "No matching items. Clear the filter to see everything.",
   "ref_show_details": "Show descriptions",
   "ref_hide_details": "Hide descriptions",
-  "ref_item_count_one": "{{count}} item",
   "scroll_to_top": "Back to top"
 }

@@ -2,7 +2,7 @@ import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, typ
 import { type Text, type ToolRow } from "./guidance-data"
 import { AgentEcosystemSections, ToolDetailsTable } from "./Guidance"
 import type { Translate } from "./language"
-import { REF_PAGES, groupTools, type ComparisonDiagram, type ComparisonItem, type RefPage, type RefPageId, type RefSection, type TermGroup, type ToolGroup } from "./reference-data"
+import { REF_PAGES, type ComparisonDiagram, type ComparisonItem, type RefPage, type RefPageId, type RefSection, type TermGroup, type ToolGroup } from "./reference-data"
 import { AGENT_ECOSYSTEM, NO_ECOSYSTEM, filterSections, trendOf, trendRank, TRENDS, type AgentEcosystem, type Trend } from "./reference-filter"
 import "./reference.css"
 
@@ -23,7 +23,7 @@ function jump(event: MouseEvent<HTMLAnchorElement>, pick: (id: string) => void) 
 // One line inside a chapter of the side menu. A section with several groups is a heading, and its groups are nested under it.
 type Entry = { target: string; label: string; nested?: boolean; number?: number }
 // A chapter is a heading in the side menu, which breaks the page down.
-type Chapter = { target: string; label: string; count: number; entries: Entry[] }
+type Chapter = { target: string; label: string; entries: Entry[] }
 
 // The anchor the reader is at: the last one whose top has passed the top of the window.
 // Takes the ids as one string so the scroll listener is not re-attached on every render.
@@ -84,13 +84,12 @@ function buildChapters(page: RefPage, sections: readonly RefSection[], ecosystem
     const id = `${page.id}-${section.id}`
     const title = `${id}-title`
     if (section.chapter || chapters.length === 0) {
-      chapters.push({ target: "", label: say(section.chapter ?? section.title), count: 0, entries: [] })
+      chapters.push({ target: "", label: say(section.chapter ?? section.title), entries: [] })
     }
     const chapter = chapters[chapters.length - 1]
     const visible = sections.find((item) => item.id === section.id)
     if (visible) {
       chapter.target ||= title
-      chapter.count += countRows(visible)
       const visibleIds = new Set((visible.kind === "comparisons" ? visible.items : visible.groups).map((item) => item.id))
       const groups: Entry[] = section.kind === "comparisons"
         ? section.items.filter((item) => visibleIds.has(item.id)).map((item) => ({ target: `${id}-${item.id}`, label: say(item.title) }))
@@ -106,7 +105,7 @@ function buildChapters(page: RefPage, sections: readonly RefSection[], ecosystem
       if (ecosystem.gateways.length) entries.push({ target: "gateway-title", label: say(["Gateways", "閘道"]) }, ...ecosystem.gateways.map((group) => ({ target: `gateway-${group.id}`, label: t(group.id === "hosted" ? "gateway_hosted" : "gateway_selfhosted"), nested: true })))
       if (ecosystem.harnesses.length) entries.push({ target: "harness-title", label: say(["Coding harnesses", "程式代理"]) }, ...ecosystem.harnesses.map((group) => ({ target: `harness-${group.id}`, label: t(`harness_group_${group.id}`), nested: true })))
       if (ecosystem.residents.length) entries.push({ target: "resident-title", label: say(["Assistants", "常駐助理"]) })
-      if (entries.length) chapters.push({ target: entries[0].target, label: say(["Gateways and agent products", "閘道與代理產品"]), count: ecosystem.gateways.reduce((sum, group) => sum + group.gateways.length, 0) + ecosystem.harnesses.reduce((sum, group) => sum + group.harnesses.length, 0) + ecosystem.residents.length, entries })
+      if (entries.length) chapters.push({ target: entries[0].target, label: say(["Gateways and agent products", "閘道與代理產品"]), entries })
     }
   })
   return chapters.filter((chapter) => chapter.target)
@@ -122,8 +121,6 @@ export default function ReferencePage({ t, pageId, target }: { t: Translate; pag
   const sections = useMemo(() => trend ? filterSections(page.sections, trend) : page.sections, [page, trend])
   const ecosystem = trend ? NO_ECOSYSTEM : AGENT_ECOSYSTEM
   const chapters = useMemo(() => buildChapters(page, sections, ecosystem, t), [page, sections, ecosystem, t])
-  const total = useMemo(() => buildChapters(page, page.sections, AGENT_ECOSYSTEM, t).reduce((sum, chapter) => sum + chapter.count, 0), [page, t])
-  const shown = chapters.reduce((sum, chapter) => sum + chapter.count, 0)
   const nav = useRef<HTMLElement>(null)
   const content = useRef<HTMLDivElement>(null)
   const targets = [...new Set(chapters.flatMap((chapter) => [chapter.target, ...chapter.entries.map((entry) => entry.target)]))]
@@ -135,7 +132,7 @@ export default function ReferencePage({ t, pageId, target }: { t: Translate; pag
       <SideMenu nav={nav} chapters={chapters} active={active} current={current} pick={pick} label={say(page.mapLabel)} />
 
       <div ref={content} className="ref-content">
-        <TrendFilter t={t} trend={trend} setTrend={setTrend} shown={shown} total={total} />
+        <TrendFilter t={t} trend={trend} setTrend={setTrend} />
         {!active && <p className="ref-empty">{t("ref_no_results")}</p>}
         {page.sections.map((original) => {
           const section = sections.find((item) => item.id === original.id)
@@ -196,7 +193,6 @@ function SideMenu({ nav, chapters, active, current, pick, label }: {
             <a href={`#${chapter.target}`} onClick={go}
               aria-current={chapter !== active ? undefined : entry ? "true" : "location"}>
               {chapter.label}
-              {chapter.count > 0 ? <span className="ref-side-count">{chapter.count}</span> : null}
             </a>
             {chapter.entries.length > 1 || (chapter.entries.length === 1 && chapter.entries[0].target !== chapter.target) ? (
               <ol>
@@ -214,12 +210,6 @@ function SideMenu({ nav, chapters, active, current, pick, label }: {
       </ol>
     </nav>
   )
-}
-
-function countRows(section: RefSection) {
-  if (section.kind === "tools") return section.groups.reduce((sum, group) => sum + groupTools(group).length, 0)
-  if (section.kind === "comparisons") return section.items.length
-  return section.groups.reduce((sum, group) => sum + group.rows.length, 0)
 }
 
 // Two cards side by side, each read top-down: rows of boxes, with arrows where work flows to the next row.
@@ -328,7 +318,7 @@ function TermList({ t, id, title, note, groups, grouped }: { t: Translate; id: s
         const rows = !group.ordered ? [...group.rows].sort((a, b) => trendRank(a) - trendRank(b)) : group.rows
         return (
           <div key={group.id} id={`${id}-${group.id}`} className="ref-term-group">
-            {grouped ? <h3>{say(group.label)} <span className="ref-count">{group.rows.length || null}</span></h3> : null}
+            {grouped ? <h3>{say(group.label)}</h3> : null}
             {group.note ? <p className="ref-stage-note">{say(group.note)}</p> : null}
             {rows.length > 0 ? <ul className="ref-term-list">
               {rows.map((row) => (
@@ -367,8 +357,8 @@ const TREND_LABEL = {
   "ai-replaceable": "ref_trend_declining", "low-use": "ref_trend_past",
 } as const
 
-function TrendFilter({ t, trend, setTrend, shown, total }: {
-  t: Translate; trend: Trend | null; setTrend: (value: Trend | null) => void; shown: number; total: number
+function TrendFilter({ t, trend, setTrend }: {
+  t: Translate; trend: Trend | null; setTrend: (value: Trend | null) => void
 }) {
   const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
   const all = useRef<HTMLButtonElement>(null)
@@ -383,17 +373,16 @@ function TrendFilter({ t, trend, setTrend, shown, total }: {
             </button>
           ))}
         </div>
-      </div>
-      <div className="ref-result-line">
-        <span role="status">{trend ? t("ref_result_count", { shown, total }) : t("ref_item_count", { count: total })}</span>
-        {trend && <span>{t("ref_trend_scope")}</span>}
-        {trend && <button type="button" className="ref-clear" onClick={() => { setTrend(null); all.current?.focus() }}>{t("ref_clear")}</button>}
         <details className="ref-color-key">
           <summary>{t("ref_color_key")}</summary>
           <ul className="ref-legend">
             {LEGEND.map(([key, color, meaning]) => <li key={key}><span className={`ref-mark ${key}`}><span className="ref-signal" aria-hidden="true" />{say(color)}</span>{say([": ", "："])}{say(meaning)}</li>)}
           </ul>
         </details>
+      </div>
+      <div className={trend ? "ref-result-line" : undefined}>
+        <span role="status">{trend ? t("ref_trend_scope") : null}</span>
+        {trend && <button type="button" className="ref-clear" onClick={() => { setTrend(null); all.current?.focus() }}>{t("ref_clear")}</button>}
       </div>
     </div>
   )
@@ -428,7 +417,7 @@ function ToolStage({ t, id, group, number }: { t: Translate; id: string; group: 
   return (
     <li id={id} className="ref-stage">
       <div className="ref-stage-head">
-        <h3>{number !== undefined && <span className="ref-stage-number">{number}</span>}{say(group.label)} <span className="ref-count">{groupTools(group).length}</span></h3>
+        <h3>{number !== undefined && <span className="ref-stage-number">{number}</span>}{say(group.label)}</h3>
         {!group.detailed && <button type="button" className="ref-detail-toggle" aria-expanded={expanded} aria-controls={`${id}-rows`} onClick={() => setExpanded(!expanded)}>{expanded ? t("ref_hide_details") : t("ref_show_details")}</button>}
       </div>
       {group.note ? <p className="ref-stage-note">{say(group.note)}</p> : null}
