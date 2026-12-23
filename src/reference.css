@@ -23,11 +23,6 @@
   overflow-wrap: anywhere;
 }
 
-.ref-page :is(a, button, summary, input, [tabindex]):focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
 .ref-page h2,
 .ref-page tbody[id],
 .ref-term-group,
@@ -186,11 +181,6 @@
   background: color-mix(in srgb, var(--rail) 9%, var(--paper));
   color: var(--rail);
   font-weight: 400;
-}
-
-.ref-side-list a:focus-visible,
-.ref-side-bar:focus-visible {
-  outline-offset: -2px;
 }
 
 @media (min-width: 980px) {

@@ -158,16 +158,6 @@ export default function App() {
     applyTheme(theme)
     try { localStorage.setItem(THEME_KEY, theme) } catch { /* Storage is optional. */ }
   }, [theme])
-  useEffect(() => {
-    const onPointer = () => document.documentElement.classList.add("mouse")
-    const onKey = () => document.documentElement.classList.remove("mouse")
-    window.addEventListener("pointerdown", onPointer, true)
-    window.addEventListener("keydown", onKey, true)
-    return () => {
-      window.removeEventListener("pointerdown", onPointer, true)
-      window.removeEventListener("keydown", onKey, true)
-    }
-  }, [])
   const [source, setSource] = useState<SourceId>(initialSource)
   const [yAxis, setYAxis] = useState<YAxis>(initialYAxis)
   const [hidden, setHidden] = useState<ReadonlySet<ProviderId>>(() => new Set(loadVisibility().providers))

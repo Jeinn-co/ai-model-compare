@@ -50,11 +50,6 @@
   font-weight: 400;
 }
 
-.view-tab:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-
 .view-pages {
   display: flex;
   flex-wrap: wrap;
@@ -79,11 +74,6 @@
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   color: var(--ink);
   font-weight: 400;
-}
-
-.view-page:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
 }
 
 /* Reference navigation leaves more room for the section index and search. */
@@ -214,11 +204,6 @@
   transform: translateY(-2px);
 }
 
-.scroll-top:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
 @media (max-width: 720px) {
   .scroll-top {
     right: 16px;
@@ -266,12 +251,6 @@
 
 .search-field svg {
   flex: none;
-}
-
-.search-field:focus-within {
-  border-color: var(--accent);
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
 }
 
 .search-field input {
@@ -366,10 +345,6 @@
   background: var(--accent-soft);
 }
 
-.search-results a:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--accent);
-}
-
 .search-note {
   grid-column: 1 / -1;
   overflow: hidden;
@@ -393,9 +368,51 @@
 /* The entry a search result led to. */
 [data-found] {
   border-radius: var(--radius-sm);
-  outline: 2px solid var(--accent) !important;
-  outline-offset: 3px;
   background: var(--accent-soft);
+}
+
+/* Reference pages, wide screens: the box follows the reader into the free right end of the sticky menu.
+   The slot keeps its height, so nothing below it moves, and lets clicks through to the tabs. */
+@media (min-width: 980px) {
+  .reference-view .search-slot {
+    position: sticky;
+    z-index: 30;
+    /* Centres the 46px box in the 96px menu; DOCK_TOP in GlobalSearch.tsx is the same distance. */
+    top: 25px;
+    height: 46px;
+    margin-bottom: 16px;
+    pointer-events: none;
+  }
+
+  .reference-view .search {
+    margin: 0;
+    pointer-events: auto;
+  }
+
+  .reference-view .view-tabs {
+    padding-right: 320px;
+  }
+
+  .reference-view .docked .search {
+    width: 300px;
+    margin-left: auto;
+    transition: width 160ms ease;
+  }
+
+  .reference-view .docked .search:focus-within {
+    width: clamp(380px, 40vw, 560px);
+  }
+
+  .reference-view .docked .search-results {
+    left: auto;
+    width: 640px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reference-view .docked .search {
+    transition: none;
+  }
 }
 
 @media (max-width: 640px) {

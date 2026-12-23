@@ -5,6 +5,8 @@ import type { Entry, Result, SearchView } from "./search-index"
 
 type Index = typeof import("./search-index")
 const PER_PAGE = 5
+// Where the docked box sits below the top of the window; the same distance as .search-slot in views.css.
+const DOCK_TOP = 25
 const NOTHING: Result = { pages: [], named: 0, total: 0 }
 
 // One search box over every page. The index is loaded when the reader first goes to the box.
@@ -19,6 +21,16 @@ export default function GlobalSearch({ t, pageName, pageUrl, onPick }: {
   const box = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const inputId = useId()
+  // Docked: the reader has scrolled past the box's own place, so it moves to the right end of the menu that stays on screen.
+  const top = useRef<HTMLDivElement>(null)
+  const [docked, setDocked] = useState(false)
+  useEffect(() => {
+    if (!top.current) return
+    const observer = new IntersectionObserver(([entry]) => setDocked(!entry.isIntersecting && entry.boundingClientRect.top < DOCK_TOP),
+      { rootMargin: `-${DOCK_TOP}px 0px 0px 0px` })
+    observer.observe(top.current)
+    return () => observer.disconnect()
+  }, [])
   const { pages, named, total } = useMemo(() => index?.search(query) ?? NOTHING, [index, query])
   const showing = open && index !== null && query.trim() !== ""
 
@@ -56,43 +68,48 @@ export default function GlobalSearch({ t, pageName, pageUrl, onPick }: {
   }
 
   return (
-    <div ref={box} className="search" role="search" onKeyDown={onKeyDown}
-      onBlur={(event) => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}>
-      <div className="search-field">
-        <label htmlFor={inputId} className="search-label">{t("search_label")}</label>
-        <svg viewBox="0 0 20 20" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4 4" /></svg>
-        <input ref={input} id={inputId} type="search" autoComplete="off" value={query} placeholder={t("search_placeholder")}
-          onFocus={() => { load(); setOpen(true) }}
-          onChange={(event) => { load(); setQuery(event.target.value); setExpanded(null); setOpen(true) }} />
-      </div>
-      {showing && (
-        <div className="search-results">
-          <p role="status" className={named ? "search-yes" : undefined}>
-            <strong>{named ? t("search_included", { query: query.trim() }) : total ? t("search_mentioned", { query: query.trim() }) : t("search_none", { query: query.trim() })}</strong>
-            {named > 0 && <span>{t("search_named", { count: named })}</span>}
-            {total > named && <span>{t("search_mentions", { count: total - named })}</span>}
-          </p>
-          {pages.map(({ view, hits }) => (
-            <section key={view} aria-label={pageName(view)}>
-              <h2>{pageName(view)} <span>{hits.length}</span></h2>
-              <ul>
-                {(expanded === view ? hits : hits.slice(0, PER_PAGE)).map((entry, i) => (
-                  <li key={`${entry.anchor} ${entry.name[0]} ${i}`}>
-                    <a href={pageUrl(view)} onClick={(event) => follow(event, entry)}>
-                      <strong>{say(entry.name)}</strong>
-                      <span className="search-path">{say(entry.path)}</span>
-                      {entry.note && <span className="search-note">{say(entry.note)}</span>}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-              {hits.length > PER_PAGE && expanded !== view && (
-                <button type="button" onClick={() => setExpanded(view)}>{t("search_show_all", { count: hits.length })}</button>
-              )}
-            </section>
-          ))}
+    <>
+      <div ref={top} />
+      <div className={docked ? "search-slot docked" : "search-slot"}>
+        <div ref={box} className="search" role="search" onKeyDown={onKeyDown}
+          onBlur={(event) => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}>
+          <div className="search-field">
+            <label htmlFor={inputId} className="search-label">{t("search_label")}</label>
+            <svg viewBox="0 0 20 20" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4 4" /></svg>
+            <input ref={input} id={inputId} type="search" autoComplete="off" value={query} placeholder={t("search_placeholder")}
+              onFocus={() => { load(); setOpen(true) }}
+              onChange={(event) => { load(); setQuery(event.target.value); setExpanded(null); setOpen(true) }} />
+          </div>
+          {showing && (
+            <div className="search-results">
+              <p role="status" className={named ? "search-yes" : undefined}>
+                <strong>{named ? t("search_included", { query: query.trim() }) : total ? t("search_mentioned", { query: query.trim() }) : t("search_none", { query: query.trim() })}</strong>
+                {named > 0 && <span>{t("search_named", { count: named })}</span>}
+                {total > named && <span>{t("search_mentions", { count: total - named })}</span>}
+              </p>
+              {pages.map(({ view, hits }) => (
+                <section key={view} aria-label={pageName(view)}>
+                  <h2>{pageName(view)} <span>{hits.length}</span></h2>
+                  <ul>
+                    {(expanded === view ? hits : hits.slice(0, PER_PAGE)).map((entry, i) => (
+                      <li key={`${entry.anchor} ${entry.name[0]} ${i}`}>
+                        <a href={pageUrl(view)} onClick={(event) => follow(event, entry)}>
+                          <strong>{say(entry.name)}</strong>
+                          <span className="search-path">{say(entry.path)}</span>
+                          {entry.note && <span className="search-note">{say(entry.note)}</span>}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                  {hits.length > PER_PAGE && expanded !== view && (
+                    <button type="button" onClick={() => setExpanded(view)}>{t("search_show_all", { count: hits.length })}</button>
+                  )}
+                </section>
+              ))}
+            </div>
+          )}
         </div>
-      )}
-    </div>
+      </div>
+    </>
   )
 }
