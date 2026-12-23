@@ -351,7 +351,7 @@ export default function App() {
   const scoreLabel = source === "aa" ? t("intelligence") : t("score")
 
   return (
-    <main className="sheet">
+    <main className={view === "compare" || view === "timeline" ? "sheet" : "sheet reference-view"}>
       <header className="head">
         <p className="eyebrow">{view === "compare" ? meta.eyebrow : t(VIEW_TAB[view])}</p>
         <div className="title-row">
