@@ -233,7 +233,7 @@ function TermList({ t, id, title, note, groups }: { t: Translate; id: string; ti
         </div>
       </div>
       {groups.map((group) => {
-        const rows = colored ? [...group.rows].sort((a, b) => rank(a) - rank(b)) : group.rows
+        const rows = colored && !group.ordered ? [...group.rows].sort((a, b) => rank(a) - rank(b)) : group.rows
         return (
           <div key={group.id} id={`${id}-${group.id}`} className="ref-term-group">
             {grouped ? <h3>{say(group.label)}</h3> : null}
