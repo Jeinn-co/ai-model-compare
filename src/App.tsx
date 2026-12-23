@@ -32,7 +32,10 @@ import Guidance, { EcosystemSections } from "./Guidance"
 import { comparisonRetirement } from "./model-retirements"
 import Chart from "./Chart"
 import Legend from "./Legend"
+import GlobalSearch from "./GlobalSearch"
+import { locate } from "./locate"
 import type { RefPageId } from "./reference-data"
+import type { Entry } from "./search-index"
 import "./views.css"
 
 const Timeline = lazy(() => import("./Timeline"))
@@ -200,6 +203,14 @@ export default function App() {
     if (next === "compare") url.searchParams.delete("view")
     else url.searchParams.set("view", next)
     return `${url.pathname}${url.search}${url.hash}`
+  }
+
+  // The search result the reader opened last; a new object each time, so the same one can be opened again.
+  const [target, setTarget] = useState<{ view: View; anchor: string; name: string } | null>(null)
+  useEffect(() => target ? locate(target.anchor, target.name) : undefined, [target])
+  const openEntry = (entry: Entry) => {
+    pickView(entry.view)
+    setTarget({ view: entry.view, anchor: entry.anchor, name: entry.name[language === "zh" ? 1 : 0] })
   }
 
   const pickView = (next: View) => {
@@ -393,6 +404,8 @@ export default function App() {
         </p>
       </header>
 
+      <GlobalSearch t={t} pageName={(item) => t(VIEW_TAB[item])} pageUrl={viewUrl} onPick={openEntry} />
+
       <nav className="view-menu" aria-label={t("comparison_views")}>
         <div className="view-tabs">
           {VIEW_GROUPS.map((group) => (
@@ -425,7 +438,7 @@ export default function App() {
       {REF_VIEWS.map((id) => visitedViews.has(id) ? (
         <div key={id} hidden={view !== id}>
           <Suspense fallback={null}>
-            <ReferencePage t={t} pageId={id} />
+            <ReferencePage t={t} pageId={id} target={target?.view === id ? target : null} />
           </Suspense>
         </div>
       ) : null)}

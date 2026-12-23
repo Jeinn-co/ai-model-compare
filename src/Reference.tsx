@@ -3,7 +3,7 @@ import { type Text, type ToolRow } from "./guidance-data"
 import { AgentEcosystemSections, ToolDetailsTable } from "./Guidance"
 import type { Translate } from "./language"
 import { REF_PAGES, groupTools, type ComparisonItem, type RefPage, type RefPageId, type RefSection, type TermGroup, type ToolGroup } from "./reference-data"
-import { AGENT_ECOSYSTEM, createMatch, filterEcosystem, filterSections, trendOf, trendRank, TRENDS, type AgentEcosystem, type Trend } from "./reference-filter"
+import { AGENT_ECOSYSTEM, NO_ECOSYSTEM, filterSections, trendOf, trendRank, TRENDS, type AgentEcosystem, type Trend } from "./reference-filter"
 import "./reference.css"
 
 // Jump within the page without touching the URL: a #hash change fires popstate, which the app
@@ -112,17 +112,15 @@ function buildChapters(page: RefPage, sections: readonly RefSection[], ecosystem
   return chapters.filter((chapter) => chapter.target)
 }
 
-export default function ReferencePage({ t, pageId }: { t: Translate; pageId: RefPageId }) {
+export default function ReferencePage({ t, pageId, target }: { t: Translate; pageId: RefPageId; target: object | null }) {
   const page = REF_PAGES[pageId]
   const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
   const anchor = (section: RefSection) => `${page.id}-${section.id}`
-  const [query, setQuery] = useState("")
   const [trend, setTrend] = useState<Trend | null>(null)
-  const searching = Boolean(query.trim())
-  const filtering = searching || trend !== null
-  const match = useMemo(() => createMatch(query), [query])
-  const sections = useMemo(() => filtering ? filterSections(page.sections, match, trend) : page.sections, [filtering, page, match, trend])
-  const ecosystem = useMemo(() => pageId === "agents" && filtering ? filterEcosystem(match, trend) : AGENT_ECOSYSTEM, [pageId, filtering, match, trend])
+  // A search result may be one the filter hides.
+  useEffect(() => { if (target) setTrend(null) }, [target])
+  const sections = useMemo(() => trend ? filterSections(page.sections, trend) : page.sections, [page, trend])
+  const ecosystem = trend ? NO_ECOSYSTEM : AGENT_ECOSYSTEM
   const chapters = useMemo(() => buildChapters(page, sections, ecosystem, t), [page, sections, ecosystem, t])
   const total = useMemo(() => buildChapters(page, page.sections, AGENT_ECOSYSTEM, t).reduce((sum, chapter) => sum + chapter.count, 0), [page, t])
   const shown = chapters.reduce((sum, chapter) => sum + chapter.count, 0)
@@ -131,14 +129,13 @@ export default function ReferencePage({ t, pageId }: { t: Translate; pageId: Ref
   const targets = [...new Set(chapters.flatMap((chapter) => [chapter.target, ...chapter.entries.map((entry) => entry.target)]))]
   const [current, pick] = useCurrentAnchor(targets.join(" "), nav, content)
   const active = chapters.find((chapter) => chapter.target === current || chapter.entries.some((entry) => entry.target === current)) ?? chapters[0]
-  const reset = () => { setQuery(""); setTrend(null) }
 
   return (
     <div className={`ref-page ref-${page.id}`}>
       <SideMenu nav={nav} chapters={chapters} active={active} current={current} pick={pick} label={say(page.mapLabel)} />
 
       <div ref={content} className="ref-content">
-        <ReferenceSearch t={t} query={query} setQuery={setQuery} trend={trend} setTrend={setTrend} shown={shown} total={total} reset={reset} filtering={filtering} />
+        <TrendFilter t={t} trend={trend} setTrend={setTrend} shown={shown} total={total} />
         {!active && <p className="ref-empty">{t("ref_no_results")}</p>}
         {page.sections.map((original) => {
           const section = sections.find((item) => item.id === original.id)
@@ -147,7 +144,7 @@ export default function ReferencePage({ t, pageId }: { t: Translate; pageId: Ref
               {!section ? null : section.kind === "tools" ? (
                 <ToolList t={t} id={anchor(section)} title={say(section.title)}
                   note={section.note ? say(section.note) : undefined} groups={section.groups}
-                  positions={original.kind === "tools" && original.id === page.rail?.section ? original.groups.map((group) => group.id) : undefined} searching={searching} />
+                  positions={original.kind === "tools" && original.id === page.rail?.section ? original.groups.map((group) => group.id) : undefined} />
               ) : section.kind === "comparisons" ? (
                 <ComparisonList t={t} id={anchor(section)} title={say(section.title)}
                   note={section.note ? say(section.note) : undefined} items={section.items} />
@@ -342,23 +339,16 @@ const TREND_LABEL = {
   "ai-replaceable": "ref_trend_declining", "low-use": "ref_trend_past",
 } as const
 
-function ReferenceSearch({ t, query, setQuery, trend, setTrend, shown, total, reset, filtering }: {
-  t: Translate; query: string; setQuery: (value: string) => void; trend: Trend | null; setTrend: (value: Trend | null) => void;
-  shown: number; total: number; reset: () => void; filtering: boolean
+function TrendFilter({ t, trend, setTrend, shown, total }: {
+  t: Translate; trend: Trend | null; setTrend: (value: Trend | null) => void; shown: number; total: number
 }) {
   const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
-  const inputId = useId()
-  const input = useRef<HTMLInputElement>(null)
+  const all = useRef<HTMLButtonElement>(null)
   return (
-    <div className="ref-search" role="search" aria-label={t("ref_search_label")}>
-      <div className="ref-search-field">
-        <label htmlFor={inputId} className="ref-visually-hidden">{t("ref_search_label")}</label>
-        <svg viewBox="0 0 20 20" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4 4" /></svg>
-        <input ref={input} id={inputId} type="search" autoComplete="off" value={query} placeholder={t("ref_search_placeholder")} onChange={(event) => setQuery(event.target.value)} />
-      </div>
+    <div className="ref-search">
       <div className="ref-filter-row">
         <div className="ref-filters" role="group" aria-label={t("ref_trend_filter")}>
-          <button type="button" aria-pressed={trend === null} onClick={() => setTrend(null)}>{t("ref_all")}</button>
+          <button ref={all} type="button" aria-pressed={trend === null} onClick={() => setTrend(null)}>{t("ref_all")}</button>
           {TRENDS.map((key) => (
             <button key={key} type="button" className={`ref-mark ${key}`} aria-pressed={trend === key} onClick={() => setTrend(trend === key ? null : key)}>
               <span className="ref-signal" aria-hidden="true" />{t(TREND_LABEL[key])}
@@ -367,9 +357,9 @@ function ReferenceSearch({ t, query, setQuery, trend, setTrend, shown, total, re
         </div>
       </div>
       <div className="ref-result-line">
-        <span role="status">{filtering ? t("ref_result_count", { shown, total }) : t("ref_item_count", { count: total })}</span>
+        <span role="status">{trend ? t("ref_result_count", { shown, total }) : t("ref_item_count", { count: total })}</span>
         {trend && <span>{t("ref_trend_scope")}</span>}
-        {filtering && <button type="button" className="ref-clear" onClick={() => { reset(); input.current?.focus() }}>{t("ref_clear")}</button>}
+        {trend && <button type="button" className="ref-clear" onClick={() => { setTrend(null); all.current?.focus() }}>{t("ref_clear")}</button>}
         <details className="ref-color-key">
           <summary>{t("ref_color_key")}</summary>
           <ul className="ref-legend">
@@ -403,16 +393,15 @@ function ToolNames({ t, tools, showNotes }: { t: Translate; tools: readonly Tool
   )
 }
 
-function ToolStage({ t, id, group, number, searching }: { t: Translate; id: string; group: ToolGroup; number?: number; searching: boolean }) {
+function ToolStage({ t, id, group, number }: { t: Translate; id: string; group: ToolGroup; number?: number }) {
   const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
   const [expanded, setExpanded] = useState(false)
-  const showNotes = expanded || searching
   const sortedTools = (tools: readonly ToolRow[]) => [...tools].sort((a, b) => trendRank(a) - trendRank(b))
   return (
     <li id={id} className="ref-stage">
       <div className="ref-stage-head">
         <h3>{number !== undefined && <span className="ref-stage-number">{number}</span>}{say(group.label)} <span className="ref-count">{groupTools(group).length}</span></h3>
-        {!group.detailed && !searching && <button type="button" className="ref-detail-toggle" aria-expanded={expanded} aria-controls={`${id}-rows`} onClick={() => setExpanded(!expanded)}>{expanded ? t("ref_hide_details") : t("ref_show_details")}</button>}
+        {!group.detailed && <button type="button" className="ref-detail-toggle" aria-expanded={expanded} aria-controls={`${id}-rows`} onClick={() => setExpanded(!expanded)}>{expanded ? t("ref_hide_details") : t("ref_show_details")}</button>}
       </div>
       {group.note ? <p className="ref-stage-note">{say(group.note)}</p> : null}
       <div id={`${id}-rows`}>
@@ -429,17 +418,17 @@ function ToolStage({ t, id, group, number, searching }: { t: Translate; id: stri
             {group.parts.map((part) => (
               <div key={part.id} className="ref-part">
                 <dt>{say(part.label)}{part.note ? <span className="ref-part-note">{say(part.note)}</span> : null}</dt>
-                <dd><ToolNames t={t} tools={part.tools} showNotes={showNotes} /></dd>
+                <dd><ToolNames t={t} tools={part.tools} showNotes={expanded} /></dd>
               </div>
             ))}
           </dl>
-        ) : <ToolNames t={t} tools={group.tools} showNotes={showNotes} />}
+        ) : <ToolNames t={t} tools={group.tools} showNotes={expanded} />}
       </div>
     </li>
   )
 }
 
-function ToolList({ t, id, title, note, groups, positions, searching }: { t: Translate; id: string; title: string; note?: string; groups: readonly ToolGroup[]; positions?: string[]; searching: boolean }) {
+function ToolList({ t, id, title, note, groups, positions }: { t: Translate; id: string; title: string; note?: string; groups: readonly ToolGroup[]; positions?: string[] }) {
   const titleId = `${id}-title`
   return (
     <section className="arena guidance ref-section" aria-labelledby={titleId}>
@@ -451,7 +440,7 @@ function ToolList({ t, id, title, note, groups, positions, searching }: { t: Tra
       </div>
       <ol className="ref-pipeline">
         {groups.map((group) => (
-          <ToolStage key={group.id} t={t} id={`${id}-${group.id}`} group={group} number={positions ? positions.indexOf(group.id) + 1 : undefined} searching={searching} />
+          <ToolStage key={group.id} t={t} id={`${id}-${group.id}`} group={group} number={positions ? positions.indexOf(group.id) + 1 : undefined} />
         ))}
       </ol>
     </section>

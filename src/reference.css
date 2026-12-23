@@ -258,52 +258,10 @@
   }
 }
 
-/* Search and the trend filter are shared by every reference page. */
+/* The trend filter is shared by every reference page. */
 .ref-search {
   padding-bottom: 12px;
   border-bottom: 1px solid var(--line-strong);
-}
-
-.ref-search-field {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 46px;
-  padding: 0 12px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  color: var(--muted);
-}
-
-.ref-search-field svg {
-  flex: none;
-}
-
-.ref-search-field:focus-within {
-  border-color: var(--accent);
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
-.ref-search-field input {
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  padding: 8px 0;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-}
-
-.ref-page .ref-search-field input:focus-visible {
-  outline: none;
-}
-
-.ref-search-field input::placeholder {
-  color: var(--muted);
-  opacity: 1;
 }
 
 .ref-filter-row {

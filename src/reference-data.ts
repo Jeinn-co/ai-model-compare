@@ -1504,6 +1504,9 @@ export const ENGINEERING_PAGE: RefPage = {
         tool("ripgrep", "Andrew Gallant", "https://github.com/BurntSushi/ripgrep", "open", "Very fast recursive search that respects .gitignore; it powers VS Code search", "超快的遞迴搜尋，會遵守 .gitignore；VS Code 搜尋背後就是它"),
         tool("fzf", "Junegunn Choi", "https://github.com/junegunn/fzf", "open", "Fuzzy finder for files, shell history and anything piped in", "模糊搜尋檔案、指令歷史與任何輸入"),
         tool("GitHub CLI", "GitHub", "https://github.com/cli/cli", "open", "Pull requests, issues, Actions and the GitHub API from the terminal", "在終端處理 PR、issue、Actions 與 GitHub API"),
+        tool("GitLab CLI (glab)", "GitLab", "https://gitlab.com/gitlab-org/cli", "open", "Merge requests, issues, CI/CD pipelines and releases from the terminal; works with GitLab.com and self-managed servers", "在終端處理 MR、issue、CI/CD 流水線與發布；GitLab.com 與自架版都能用"),
+        aiNative(tool("Teamwork Graph CLI (twg)", "Atlassian", "https://developer.atlassian.com/cloud/twg-cli/", "partial", "Atlassian's CLI for coding agents and terminal users: Jira, Confluence, Bitbucket and more, with agent skills included", "Atlassian 官方 CLI，供程式代理與終端使用者操作 Jira、Confluence、Bitbucket 等，並附 Agent Skills")),
+        tool("Notion CLI (ntn)", "Notion", "https://developers.notion.com/cli", "closed", "Notion's official CLI, in beta: read and edit pages, call the Notion API and deploy Notion Workers", "Notion 官方 CLI（Beta）：讀寫頁面、呼叫 Notion API、部署 Notion Workers"),
       ] },
       { id: "packages", label: ["Packages, builds and monorepos", "套件、建置與 Monorepo"], parts: [
           { id: "monorepo", label: ["Monorepo", "Monorepo"], note: ["In JavaScript, workspaces in pnpm, npm, Yarn or Bun link the packages; these tools cache and order the builds and releases.", "JavaScript 專案由 pnpm、npm、Yarn 或 Bun 的 workspaces 連結套件；以下工具負責建置快取、執行順序與發布。"], tools: [
