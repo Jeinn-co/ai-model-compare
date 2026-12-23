@@ -1,175 +1,232 @@
 /* Reference pages (AI Agents, DevOps/SRE, security, system architecture, software engineering, project management, more concepts).
-   The one distinctive element is the page nav. On the DevOps and security pages the tool
-   groups are numbered stops on a line, because they run in order (commit to incident,
-   earliest check to production). The nav stays at the top while reading and marks the
-   section in view. Everything below it reuses the guidance tables. */
+   The left menu lists the chapters and opens the current one; on narrower screens it is a bar
+   that opens. It stays in view while reading.
+   Everything below them reuses the guidance tables. */
 
 .ref-page {
   --rail: var(--accent);
-  --nav-clearance: 150px;
+  --side-bar: 44px;
+  --nav-clearance: calc(var(--side-bar) + 12px);
 }
 
 .ref-security {
   --rail: var(--attention);
 }
 
-.ref-nav {
+/* The side menu, narrow form first: a bar that opens the list over the text. */
+.ref-side {
   position: sticky;
-  z-index: 5;
+  z-index: 4;
   top: 0;
   margin: 0 -12px;
-  padding: 12px 12px 10px;
-  border-bottom: 1px solid var(--line);
-  background: color-mix(in srgb, var(--paper) 94%, transparent);
-  backdrop-filter: blur(6px);
 }
 
-.ref-nav ol {
+.ref-side-bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  height: var(--side-bar);
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--muted);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+}
+
+.ref-side-bar strong {
+  flex: none;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.ref-side-bar span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+button.ref-side-bar {
+  cursor: pointer;
+}
+
+button.ref-side-bar::after {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: -4px 4px 0 auto;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+button.ref-side-bar[aria-expanded="true"]::after {
+  margin-top: 4px;
+  transform: rotate(225deg);
+}
+
+.ref-side-list {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  display: none;
+  overflow-y: auto;
+  max-height: 60vh;
+  margin: 0;
+  padding: 6px 12px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: 0 12px 24px rgb(0 0 0 / 12%);
+  counter-reset: group;
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+.ref-side-list.open {
+  display: block;
+}
+
+.ref-side ol ol {
   margin: 0;
   padding: 0;
+  counter-reset: group;
   list-style: none;
 }
 
-.ref-nav a {
-  display: grid;
-  gap: 2px;
-  color: inherit;
+.ref-side-list a {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-left: 2px solid var(--line);
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.4;
   text-decoration: none;
 }
 
-.ref-rail-name {
+.ref-side-chapter > a {
+  justify-content: space-between;
+  border-left-color: transparent;
   color: var(--ink);
-  font-size: 15px;
   font-weight: 600;
-  line-height: 1.35;
 }
 
-.ref-rail-count {
+.ref-side-count {
   color: var(--muted);
-  font-size: 14px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
 }
 
-.ref-nav a:hover .ref-rail-name {
-  text-decoration: underline;
-  text-decoration-color: var(--rail);
-  text-underline-offset: 3px;
+.ref-side ol ol a {
+  margin-left: 12px;
 }
 
-.ref-nav a[aria-current] .ref-rail-name {
+.ref-side .nested a {
+  padding-left: 26px;
+}
+
+.ref-side .numbered a::before {
+  content: counter(group);
+  counter-increment: group;
+  flex: none;
+  min-width: 1.2em;
+  color: var(--rail);
+  font-variant-numeric: tabular-nums;
+}
+
+.ref-side-list a:hover,
+.ref-side-chapter > a[aria-current] {
   color: var(--rail);
 }
 
-.ref-nav a:focus-visible {
+.ref-side ol ol a[aria-current] {
+  border-left-color: var(--rail);
+  color: var(--rail);
+  font-weight: 600;
+}
+
+.ref-side-list a:focus-visible,
+.ref-side-bar:focus-visible {
   border-radius: 4px;
   outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
-/* The rail: every stop fits on one line, so it never scrolls sideways; names wrap instead. */
-.ref-rail ol {
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  counter-reset: stop;
-}
+/* Wide form: a column on the left. */
+@media (min-width: 1100px) {
+  .ref-page {
+    --side-bar: 0px;
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    column-gap: 28px;
+  }
 
-.ref-rail li {
-  position: relative;
-}
+  .ref-content {
+    grid-area: 1 / 2;
+    min-width: 0;
+  }
 
-.ref-rail li.step {
-  counter-increment: stop;
-}
+  .ref-side {
+    grid-area: 1 / 1;
+    align-self: start;
+    top: 20px;
+    margin: 0;
+  }
 
-/* The line runs from this stop's circle to the next one's. */
-.ref-rail li:not(:last-child)::before {
-  content: "";
-  position: absolute;
-  top: 15px;
-  left: 16px;
-  width: 100%;
-  height: 2px;
-  background: color-mix(in srgb, var(--rail) 35%, transparent);
-}
+  .ref-side-bar {
+    display: none;
+  }
 
-.ref-rail a {
-  position: relative;
-  padding-right: 14px;
-}
+  .ref-side-list {
+    position: static;
+    display: block;
+    max-height: calc(100vh - 40px);
+    padding: 0;
+    border-bottom: 0;
+    background: none;
+    box-shadow: none;
+  }
 
-.ref-rail a::before {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  margin-bottom: 8px;
-  border: 2px solid var(--rail);
-  border-radius: 50%;
-  background: var(--paper);
-  color: var(--rail);
-  font-size: 15px;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  transition: background-color 140ms ease, color 140ms ease;
-}
+  .ref-side-list a {
+    padding: 5px 8px 5px 12px;
+    font-size: 14px;
+  }
 
-.ref-rail li.step a::before {
-  content: counter(stop);
-}
+  .ref-side-chapter > a {
+    padding: 8px 8px 8px 0;
+    border-left: 0;
+    font-size: 15px;
+  }
 
-/* A stop outside the sequence (the terms) gets a dot instead of a number. */
-.ref-rail li.plain a::before {
-  content: "";
-  border-style: dashed;
-  background: radial-gradient(circle, var(--rail) 0 3px, transparent 4px), var(--paper);
-}
+  .ref-side-chapter:not(.active) > ol {
+    display: none;
+  }
 
-.ref-rail a:hover::before,
-.ref-rail a[aria-current]::before {
-  background: var(--rail);
-  color: var(--paper);
-}
+  .ref-side ol ol {
+    margin-bottom: 8px;
+  }
 
-.ref-rail li.plain a:hover::before,
-.ref-rail li.plain a[aria-current]::before {
-  background: radial-gradient(circle, var(--paper) 0 3px, transparent 4px), var(--rail);
-}
+  .ref-side ol ol a {
+    margin-left: 0;
+  }
 
-/* The map: sections that are not steps, as a plain jump list with no numbers and no line. */
-.ref-map ol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 32px;
-}
-
-.ref-map a {
-  padding-left: 12px;
-  border-left: 3px solid var(--line-strong);
-}
-
-.ref-map a:hover,
-.ref-map a[aria-current] {
-  border-left-color: var(--rail);
+  .ref-side .nested a {
+    padding-left: 24px;
+  }
 }
 
 .ref-page h2,
 .ref-page tbody[id],
+.ref-term-group,
+.ref-comp,
 .ref-stage {
   scroll-margin-top: var(--nav-clearance);
-}
-
-/* The Agents and System architecture maps have more destinations and would occupy much of a tablet viewport. */
-@media (max-width: 1024px) {
-  .ref-agents,
-  .ref-architecture {
-    --nav-clearance: 24px;
-  }
-
-  .ref-agents .ref-nav,
-  .ref-architecture .ref-nav {
-    position: static;
-    backdrop-filter: none;
-  }
 }
 
 @media (max-width: 480px) {
@@ -178,47 +235,6 @@
     min-width: 5rem;
     white-space: normal;
     overflow-wrap: anywhere;
-  }
-}
-
-/* Narrow screens: the nav is too tall to stay pinned, and the rail turns vertical. */
-@media (max-width: 720px) {
-  .ref-page {
-    --nav-clearance: 24px;
-  }
-
-  .ref-nav {
-    position: static;
-    backdrop-filter: none;
-  }
-
-  .ref-rail ol {
-    grid-auto-flow: row;
-    gap: 14px;
-  }
-
-  .ref-rail li:not(:last-child)::before {
-    top: 32px;
-    left: 15px;
-    width: 2px;
-    height: calc(100% - 18px);
-  }
-
-  .ref-rail a {
-    grid-template-columns: 32px 1fr;
-    column-gap: 12px;
-    align-items: center;
-  }
-
-  .ref-rail a::before {
-    grid-row: span 2;
-    margin-bottom: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ref-rail a::before {
-    transition: none;
   }
 }
 
@@ -274,8 +290,8 @@
   font-size: 16px;
 }
 
-/* Tools as a pipeline: stops on a vertical line in the order work flows, matching the rail's
-   numbers. Each stop lists names only, run together as one line. */
+/* Tools as a pipeline: stops on a vertical line in the order work flows, matching the side
+   menu's numbers. Each stop lists names only, run together as one line. */
 .ref-pipeline {
   margin: 0;
   padding: 0;
@@ -335,6 +351,11 @@
   color: var(--muted);
   font-size: 15px;
   line-height: 1.5;
+}
+
+.ref-pending {
+  margin-top: 10px;
+  font-style: italic;
 }
 
 .ref-tools {

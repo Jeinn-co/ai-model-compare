@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useState } from "react"
+import { Suspense, lazy, useEffect, useMemo, useState, type MouseEvent } from "react"
 import {
   APP_VERSION,
   EXTENDED_PROVIDERS,
@@ -40,14 +40,22 @@ const ReferencePage = lazy(() => import("./Reference"))
 
 type View = "compare" | "timeline" | RefPageId
 
-const VIEWS: readonly View[] = ["compare", "timeline", "agents", "devops", "security", "architecture", "engineering", "management", "more"]
-const REF_VIEWS: readonly RefPageId[] = ["agents", "devops", "security", "architecture", "engineering", "management", "more"]
-const VIEW_TAB = { compare: "performance_and_cost", timeline: "release_trends", agents: "view_agents", devops: "view_devops", security: "view_security", architecture: "view_architecture", engineering: "view_engineering", management: "view_management", more: "view_more" } as const
-const VIEW_INTRO = { agents: "view_agents_intro", devops: "view_devops_intro", security: "view_security_intro", architecture: "view_architecture_intro", engineering: "view_engineering_intro", management: "view_management_intro", more: "view_more_intro" } as const
+// The first menu level: each group holds the pages of the second level, and opens on the first one.
+const VIEW_GROUPS: readonly { id: "models" | "ai" | "engineering" | "management"; views: readonly [View, ...View[]] }[] = [
+  { id: "models", views: ["compare", "timeline"] },
+  { id: "ai", views: ["agents", "essentials"] },
+  { id: "engineering", views: ["architecture", "engineering", "devops", "security"] },
+  { id: "management", views: ["management", "more"] },
+]
+const VIEWS: readonly View[] = VIEW_GROUPS.flatMap((group) => group.views)
+const REF_VIEWS: readonly RefPageId[] = ["agents", "essentials", "devops", "security", "architecture", "engineering", "management", "more"]
+const VIEW_TAB = { compare: "performance_and_cost", timeline: "release_trends", agents: "view_agents", essentials: "view_essentials", devops: "view_devops", security: "view_security", architecture: "view_architecture", engineering: "view_engineering", management: "view_management", more: "view_more" } as const
+const VIEW_INTRO = { agents: "view_agents_intro", essentials: "view_essentials_intro", devops: "view_devops_intro", security: "view_security_intro", architecture: "view_architecture_intro", engineering: "view_engineering_intro", management: "view_management_intro", more: "view_more_intro" } as const
 const VIEW_TITLE: Record<View, string> = {
   compare: "AI Model Compare — Score vs. Cost",
   timeline: "AI Model Compare — Release trends",
   agents: "AI Model Compare — AI Agents",
+  essentials: "AI Model Compare — Knowledge in the AI era",
   devops: "AI Model Compare — DevOps / SRE",
   security: "AI Model Compare — Security",
   architecture: "AI Model Compare — System architecture",
@@ -333,6 +341,13 @@ export default function App() {
     setPinned(null)
   }
 
+  const viewGroup = VIEW_GROUPS.find((group) => group.views.includes(view)) ?? VIEW_GROUPS[0]
+  const openView = (event: MouseEvent<HTMLAnchorElement>, next: View) => {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    if (next !== view) pickView(next)
+  }
+
   const scoreLabel = source === "aa" ? t("intelligence") : t("score")
 
   return (
@@ -378,18 +393,25 @@ export default function App() {
         </p>
       </header>
 
-      <nav className="view-tabs" aria-label={t("comparison_views")}>
-        {VIEWS.map((item) => (
-          <a key={item} href={viewUrl(item)} className={view === item ? "view-tab on" : "view-tab"}
-            aria-current={view === item ? "page" : undefined}
-            onClick={(event) => {
-              if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
-              event.preventDefault()
-              pickView(item)
-            }}>
-            {t(VIEW_TAB[item])}
-          </a>
-        ))}
+      <nav className="view-menu" aria-label={t("comparison_views")}>
+        <div className="view-tabs">
+          {VIEW_GROUPS.map((group) => (
+            <a key={group.id} href={viewUrl(group.views[0])} className={group === viewGroup ? "view-tab on" : "view-tab"}
+              aria-current={group === viewGroup ? "true" : undefined}
+              onClick={(event) => openView(event, group === viewGroup ? view : group.views[0])}>
+              {t(`view_group_${group.id}`)}
+            </a>
+          ))}
+        </div>
+        <div className="view-pages">
+          {viewGroup.views.map((item) => (
+            <a key={item} href={viewUrl(item)} className={view === item ? "view-page on" : "view-page"}
+              aria-current={view === item ? "page" : undefined}
+              onClick={(event) => openView(event, item)}>
+              {t(VIEW_TAB[item])}
+            </a>
+          ))}
+        </div>
       </nav>
 
       {visitedViews.has("timeline") ? (

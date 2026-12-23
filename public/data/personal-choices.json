@@ -59,8 +59,8 @@
   ],
   "keyShare": {
     "tag": {
-      "en": "2026-12-16 to 12-22",
-      "zh": "2026-12-16 ～ 12-22"
+      "en": "2026-12-17 to 12-23",
+      "zh": "2026-12-17 ～ 12-23"
     },
     "items": [
       {
@@ -69,8 +69,8 @@
           "zh": "OpenAI"
         },
         "body": {
-          "en": "On Dec 21, OpenAI introduced Voyager, a program that gives partner companies and research organizations access to in-development models, starting with GPT-Ada (by application, not generally available), and GPT-6.2 Cyber, a cybersecurity model for select Daybreak Red customers. On Dec 18, GPT-Live-1.2 brought full-duplex video to ChatGPT Voice (camera and screen sharing on Plus and Pro in the iOS and Android apps), and OpenAI said ChatGPT desktop and Codex support for Intel-based Macs ends on Jan 15, 2027. On Dec 17, ChatGPT for Apple Watch let eligible Plus, Pro and Business users message or call their dot, and Codex CLI 0.179.0 began asking for separate approval before retrying a sandboxed command without restrictions.",
-          "zh": "12/21 OpenAI 推出 Voyager 計畫，讓合作企業與研究機構使用開發中的模型，首個是 GPT-Ada（需洽詢申請，未全面開放）；同日推出資安模型 GPT-6.2 Cyber，僅提供部分 Daybreak Red 客戶。12/18 GPT-Live-1.2 為 ChatGPT 語音帶來全雙工視訊（Plus 與 Pro 可在 iOS、Android App 分享鏡頭或螢幕），並宣布 2027/1/15 起停止支援 Intel Mac 上的 ChatGPT 桌面版與 Codex。12/17 推出 Apple Watch 版 ChatGPT，符合資格的 Plus、Pro 與 Business 使用者可和自己的 dot 傳訊或通話；Codex CLI 0.179.0 在解除沙箱限制重試指令前需另外取得核准。"
+          "en": "On Dec 23, Codex CLI 0.180.0 added an `--effort` flag to `codex exec` and `codex review` and live progress for long-running MCP tasks, and made automatic approval review the default in eligible `workspace-write` sessions. On Dec 22, dots began following along in meetings with everyone's permission (rolling out to eligible Business and Enterprise users in the macOS desktop app; Enterprise admins must turn it on), and ChatGPT for Financial Services added Company Screeners and a new financial search index. On Dec 21, OpenAI introduced Voyager, a program that gives partner companies and research organizations access to in-development models, starting with GPT-Ada (by application, not generally available), and GPT-6.2 Cyber, a cybersecurity model for select Daybreak Red customers. On Dec 18, GPT-Live-1.2 brought full-duplex video to ChatGPT Voice (camera and screen sharing on Plus and Pro in the iOS and Android apps), and OpenAI said ChatGPT desktop and Codex support for Intel-based Macs ends on Jan 15, 2027. On Dec 17, ChatGPT for Apple Watch let eligible Plus, Pro and Business users message or call their dot, and Codex CLI 0.179.0 began asking for separate approval before retrying a sandboxed command without restrictions.",
+          "zh": "12/23 Codex CLI 0.180.0 為 `codex exec` 與 `codex review` 新增 `--effort` 旗標，並可顯示長時間 MCP 任務的即時進度；符合條件的 `workspace-write` 工作階段預設改由系統自動審核核准請求。12/22 dot 可在所有人同意下旁聽會議並轉錄（逐步開放給符合資格的 Business 與 Enterprise 使用者，限 macOS 桌面版；Enterprise 須由管理員開啟）；ChatGPT for Financial Services 新增公司篩選器與新的財務搜尋索引。12/21 OpenAI 推出 Voyager 計畫，讓合作企業與研究機構使用開發中的模型，首個是 GPT-Ada（需洽詢申請，未全面開放）；同日推出資安模型 GPT-6.2 Cyber，僅提供部分 Daybreak Red 客戶。12/18 GPT-Live-1.2 為 ChatGPT 語音帶來全雙工視訊（Plus 與 Pro 可在 iOS、Android App 分享鏡頭或螢幕），並宣布 2027/1/15 起停止支援 Intel Mac 上的 ChatGPT 桌面版與 Codex。12/17 推出 Apple Watch 版 ChatGPT，符合資格的 Plus、Pro 與 Business 使用者可和自己的 dot 傳訊或通話；Codex CLI 0.179.0 在解除沙箱限制重試指令前需另外取得核准。"
         }
       },
       {
@@ -79,8 +79,8 @@
           "zh": "Gemini"
         },
         "body": {
-          "en": "On Dec 18, Google launched Gemini Helium (`gemini-helium`) across the Gemini API, Google AI Studio, Gemini app, Search and Antigravity at $1.50/$7.50 per 1M tokens, adding a `minimal` thinking level. On Dec 16, Gemini Live 1 became generally available in the Gemini API and came to Gemini Live on mobile, alongside Gemini Live Duplex 1, a full-duplex model that can see, listen and talk at once (Google AI Studio and the Live Interactions API). The same day, Google introduced Gemini Titanium, a cybersecurity model limited to approved partners in the Fairwind Program.",
-          "zh": "12/18 Google 正式發佈 Gemini Helium（`gemini-helium`），同步上架 Gemini API、Google AI Studio、Gemini App、Search 與 Antigravity，定價每百萬 tokens $1.50/$7.50，新增 `minimal` 思考等級。12/16 Gemini Live 1 在 Gemini API 正式開放，並上線手機版 Gemini Live；同時推出能同時看、聽、說的全雙工模型 Gemini Live Duplex 1（Google AI Studio 與 Live Interactions API）。同日發表資安模型 Gemini Titanium，僅限 Fairwind 計畫核准的合作夥伴使用。"
+          "en": "On Dec 18, Google launched Gemini Helium (`gemini-helium`) across the Gemini API, Google AI Studio, Gemini app, Search and Antigravity at $1.50/$7.50 per 1M tokens, adding a `minimal` thinking level.",
+          "zh": "12/18 Google 正式發佈 Gemini Helium（`gemini-helium`），同步上架 Gemini API、Google AI Studio、Gemini App、Search 與 Antigravity，定價每百萬 tokens $1.50/$7.50，新增 `minimal` 思考等級。"
         }
       },
       {
@@ -89,8 +89,8 @@
           "zh": "Antigravity"
         },
         "body": {
-          "en": "On Dec 18, Gemini Helium became available in Antigravity on all plans with four thinking levels, and CLI 1.6.1 (Dec 19 Taiwan time) added Agent Plugins 1.1.0 and portable `hooks.json` support in local sessions. On Dec 17, CLI 1.6.0 added Agent View and a shared local server that keeps turns running after detaching, and App 2.42.0 added 16 partner plugins. On Dec 16, CLI 1.5.32 added MDM organization controls.",
-          "zh": "12/18 Gemini Helium 在 Antigravity 所有方案開放，提供四種思考等級；CLI 1.6.1（台灣時間 12/19）新增本機工作階段的 Agent Plugins 1.1.0 與跨平台 `hooks.json` 支援。12/17 CLI 1.6.0 新增 Agent View 與離開後仍續跑的共用本機伺服器，App 2.42.0 新增 16 個合作夥伴外掛。12/16 CLI 1.5.32 支援透過 MDM 套用組織管控。"
+          "en": "On Dec 23, CLI 1.6.3 added `/diff` to remote agent sessions. On Dec 22, App 2.43.0 added an enhanced file viewer and custom theme plugins and opened Remote Agents to all personal Google Account plans (new versions roll out gradually), while CLI 1.6.2 added `/rewind` to remote agent sessions, a review of a plugin's hooks before installing it, and a rule that a saved `ask` permission now beats `allow`. On Dec 18, Gemini Helium became available in Antigravity on all plans with four thinking levels, and CLI 1.6.1 (Dec 19 Taiwan time) added Agent Plugins 1.1.0 and portable `hooks.json` support in local sessions. On Dec 17, CLI 1.6.0 added Agent View and a shared local server that keeps turns running after detaching, and App 2.42.0 added 16 partner plugins.",
+          "zh": "12/23 CLI 1.6.3 的遠端代理工作階段支援 `/diff`。12/22 App 2.43.0 新增強化版檔案檢視器與自訂主題外掛，並將 Remote Agents 開放給所有個人 Google 帳號方案（新版逐步推送）；CLI 1.6.2 的遠端代理工作階段支援 `/rewind`，安裝外掛前可先檢視其 hooks，已儲存的 `ask` 權限規則改為優先於 `allow`。12/18 Gemini Helium 在 Antigravity 所有方案開放，提供四種思考等級；CLI 1.6.1（台灣時間 12/19）新增本機工作階段的 Agent Plugins 1.1.0 與跨平台 `hooks.json` 支援。12/17 CLI 1.6.0 新增 Agent View 與離開後仍續跑的共用本機伺服器，App 2.42.0 新增 16 個合作夥伴外掛。"
         }
       },
       {
@@ -99,8 +99,8 @@
           "zh": "Claude"
         },
         "body": {
-          "en": "On Dec 21, Anthropic released Claude Opus 5.6 and Claude Sonnet 5.6 at the same API prices as 5.5 ($4/$20 and $2/$10 per 1M tokens). Both are in the Claude apps and Claude Code (2.1.354) on paid plans, Sonnet 5.6 is the default on the Free plan, and both start off by default on Enterprise. Default effort is `medium` on both, and thinking is always on. Usage limits are up to 2x on eligible paid plans until Jan 3 for accounts created before the launch. Claude 3D Builds also launched in beta on Pro, Max and Ultra. On Dec 18, Anthropic said auto mode will require Claude Code 2.1.345 or later from Feb 16, 2027, and file transfers with connectors became GA.",
-          "zh": "12/21 Anthropic 發佈 Claude Opus 5.6 與 Claude Sonnet 5.6，API 定價與 5.5 相同（每百萬 tokens $4/$20 與 $2/$10）。付費方案可在 Claude App 與 Claude Code（2.1.354）使用，免費方案預設改為 Sonnet 5.6，Enterprise 起初預設關閉。兩者預設 effort 都是 `medium`，思考固定開啟。符合資格的付費方案用量上限最高 2 倍，至 1/3 止，限發佈前已建立的帳號。同日 Claude 3D Builds 於 Pro、Max、Ultra 推出測試版。12/18 宣布 2027/2/16 起，auto mode 需要 Claude Code 2.1.345 以上版本；連接器檔案傳輸正式開放。"
+          "en": "On Dec 22, projects in the Claude apps gained the ability to message each other, in beta on Pro, Max and Ultra (Claude asks permission the first time), and the Claude API added Resumable Messages in beta, which lets a response that stopped early, such as at `max_tokens`, continue from where it stopped. On Dec 21, Anthropic released Claude Opus 5.6 and Claude Sonnet 5.6 at the same API prices as 5.5 ($4/$20 and $2/$10 per 1M tokens). Both are in the Claude apps and Claude Code (2.1.354) on paid plans, Sonnet 5.6 is the default on the Free plan, and both start off by default on Enterprise. Default effort is `medium` on both, and thinking is always on. Usage limits are up to 2x on eligible paid plans until Jan 3 for accounts created before the launch. Claude 3D Builds also launched in beta on Pro, Max and Ultra. On Dec 18, Anthropic said auto mode will require Claude Code 2.1.345 or later from Feb 16, 2027, and file transfers with connectors became GA.",
+          "zh": "12/22 Claude App 的專案可以互傳訊息，於 Pro、Max、Ultra 推出測試版（首次會先詢問權限）；Claude API 推出 Resumable Messages 測試版，回應若提前中止（例如達到 `max_tokens`），可從中斷處接續。12/21 Anthropic 發佈 Claude Opus 5.6 與 Claude Sonnet 5.6，API 定價與 5.5 相同（每百萬 tokens $4/$20 與 $2/$10）。付費方案可在 Claude App 與 Claude Code（2.1.354）使用，免費方案預設改為 Sonnet 5.6，Enterprise 起初預設關閉。兩者預設 effort 都是 `medium`，思考固定開啟。符合資格的付費方案用量上限最高 2 倍，至 1/3 止，限發佈前已建立的帳號。同日 Claude 3D Builds 於 Pro、Max、Ultra 推出測試版。12/18 宣布 2027/2/16 起，auto mode 需要 Claude Code 2.1.345 以上版本；連接器檔案傳輸正式開放。"
         }
       },
       {
@@ -109,22 +109,54 @@
           "zh": "Grok Build"
         },
         "body": {
-          "en": "On Dec 17, Grok Build added macOS cloud agents in beta, with Xcode and the iOS Simulator preinstalled, and Android emulator support in Linux cloud agents. On Dec 16, it added Windows cloud agents in beta, declarative environments, incremental environment builds and custom access roles.",
-          "zh": "12/17 Grok Build 推出 macOS 雲端代理測試版，預裝 Xcode 與 iOS 模擬器，Linux 雲端代理也能執行 Android 模擬器。12/16 推出 Windows 雲端代理測試版、宣告式環境定義、增量建置與自訂存取角色。"
-        }
-      },
-      {
-        "lead": {
-          "en": "Muse Code",
-          "zh": "Muse Code"
-        },
-        "body": {
-          "en": "On Dec 16, Muse Code 1.5.0 added Muse Image 2 and Muse Video 2 creation with inline terminal image display in Ghostty, Kitty, iTerm2 and WezTerm, plus a public gamedev skill and a Unity workflow with Meta VR CLI.",
-          "zh": "12/16 Muse Code 1.5.0 支援以 Muse Image 2 產圖與編修、Muse Video 2 製片，並於 Ghostty、Kitty、iTerm2、WezTerm 終端機內嵌顯示圖片；同步開放遊戲開發技能與搭配 Meta VR CLI 的 Unity 工作流。"
+          "en": "On Dec 17, Grok Build added macOS cloud agents in beta, with Xcode and the iOS Simulator preinstalled, and Android emulator support in Linux cloud agents.",
+          "zh": "12/17 Grok Build 推出 macOS 雲端代理測試版，預裝 Xcode 與 iOS 模擬器，Linux 雲端代理也能執行 Android 模擬器。"
         }
       }
     ],
     "sources": [
+      {
+        "label": {
+          "en": "Codex CLI 0.180.0",
+          "zh": "Codex CLI 0.180.0"
+        },
+        "url": "https://github.com/openai/codex/releases/tag/rust-v0.180.0"
+      },
+      {
+        "label": {
+          "en": "ChatGPT release notes (meetings, Apple Watch, Intel Mac)",
+          "zh": "ChatGPT 版本說明（會議、Apple Watch、Intel Mac）"
+        },
+        "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+      },
+      {
+        "label": {
+          "en": "ChatGPT for Financial Services update",
+          "zh": "ChatGPT for Financial Services 更新"
+        },
+        "url": "https://openai.com/index/chatgpt-financial-services-updates"
+      },
+      {
+        "label": {
+          "en": "Antigravity app and CLI changelog",
+          "zh": "Antigravity App 與 CLI 更新紀錄"
+        },
+        "url": "https://antigravity.google/docs/changelog/"
+      },
+      {
+        "label": {
+          "en": "Claude projects can message each other",
+          "zh": "Claude 專案互傳訊息"
+        },
+        "url": "https://claude.com/changelog/projects-can-message-each-other"
+      },
+      {
+        "label": {
+          "en": "Claude Platform release notes (Resumable Messages)",
+          "zh": "Claude Platform 版本說明（Resumable Messages）"
+        },
+        "url": "https://platform.claude.com/docs/en/release-notes/overview"
+      },
       {
         "label": {
           "en": "Introducing OpenAI Voyager",
@@ -148,13 +180,6 @@
       },
       {
         "label": {
-          "en": "ChatGPT release notes (Apple Watch, Intel Mac)",
-          "zh": "ChatGPT 版本說明（Apple Watch、Intel Mac）"
-        },
-        "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
-      },
-      {
-        "label": {
           "en": "Codex CLI 0.179.0",
           "zh": "Codex CLI 0.179.0"
         },
@@ -169,31 +194,10 @@
       },
       {
         "label": {
-          "en": "Gemini Live 1 and Live Duplex 1",
-          "zh": "Gemini Live 1 與 Live Duplex 1"
-        },
-        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/"
-      },
-      {
-        "label": {
-          "en": "Gemini Titanium",
-          "zh": "Gemini Titanium 發佈"
-        },
-        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/"
-      },
-      {
-        "label": {
           "en": "Antigravity CLI releases",
           "zh": "Antigravity CLI 版本"
         },
         "url": "https://github.com/google-antigravity/antigravity-cli/releases"
-      },
-      {
-        "label": {
-          "en": "Antigravity app changelog",
-          "zh": "Antigravity App 更新紀錄"
-        },
-        "url": "https://antigravity.google/docs/changelog/"
       },
       {
         "label": {
@@ -222,20 +226,6 @@
           "zh": "Grok Build Mac 虛擬機"
         },
         "url": "https://grok.com/news/grok-build-adds-mac-vms"
-      },
-      {
-        "label": {
-          "en": "Grok Build enterprise updates",
-          "zh": "Grok Build 企業版更新"
-        },
-        "url": "https://grok.com/news/grok-build-enterprise-updates"
-      },
-      {
-        "label": {
-          "en": "Muse Code changelog",
-          "zh": "Muse Code 更新紀錄"
-        },
-        "url": "https://dev.meta.ai/docs/muse-code/changelog"
       }
     ],
     "signals": {

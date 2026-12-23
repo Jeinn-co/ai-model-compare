@@ -433,7 +433,7 @@ function AgentGateways({ t }: { t: Translate }) {
             </tr>
           </thead>
           {AI_GATEWAY_GROUPS.map((group) => (
-            <tbody key={group.id}>
+            <tbody key={group.id} id={`gateway-${group.id}`}>
               <tr className="harness-group" style={{ "--brand": group.color } as CSSProperties}>
                 <th colSpan={4} scope="rowgroup">{t(group.id === "hosted" ? "gateway_hosted" : "gateway_selfhosted")}</th>
               </tr>
@@ -478,7 +478,7 @@ function Harnesses({ t }: { t: Translate }) {
             </tr>
           </thead>
           {HARNESS_GROUPS.map((group) => (
-            <tbody key={group.id}>
+            <tbody key={group.id} id={`harness-${group.id}`}>
               <tr className="harness-group" style={{ "--brand": group.color } as CSSProperties}>
                 <th colSpan={4} scope="colgroup">{t(`harness_group_${group.id}`)}</th>
               </tr>
