@@ -1,4 +1,4 @@
-/* Reference pages (AI Agents, DevOps/SRE, security, software engineering).
+/* Reference pages (AI Agents, DevOps/SRE, security, software engineering, more concepts).
    The one distinctive element is the page nav. On the DevOps and security pages the tool
    groups are numbered stops on a line, because they run in order (commit to incident,
    earliest check to production). The nav stays at the top while reading and marks the
@@ -389,7 +389,7 @@
   color: #fca5a5;
 }
 
-/* AI is making it less necessary: light yellow text. */
+/* Unrelated to AI and on the way down: light yellow text. */
 .ref-tools a.ai-replaceable,
 .ref-term-name a.ai-replaceable,
 .ref-term-name .ai-replaceable,
