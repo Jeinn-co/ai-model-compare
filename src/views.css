@@ -73,6 +73,81 @@
   outline-offset: 2px;
 }
 
+/* Reference navigation leaves more room for the section index and search. */
+.reference-view .head {
+  margin-bottom: 16px;
+}
+
+.reference-view .deck {
+  max-width: 54rem;
+  margin: 8px 0 16px;
+  font-size: 15px;
+}
+
+.reference-view .view-menu {
+  margin-bottom: 20px;
+}
+
+.reference-view .view-pages {
+  margin-top: 8px;
+}
+
+@media (max-width: 640px) {
+  .reference-view .view-tabs {
+    flex-wrap: wrap;
+    gap: 0 12px;
+    overflow: visible;
+    border-bottom: 1px solid var(--line);
+    box-shadow: none;
+  }
+
+  .reference-view .view-tab {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 2px;
+    font-size: 15px;
+  }
+
+  .reference-view .view-page {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 5px 9px;
+    font-size: 14px;
+  }
+
+  .reference-view .view-menu {
+    margin-bottom: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .reference-view .title-row {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .reference-view .title-row h1 {
+    min-width: 0;
+    font-size: 21px;
+    text-wrap: initial;
+  }
+
+  .reference-view .version {
+    margin-left: 2px;
+    padding: 2px 5px;
+    font-size: 12px;
+  }
+
+  .reference-view .toolbar {
+    flex: none;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .view-tab {
     transition: none;
