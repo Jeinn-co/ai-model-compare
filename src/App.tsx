@@ -40,16 +40,17 @@ const ReferencePage = lazy(() => import("./Reference"))
 
 type View = "compare" | "timeline" | RefPageId
 
-const VIEWS: readonly View[] = ["compare", "timeline", "agents", "devops", "security", "engineering", "management", "more"]
-const REF_VIEWS: readonly RefPageId[] = ["agents", "devops", "security", "engineering", "management", "more"]
-const VIEW_TAB = { compare: "performance_and_cost", timeline: "release_trends", agents: "view_agents", devops: "view_devops", security: "view_security", engineering: "view_engineering", management: "view_management", more: "view_more" } as const
-const VIEW_INTRO = { agents: "view_agents_intro", devops: "view_devops_intro", security: "view_security_intro", engineering: "view_engineering_intro", management: "view_management_intro", more: "view_more_intro" } as const
+const VIEWS: readonly View[] = ["compare", "timeline", "agents", "devops", "security", "architecture", "engineering", "management", "more"]
+const REF_VIEWS: readonly RefPageId[] = ["agents", "devops", "security", "architecture", "engineering", "management", "more"]
+const VIEW_TAB = { compare: "performance_and_cost", timeline: "release_trends", agents: "view_agents", devops: "view_devops", security: "view_security", architecture: "view_architecture", engineering: "view_engineering", management: "view_management", more: "view_more" } as const
+const VIEW_INTRO = { agents: "view_agents_intro", devops: "view_devops_intro", security: "view_security_intro", architecture: "view_architecture_intro", engineering: "view_engineering_intro", management: "view_management_intro", more: "view_more_intro" } as const
 const VIEW_TITLE: Record<View, string> = {
   compare: "AI Model Compare — Score vs. Cost",
   timeline: "AI Model Compare — Release trends",
   agents: "AI Model Compare — AI Agents",
   devops: "AI Model Compare — DevOps / SRE",
   security: "AI Model Compare — Security",
+  architecture: "AI Model Compare — System architecture",
   engineering: "AI Model Compare — Software engineering",
   management: "AI Model Compare — Project management",
   more: "AI Model Compare — More concepts",

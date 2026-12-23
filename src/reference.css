@@ -1,4 +1,4 @@
-/* Reference pages (AI Agents, DevOps/SRE, security, software engineering, project management, more concepts).
+/* Reference pages (AI Agents, DevOps/SRE, security, system architecture, software engineering, project management, more concepts).
    The one distinctive element is the page nav. On the DevOps and security pages the tool
    groups are numbered stops on a line, because they run in order (commit to incident,
    earliest check to production). The nav stays at the top while reading and marks the
@@ -158,13 +158,15 @@
   scroll-margin-top: var(--nav-clearance);
 }
 
-/* The Agents map has more destinations and would occupy much of a tablet viewport. */
+/* The Agents and System architecture maps have more destinations and would occupy much of a tablet viewport. */
 @media (max-width: 1024px) {
-  .ref-agents {
+  .ref-agents,
+  .ref-architecture {
     --nav-clearance: 24px;
   }
 
-  .ref-agents .ref-nav {
+  .ref-agents .ref-nav,
+  .ref-architecture .ref-nav {
     position: static;
     backdrop-filter: none;
   }
