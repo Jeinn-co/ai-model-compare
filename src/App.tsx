@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useState, type MouseEvent } from "react"
+import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from "react"
 import {
   APP_VERSION,
   EXTENDED_PROVIDERS,
@@ -220,6 +220,16 @@ export default function App() {
     setVisitedViews((prev) => prev.has(next) ? prev : new Set([...prev, next]))
   }
 
+  // The menu stays on screen while reading, so a page opened from it starts right under the menu
+  // instead of at the depth the last page was scrolled to.
+  const menuTop = useRef<HTMLDivElement>(null)
+  const menuUsed = useRef(false)
+  useLayoutEffect(() => {
+    if (!menuUsed.current) return
+    menuUsed.current = false
+    if (menuTop.current && menuTop.current.getBoundingClientRect().top < 0) menuTop.current.scrollIntoView({ block: "start", behavior: "instant" })
+  }, [view])
+
   useEffect(() => {
     if (!pinned) return
     const clear = (event: KeyboardEvent) => {
@@ -356,7 +366,9 @@ export default function App() {
   const openView = (event: MouseEvent<HTMLAnchorElement>, next: View) => {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
     event.preventDefault()
-    if (next !== view) pickView(next)
+    if (next === view) return
+    menuUsed.current = true
+    pickView(next)
   }
 
   const scoreLabel = source === "aa" ? t("intelligence") : t("score")
@@ -406,6 +418,7 @@ export default function App() {
 
       <GlobalSearch t={t} pageName={(item) => t(VIEW_TAB[item])} pageUrl={viewUrl} onPick={openEntry} />
 
+      <div ref={menuTop} />
       <nav className="view-menu" aria-label={t("comparison_views")}>
         <div className="view-tabs">
           {VIEW_GROUPS.map((group) => (

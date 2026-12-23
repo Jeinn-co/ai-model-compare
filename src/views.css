@@ -1,6 +1,15 @@
 /* Two menu levels: groups as tabs, then the pages of the open group. */
+:root {
+  --menu-bg: color-mix(in srgb, var(--accent) 5%, var(--paper));
+}
+
+/* The tint runs the full width of the window: a wide shadow, clipped to the height of the menu. */
 .view-menu {
   margin: 0 0 24px;
+  padding-bottom: 9px;
+  background: var(--menu-bg);
+  box-shadow: 0 0 0 100vmax var(--menu-bg);
+  clip-path: inset(0 -100vmax);
 }
 
 .view-tabs {
@@ -90,6 +99,22 @@
 
 .reference-view .view-pages {
   margin-top: 8px;
+}
+
+/* Wide screens: the menu stays at the top while reading, and the section index stops right under it. */
+@media (min-width: 980px) {
+  .reference-view {
+    --menu-height: 96px;
+    --side-top: calc(var(--menu-height) + 12px);
+  }
+
+  .reference-view .view-menu {
+    position: sticky;
+    z-index: 10;
+    top: 0;
+    height: var(--menu-height);
+    margin-bottom: 12px;
+  }
 }
 
 @media (max-width: 640px) {

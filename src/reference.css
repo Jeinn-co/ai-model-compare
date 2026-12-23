@@ -18,10 +18,6 @@
   --trend-past: #bac4d0;
 }
 
-.ref-security {
-  --rail: var(--attention);
-}
-
 .ref-content {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -59,7 +55,7 @@
   z-index: 4;
   top: 0;
   margin: 0 -16px 14px;
-  background: var(--paper);
+  background: var(--menu-bg);
 }
 
 .ref-side-bar {
@@ -71,7 +67,7 @@
   padding: 0 16px;
   border: 0;
   border-block: 1px solid var(--line);
-  background: var(--paper);
+  background: var(--menu-bg);
   color: var(--muted);
   font-size: 16px;
   text-align: left;
@@ -131,7 +127,7 @@
   margin: 0;
   padding: 8px 16px 16px;
   border-bottom: 1px solid var(--line-strong);
-  background: var(--paper);
+  background: var(--menu-bg);
   box-shadow: var(--shadow-menu);
   list-style: none;
   scrollbar-width: thin;
@@ -206,7 +202,7 @@
 @media (min-width: 980px) {
   .ref-page {
     --side-bar: 0px;
-    --nav-clearance: 18px;
+    --nav-clearance: calc(var(--side-top) + 6px);
     display: grid;
     grid-template-columns: 232px minmax(0, 1fr);
     gap: 24px;
@@ -219,10 +215,10 @@
 
   .ref-side {
     grid-column: 1;
-    top: 16px;
+    top: var(--side-top);
     margin: 0;
-    padding-right: 12px;
-    border-right: 1px solid var(--line);
+    padding: 8px;
+    border-radius: var(--radius-md);
   }
 
   .ref-side-bar {
@@ -232,7 +228,7 @@
   .ref-side-list {
     position: static;
     display: block;
-    max-height: calc(100vh - 32px);
+    max-height: calc(100vh - var(--side-top) - 32px);
     padding: 0;
     border: 0;
     box-shadow: none;
