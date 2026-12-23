@@ -1,6 +1,6 @@
 import type { Openness, Text, ToolRow } from "./guidance-data"
 
-// Reference pages: AI Agents (the main reference), then DevOps/SRE, security and software engineering as background, and shared extra concepts (updated 2026-12-23).
+// Reference pages: AI Agents (the main reference), then DevOps/SRE, security, system architecture, software engineering and project management as background, and shared extra concepts (updated 2026-12-23).
 // Add open-source tools only if their repos are not archived and have commits in the last 90 days.
 // Exception: a famous tool that has been archived or abandoned may stay, marked lowUse (gray), with its successor named in the note.
 // Owners use the GitHub profile name or the organization behind the repo. For closed products, use the company.
@@ -39,7 +39,7 @@ export type RefSection =
   | { kind: "terms"; id: string; title: Text; note?: Text; groups: readonly TermGroup[] }
   | { kind: "tools"; id: string; title: Text; note?: Text; groups: readonly ToolGroup[] }
   | { kind: "comparisons"; id: string; title: Text; note?: Text; items: readonly ComparisonItem[] }
-export type RefPageId = "agents" | "devops" | "security" | "engineering" | "management" | "more"
+export type RefPageId = "agents" | "devops" | "security" | "architecture" | "engineering" | "management" | "more"
 // rail: the section whose groups form a numbered sequence at the top of the page; without it the
 // page opens with an unnumbered map of its sections, because they are not steps.
 export type RefPage = { id: RefPageId; rail?: { section: string }; mapLabel: Text; sections: readonly RefSection[] }
@@ -885,6 +885,222 @@ export const SECURITY_PAGE: RefPage = {
 
 const pattern = (name: string, slug: string, en: string, zh: string) => term(name, `https://refactoring.guru/design-patterns/${slug}`, en, zh)
 
+export const ARCHITECTURE_PAGE: RefPage = {
+  id: "architecture",
+  mapLabel: ["Page sections", "本頁段落"],
+  sections: [
+    { kind: "terms", id: "overview", title: ["Overview", "總覽"], groups: [
+      { id: "definition", label: ["Definition", "定義"], rows: [
+        term("System architecture", "https://martinfowler.com/architecture/", "The important decisions about a system and the shared understanding of them: its parts, their boundaries and how they work together", "系統的重要決定，以及團隊對這些決定的共同理解：有哪些部分、邊界在哪裡、彼此怎麼合作"),
+        term("Software, system and enterprise architecture", "https://en.wikipedia.org/wiki/Systems_architecture", "Software architecture covers the structure and behavior of software; system architecture covers the wider system and how its parts interact; enterprise architecture aligns business and technology", "軟體架構著重軟體的結構與行為；系統架構涵蓋整體系統與彼此的互動；企業架構讓業務與技術保持一致"),
+        term("Architecture versus craft", undefined, "Architecture is the set of hard-to-reverse decisions, such as data ownership, boundaries and contracts; craft keeps each module deep, typed and easy to delete", "架構是難以反悔的決定，例如資料歸屬、邊界與契約；程式設計品質則是讓每個模組深入、有型別、容易刪掉重寫"),
+      ] },
+      { id: "direction", label: ["Direction", "方向"], rows: [
+        term("Evolutionary architecture and fitness functions", "https://www.thoughtworks.com/en-us/insights/articles/fitness-function-driven-development", "Expect the architecture to change, and guard its goals with automated checks (fitness functions), such as dependency direction in CI or a latency budget in production", "演進式架構與適應度函數：預期架構會持續改變，並用自動檢查守住目標，例如在 CI 檢查依賴方向、在正式環境量測延遲"),
+      ] },
+      { id: "approach", label: ["Approach", "做法"], rows: [
+        term("1. Start from quality attributes", "https://quality.arc42.org/", "Agree with stakeholders on the few qualities that matter most and their targets before comparing technologies", "先和利害關係人談定最重要的幾項品質屬性與目標，再比較技術"),
+        term("2. Take the simplest structure that fits", "https://martinfowler.com/bliki/MicroservicePremium.html", "Distribution adds cost and risk to every project; pay for it only when the system is too complex to manage as one", "分散式會替專案增加成本與風險；系統複雜到無法用單體管理時，才值得付這個代價"),
+        term("3. Record decisions and trade-offs", "https://adr.github.io/", "Write a short ADR with the options, the choice and its consequences, so later teams know why", "用簡短的 ADR 寫下選項、決定與後果，讓後來的人知道為什麼"),
+        term("4. Design boundaries for failure", "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/", "Set timeouts on remote calls, make retries safe, and change schemas in backward-compatible steps so a deploy can be rolled back", "遠端呼叫要設逾時，並確保重試安全；資料表分步做向下相容的變更，部署才能回退"),
+      ] },
+      { id: "risks", label: ["Risks", "風險"], rows: [
+        term("Distributed monolith", "https://martinfowler.com/articles/microservice-trade-offs.html", "Services split by technical layer still have to deploy together: all the latency of microservices, none of the independence", "依技術分層拆出的服務仍得一起部署：承受微服務的延遲，卻沒換到獨立性"),
+      ] },
+      { id: "debates", label: ["Open debates", "尚無定論"], rows: [
+        term("Monolith or microservices", "https://martinfowler.com/articles/microservice-trade-offs.html", "Independent services buy deploy and scaling freedom; a modular monolith keeps transactions and refactoring simple", "獨立服務換到部署與擴展的自由；模組化單體保有簡單的交易與重構"),
+        term("Design up front or let it emerge", "https://martinfowler.com/articles/designDead.html", "Planning ahead avoids costly rework; evolving the design avoids building for needs that never come", "事前設計可避免昂貴的重做；逐步演進則避免替不會發生的需求預先建造"),
+      ] },
+    ] },
+    { kind: "terms", id: "design", title: ["Architecture design", "架構設計"], note: ["Architects also need availability, capacity and disaster recovery (DevOps / SRE page) and Zero Trust and threat modeling (Security page).", "架構師還要懂可用性、容量與災難復原（見 DevOps／SRE 頁），以及零信任與威脅建模（見資安頁）。"], groups: [
+      { id: "decisions", label: ["Architecture decisions", "架構決策"], rows: [
+        term("Quality attributes and NFRs (Non-functional requirements)", "https://quality.arc42.org/", "Quality attributes are traits such as performance, availability, security and maintainability; NFRs state the level each must reach. They pull against each other, so rank them and set measurable targets before choosing an architecture.", "品質屬性與非功能需求：品質屬性是效能、可用性、安全、可維護性等系統特性；非功能需求則寫明各要達到什麼程度。彼此會衝突，選架構前先排優先順序，並訂出可量測的目標"),
+        term("ATAM (Architecture Tradeoff Analysis Method)", "https://www.sei.cmu.edu/library/architecture-tradeoff-analysis-method-collection/", "Evaluate an architecture against concrete quality scenarios with its stakeholders to expose risks and trade-offs early", "架構取捨分析：和利害關係人用具體的品質情境評估架構，及早找出風險與取捨點"),
+        term("Well-Architected Framework", "https://aws.amazon.com/architecture/well-architected/", "Cloud vendors' review checklists, grouped into pillars such as reliability, security, cost and performance; AWS, Azure and Google Cloud each publish one", "雲端架構完善框架：雲端廠商的架構檢查清單，依可靠性、安全、成本、效能等支柱分類；AWS、Azure、Google Cloud 各有一套"),
+        term("Build vs buy and TCO (Total cost of ownership)", "https://en.wikipedia.org/wiki/Total_cost_of_ownership", "Compare the full cost over the system's life, including operations, upgrades, staff and exit, not just the license or build price. A common rule of thumb is to build what sets the business apart and buy the rest; also weigh skills, risk, integration and vendor lock-in.", "自建或採購，比的是整個生命週期的整體擁有成本：維運、升級、人力與退場都要算，不只看授權費或開發費。常見的經驗法則是差異化的核心自建、其餘採購，但也要考量團隊能力、風險、整合與供應商鎖定"),
+        term("Event storming", "https://www.eventstorming.com/", "A workshop where business and engineering map domain events on a wall to find boundaries; a common start for DDD", "事件風暴：業務與工程一起把領域事件貼上牆，找出流程與邊界；常作為 DDD 的起點"),
+        term("ADR (Architecture decision record)", "https://adr.github.io/", "Records what was decided and why", "架構決策紀錄：做了什麼決定、為什麼"),
+        term("C4 model", "https://c4model.com/", "Four zoom levels of architecture diagrams: context, containers, components, code", "四層縮放的架構圖：系統情境、容器、元件、程式碼"),
+        term("Design docs and RFCs (Requests for comments)", "https://www.industrialempathy.com/posts/design-docs-at-google/", "Write the problem, options and trade-offs before building, and get review while change is cheap", "動工前寫下問題、選項與取捨，趁修改成本低時取得審查"),
+      ] },
+      { id: "boundaries", label: ["Domain and boundaries", "領域與邊界"], rows: [
+        term("Domain-Driven Design (DDD)", "https://www.domainlanguage.com/ddd/", "Model the business: bounded contexts, ubiquitous language, aggregates", "以業務領域建模：限界上下文、通用語言、聚合"),
+        term("CQRS (Command Query Responsibility Segregation)", "https://martinfowler.com/bliki/CQRS.html", "Separate models for reading and for writing", "讀和寫用不同的模型"),
+        term("Event sourcing", "https://martinfowler.com/eaaDev/EventSourcing.html", "Store the stream of events instead of the latest state; replay to rebuild", "存事件流而非最新狀態，可重播還原"),
+      ] },
+    ] },
+    { kind: "terms", id: "styles", title: ["Architecture styles", "架構風格"], groups: [
+      { id: "system", label: ["System shape", "系統整體"], rows: [
+        term("Modular monolith", "https://martinfowler.com/bliki/MonolithFirst.html", "One deployment, split inside into modules with clear domain boundaries. Start here while boundaries are unclear; extract services when independent deployment or scaling is worth the added complexity.", "單一部署，內部依領域切成邊界清楚的模組。邊界還不明確時先用它，等獨立部署或擴展值得多出來的複雜度，再拆服務"),
+        term("Conway's Law and Team Topologies", "https://teamtopologies.com/key-concepts", "System boundaries tend to reflect how teams communicate. Team Topologies uses clear team responsibilities and platform support to manage cognitive load.", "康威定律與團隊拓樸：系統邊界往往反映團隊的溝通方式。團隊拓樸透過明確的團隊職責與平台支援來控制認知負荷。"),
+        term("Event-driven", "https://martinfowler.com/articles/201701-event-driven.html", "Services talk through events, so the sender does not know the receivers", "服務透過事件溝通，發送方不必認識接收方"),
+        term("Multi-tenancy", "https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/overview", "Serve many customers from one system; choose isolation per tenant (shared tables, schema or database) and guard against noisy neighbors", "以一套系統服務多個客戶；依租戶選隔離層級（共用表、schema 或資料庫），並避免租戶之間互搶資源"),
+        term("Local-first and CRDTs", "https://www.inkandswitch.com/essay/local-first/", "Apps keep data on the device and sync later; CRDTs merge concurrent edits without conflicts", "應用把資料留在裝置上、之後再同步；CRDT 讓同時編輯自動合併不衝突"),
+        term("Actor model", "https://en.wikipedia.org/wiki/Actor_model", "Independent actors own their state and talk only through messages; Erlang, Akka and Orleans use it", "各自擁有狀態、只靠訊息溝通的獨立 actor；Erlang、Akka、Orleans 採用"),
+        aiReplaceable(term("Traditional SOA (Service-oriented architecture)", "https://aws.amazon.com/what-is/service-oriented-architecture/", "Enterprise-wide shared services, often connected through a central enterprise service bus (ESB); new systems more often choose microservices or a modular monolith", "傳統的服務導向架構：全企業共用服務，常以企業服務匯流排（ESB）集中連接；新系統多改用微服務或模組化單體")),
+      ] },
+      { id: "micro", label: ["Microservices and micro-frontends", "微服務與微前端"], note: ["Split a system so teams can build and deploy their parts on their own. Worth it when team independence matters more than the added operations. Service mesh is on the DevOps / SRE page.", "把系統拆開，讓各團隊能獨立開發與部署。團隊獨立性比增加的維運成本重要時才值得。Service mesh 見 DevOps／SRE 頁。"], rows: [
+        term("Microservices", "https://martinfowler.com/articles/microservices.html", "Small services split by business capability, each deployed on its own", "依業務能力拆成可獨立部署的小服務"),
+        term("Micro-frontends", "https://martinfowler.com/articles/micro-frontends.html", "Split a large front end into parts that teams build and deploy on their own, often with Module Federation", "把大型前端拆成各團隊獨立開發與部署的部分，常用 Module Federation"),
+        term("API gateway", "https://microservices.io/patterns/apigateway.html", "Single entry point that handles auth, routing and rate limits", "所有請求的單一入口，處理驗證、路由與限流"),
+        term("Backend for Frontend (BFF)", "https://samnewman.io/patterns/architectural/bff/", "A thin backend per client (web, mobile) that shapes APIs for that client", "每種前端（網頁、行動）各有一個薄後端，為它量身組裝 API"),
+        term("Service discovery", "https://microservices.io/patterns/service-registry.html", "Services register where they run and look each other up, because instances come and go", "服務發現：服務登記自己的位置並互相查詢，因為執行個體會不斷增減"),
+        term("Database per service vs shared database", "https://microservices.io/patterns/data/database-per-service.html", "Each service owns its data and others reach it only through its API or events; services can still share one database server if their tables stay private. Shared tables make cross-service transactions simple but tie schema changes together.", "每個服務擁有自己的資料，其他服務只能透過 API 或事件取用；只要資料表各自專屬，仍可共用同一台資料庫伺服器。共用資料表讓跨服務交易變簡單，但改結構會互相牽動"),
+        term("Strangler fig", "https://martinfowler.com/bliki/StranglerFigApplication.html", "Replace a legacy system piece by piece behind the same front door", "新系統逐步包住並取代舊系統"),
+      ] },
+    ] },
+    { kind: "terms", id: "apis", title: ["APIs and communication", "API 與通訊"], groups: [
+      { id: "api", label: ["API styles, contracts and transports", "API 風格、契約與傳輸"], rows: [
+        term("REST (Representational State Transfer)", "https://ics.uci.edu/~taylor/documents/2002-REST-TOIT.pdf", "An architectural style with constraints such as stateless requests and a uniform interface to resources", "一種架構風格，約束包含無狀態請求，以及透過統一介面操作資源"),
+        term("GraphQL", "https://graphql.org", "The client asks for exactly the fields it needs in one query", "用戶端一次查詢，只取所需欄位"),
+        term("gRPC", "https://grpc.io", "Typed, fast calls between services over HTTP/2, defined in Protocol Buffers; field numbers keep versions compatible", "服務之間有型別、走 HTTP/2 的快速呼叫，以 Protocol Buffers 定義；欄位編號維持跨版本相容"),
+        term("Protocol Buffers", "https://protobuf.dev", "Google's compact binary format with a schema; field numbers keep old and new versions compatible", "Google 的精簡二進位格式，附結構定義；欄位編號讓新舊版本相容"),
+        term("Webhooks", "https://www.standardwebhooks.com", "The other system calls your URL when something happens. Verify the signature, persist or enqueue the event, then return 2xx fast; dedupe by event ID because senders retry.", "事件發生時，對方主動打你的網址。驗證簽章，先把事件寫入儲存或佇列再快速回 2xx；依事件 ID 去重，因為對方會重送。"),
+        term("OpenAPI", "https://spec.openapis.org/oas/", "Specification for describing HTTP APIs, used to generate docs, clients and tests", "HTTP API 的描述規格，可用來產生文件、用戶端與測試"),
+        term("JSON Schema", "https://json-schema.org/specification", "Standard for describing and validating JSON; OpenAPI, structured outputs and MCP tools use it", "描述與驗證 JSON 的標準，OpenAPI、結構化輸出與 MCP 工具都用它"),
+        term("AsyncAPI", "https://www.asyncapi.com/docs/reference/specification/latest", "Describes contracts for event-driven APIs, including channels, operations and messages", "描述事件驅動 API 的契約，包含通道、操作與訊息"),
+        term("WebSocket", "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API", "Lets a client and server both send messages over one persistent connection. Plan for heartbeats and reconnects; once several servers must broadcast to the same users or rooms, add a pub/sub backplane.", "讓用戶端與伺服器透過同一條長連線互傳訊息。要處理心跳與重連；多台伺服器要對同一批使用者或房間廣播時，再加 pub/sub 中介層。"),
+        term("Server-sent events (SSE)", "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events", "Streams events one way from server to client over HTTP", "透過 HTTP 將事件從伺服器單向串流到用戶端"),
+        term("WebRTC", "https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API", "Peer-to-peer audio, video and data between browsers; needs signaling and STUN, plus a TURN relay when a direct path fails", "瀏覽器之間點對點的音訊、視訊與資料；需要信令與 STUN，直連失敗時再經 TURN 中繼"),
+        term("HTTP/3 (QUIC)", "https://www.rfc-editor.org/rfc/rfc9114", "HTTP over QUIC on UDP: faster connection setup, and one lost packet no longer stalls every stream; most browsers and CDNs support it", "跑在 UDP 上 QUIC 的 HTTP：連線建立更快，掉一個封包不會卡住所有串流；多數瀏覽器與 CDN 已支援"),
+        term("Problem Details (RFC 9457)", "https://www.rfc-editor.org/rfc/rfc9457.html", "Standard JSON body for HTTP API errors, with type, title, status and detail fields", "HTTP API 錯誤回應的標準 JSON 格式，含 type、title、status 與 detail 欄位"),
+      ] },
+    ] },
+    { kind: "terms", id: "distributed", title: ["Distributed system patterns", "分散式系統模式"], groups: [
+      { id: "resilience", label: ["Resilience", "韌性"], rows: [
+        term("Timeout / deadline propagation", "https://grpc.io/docs/guides/deadlines/", "Pass the remaining time budget to downstream calls so work stays within the original deadline", "將剩餘時間預算傳給下游呼叫，讓各服務在原請求的期限內完成工作"),
+        term("Retry with backoff and jitter", "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/", "Wait longer after each failure, with randomness, before retrying", "失敗後等待時間逐次加長並加隨機量，再重試"),
+        term("Circuit breaker", "https://martinfowler.com/bliki/CircuitBreaker.html", "Stop calling a failing dependency for a while to prevent cascading failure", "下游持續失敗就先斷開，避免連鎖崩潰"),
+        term("Bulkhead", "https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead", "Separate resource pools so one exhausted pool does not sink the rest", "隔離資源池，一處耗盡不拖垮全部"),
+        term("Idempotency and idempotency keys", "https://www.rfc-editor.org/rfc/rfc9110.html#name-idempotent-methods", "Repeating a request has the same intended effect as sending it once; responses can differ. For APIs that support it, resend with the same key (LINE calls it a retry key); message consumers track processed message IDs.", "冪等性與冪等鍵：重送請求與只送一次的預期效果相同，回應可以不同。API 支援時，重送要帶同一個鍵（LINE 稱為 retry key）；訊息消費端則記錄已處理的訊息 ID"),
+        term("Rate limiting", "https://learn.microsoft.com/en-us/azure/architecture/patterns/rate-limiting-pattern", "Cap how fast callers can send requests, to protect the service and share capacity", "限制呼叫頻率，保護服務也公平分配容量"),
+        term("Concurrency control and backpressure", "https://www.reactivemanifesto.org/glossary#back-pressure", "Pessimistic concurrency control locks data up front. Optimistic control checks for conflicts when saving. Backpressure lets a busy consumer signal producers to slow down.", "並行控制與背壓：悲觀控制先鎖定資料，樂觀控制在寫入時檢查衝突。背壓讓處理不及的消費端通知生產端放慢。"),
+      ] },
+      { id: "messaging-events", label: ["Messaging and events", "訊息與事件"], rows: [
+        term("Message queue", "https://aws.amazon.com/message-queue/", "Messages wait in line and each one is normally handled by one consumer, which smooths out traffic peaks. Examples: Amazon SQS, RabbitMQ.", "訊息佇列：訊息先排隊，每則通常由一個消費者處理，可緩衝流量尖峰。例：Amazon SQS、RabbitMQ"),
+        term("Pub/Sub (Publish–subscribe)", "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber", "Publish once and every subscriber gets its own copy. Examples: Google Cloud Pub/Sub, Amazon SNS.", "發布訂閱：發布一次，每個訂閱者各收到一份。例：Google Cloud Pub/Sub、Amazon SNS"),
+        term("Event bus", "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-bus.html", "A router that receives events and delivers them to targets by rule. Example: Amazon EventBridge.", "事件匯流排：接收事件，再依規則分派給不同目標的轉運站。例：Amazon EventBridge"),
+        term("Event streaming", "https://kafka.apache.org/intro", "Events are stored in order within a partition and kept for a time, so consumers can replay them. Example: Apache Kafka.", "事件串流：事件在分區內依序保存一段時間，消費者可以重播。例：Apache Kafka"),
+        term("Message delivery semantics", "https://kafka.apache.org/43/design/design/#message-delivery-semantics", "At-most-once may lose messages. At-least-once may redeliver them. Exactly-once means each message is processed once within the scope of the guarantee.", "至多一次可能遺失訊息，至少一次可能重複投遞，恰好一次則在保證範圍內讓每則訊息只處理一次。"),
+        term("Dead-letter queue", undefined, "Where messages go after repeated failures, so one bad message does not block the queue; monitor it and replay", "多次處理失敗的訊息移到這裡，避免單一壞訊息卡住佇列；要監控並可重送"),
+      ] },
+      { id: "data", label: ["Data and integration", "資料與整合"], rows: [
+        term("Saga", "https://microservices.io/patterns/data/saga.html", "Split a cross-service transaction into steps, with compensations on failure", "跨服務交易拆成多步，失敗時執行補償動作"),
+        term("Two-phase commit (2PC)", "https://martinfowler.com/articles/patterns-of-distributed-systems/two-phase-commit.html", "Atomic commit across participants via prepare then commit; correct but blocking, which is why sagas exist", "以準備、提交兩階段讓多方原子提交；正確但會阻塞，因此才有 Saga"),
+        rising(term("Durable execution", "https://docs.temporal.io/durable-execution", "Persist a workflow's event history so it can resume after failure, as Temporal does. This supports long-running AI agents that call tools or wait for human approval.", "持久化執行：保存工作流程的事件日誌，故障後可接續執行，例如 Temporal。適用於需要呼叫工具或等待人工核准的長時 AI 代理。")),
+        term("Transactional outbox", "https://microservices.io/patterns/data/transactional-outbox.html", "Write data and its event in one transaction, then publish the event", "資料與待發事件在同一交易寫入，再送出事件"),
+        term("Change data capture (CDC)", "https://debezium.io/documentation/reference/stable/architecture.html", "Stream row changes from the database transaction log to other systems", "從資料庫交易日誌把資料變更串流到其他系統"),
+        term("Expand–migrate–contract", "https://martinfowler.com/bliki/ParallelChange.html", "Add the new database schema or API alongside the old one, migrate clients and data as needed, then remove the old version.", "先讓新舊資料庫結構或 API 並行，依需要逐步遷移用戶端與資料，最後移除舊版。"),
+        term("CAP theorem (Consistency, availability, partition tolerance)", "https://cs.nyu.edu/~apanda/classes/sp25/papers/gilbert02brewers.pdf", "During a network partition, a system cannot guarantee both linearizability and a response to every request that reaches a non-failing node.", "網路分割期間，系統無法同時保證線性一致性，以及每個送達正常節點的請求都得到回應。"),
+        term("Consensus (Raft)", "https://raft.github.io/raft.pdf", "Nodes agree on the entries and order of a replicated log. Raft does this with an elected leader.", "多個節點對複寫日誌的內容與順序達成共識。Raft 透過選出的領導節點協調。"),
+        term("Replication and partitioning (sharding)", "https://learn.microsoft.com/en-us/azure/architecture/patterns/sharding", "Replication copies data across nodes. Asynchronous replicas can lag. Sharding splits data by key. Watch for hot keys, and use consistent hashing to limit data movement when shards change.", "資料複寫與分片：複寫將資料複製到多個節點，非同步副本可能落後。分片依鍵值拆分資料，要留意熱點鍵。一致性雜湊可減少分片增減時搬移的資料量。"),
+        term("Cache-aside", "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside", "Read the cache first; on a miss, load from the database and fill the cache", "先讀快取，沒有再查資料庫並寫回快取"),
+        term("Eventual consistency", "https://www.allthingsdistributed.com/2008/12/eventually_consistent.html", "Replicas eventually converge once updates stop", "停止更新後，各副本最終會收斂到一致狀態"),
+        term("Leader election and distributed locks", "https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html", "Pick one node to act using a consensus store such as etcd; protect writes with fencing tokens because locks can expire", "以 etcd 等共識儲存選出唯一執行的節點；鎖可能過期，寫入要用 fencing token 保護"),
+      ] },
+    ] },
+    { kind: "terms", id: "data", title: ["Data architecture", "資料架構"], groups: [
+      { id: "data", label: ["Data engineering", "資料工程"], rows: [
+        term("ETL / ELT (Extract, transform, load)", "https://www.ibm.com/think/topics/elt-vs-etl", "ETL transforms data before loading it; ELT loads raw data first and transforms it inside the warehouse, as dbt does", "擷取、轉換、載入：ETL 先轉換再載入；ELT 先載入原始資料，再在倉儲內轉換，例如 dbt"),
+        term("Batch and stream processing", "https://www.confluent.io/learn/batch-vs-real-time-data-processing/", "Process data in scheduled chunks or continuously as events arrive; pick by how fresh results must be", "資料按批排程處理，或在事件到達時持續處理；依結果需要多即時來選"),
+        term("Data lake, warehouse and lakehouse", "https://www.databricks.com/glossary/data-lakehouse", "Raw files in cheap storage, curated tables for SQL, or both through open table formats", "便宜儲存的原始檔、供 SQL 查詢的整理後表格，或以開放表格格式兩者兼得"),
+        aiReplaceable(term("Data mesh", "https://martinfowler.com/articles/data-mesh-principles.html", "Domain teams own and publish their data as products, on a shared self-serve platform. The hype has passed; teams now adopt parts of it.", "資料網格：由各領域團隊擁有並發布自己的資料產品，共用自助平台。熱潮已過，現在多半只採用部分做法")),
+      ] },
+    ] },
+    { kind: "terms", id: "cloud", title: ["Cloud and networking", "雲端與網路"], groups: [
+      { id: "models", label: ["Service models", "服務模式"], ordered: true, note: ["Ordered from infrastructure through platform to finished applications.", "由基礎設施、平台排到應用。"], rows: [
+        term("IaaS (Infrastructure as a service)", "https://csrc.nist.gov/pubs/sp/800/145/final", "Rent virtual machines, storage and networks; you manage the operating system and everything above it. Example: Amazon EC2.", "基礎設施即服務：租用虛擬機、儲存與網路；作業系統以上都由你管理。例：Amazon EC2"),
+        term("PaaS (Platform as a service)", "https://csrc.nist.gov/pubs/sp/800/145/final", "You deploy application code; the provider manages the servers, operating system and runtime. Example: Render.", "平台即服務：你只部署應用程式，伺服器、作業系統與執行環境由供應商管理。例：Render"),
+        term("FaaS (Function as a service)", "https://www.ibm.com/think/topics/faas", "Deploy single serverless functions that run on events or an HTTP request and are billed by use. Example: AWS Lambda, where a function URL or API Gateway gives the function an endpoint.", "函式即服務：部署單一函式（serverless function），由事件或 HTTP 請求觸發，依用量計費。例：AWS Lambda，可用 Function URL 或 API Gateway 取得端點"),
+        term("DBaaS (Database as a service)", "https://www.ibm.com/think/topics/dbaas", "A managed database; the provider handles setup, patching, backup and scaling. Example: Amazon RDS.", "資料庫即服務：託管資料庫，由供應商負責建置、修補、備份與擴充。例：Amazon RDS"),
+        term("BaaS (Backend as a service)", "https://martinfowler.com/articles/serverless.html", "Ready-made backend features such as sign-in, database and storage, called from the client. Example: Firebase.", "後端即服務：現成的後端功能，如登入、資料庫與儲存，由前端直接呼叫。例：Firebase"),
+        aiNative(term("AIaaS (AI as a service)", "https://azure.microsoft.com/en-us/resources/cloud-computing-dictionary/what-is-aiaas", "The broad term for AI capabilities rented from the cloud, such as speech, vision and language APIs. Example: Google Cloud Vision API.", "AI 即服務：雲端租用 AI 能力的總稱，如語音、視覺與語言 API。例：Google Cloud Vision API")),
+        term("SaaS (Software as a service)", "https://csrc.nist.gov/pubs/sp/800/145/final", "A finished application used over the internet; the provider runs everything. Example: Gmail.", "軟體即服務：透過網路使用的現成軟體，全部由供應商營運。例：Gmail"),
+      ] },
+      { id: "serverless", label: ["Serverless and scaling", "無伺服器與擴充"], rows: [
+        term("Serverless", "https://martinfowler.com/articles/serverless.html", "The provider manages the underlying compute. Apps can use managed functions and backend services.", "無伺服器：由供應商管理底層運算環境，可使用託管函式與後端服務。"),
+        term("Cold start", "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html", "The extra delay when a serverless platform has to start a new environment before running your code.", "冷啟動：無伺服器平台要先啟動新的執行環境才能跑程式，因而多出的延遲"),
+        term("Stateless", "https://12factor.net/processes", "The app keeps nothing between requests; state lives in a database, cache or object storage, so any instance can serve any request.", "無狀態：程式不記得前一次請求，狀態放在資料庫、快取或物件儲存，因此任何一份執行個體都能處理任何請求"),
+        term("Horizontal and vertical scaling", "https://learn.microsoft.com/en-us/azure/architecture/best-practices/auto-scaling", "Scale out by adding instances or scale up with a bigger machine; autoscaling adjusts instances to the load, and works best with stateless apps.", "水平擴充是加機器，垂直擴充是換更大的機器；自動擴縮會依負載增減執行個體，最適合無狀態的程式"),
+      ] },
+      { id: "network", label: ["Networking basics", "網路基礎"], rows: [
+        term("DNS and TTL", "https://www.cloudflare.com/learning/dns/what-is-dns/", "Name resolution behind every request; lower TTLs before a cutover so changes spread fast", "每個請求背後的名稱解析；切換前先調低 TTL，變更才會快速生效"),
+        term("HTTP caching and Cache-Control", "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching", "Cache-Control, ETag and cache keys decide what browsers and CDNs reuse; a wrong cache key can serve one user's page to another", "Cache-Control、ETag 與快取鍵決定瀏覽器與 CDN 能重用什麼；快取鍵設錯可能把某位使用者的頁面給了別人"),
+        term("L4 and L7 load balancing", "https://www.cloudflare.com/learning/performance/what-is-load-balancing/", "L4 balances TCP and UDP connections; L7 reads HTTP to route by path, header or cookie and can retry", "L4 依 TCP、UDP 連線分流；L7 讀取 HTTP，依路徑、標頭或 cookie 分流並可重試"),
+        term("TCP and UDP", "https://developer.mozilla.org/en-US/docs/Glossary/TCP", "TCP opens a connection and delivers data complete and in order; UDP just sends packets, with lower latency but no guarantee. Web pages have mostly used TCP; calls, games and HTTP/3 build on UDP.", "TCP 先建立連線，保證資料完整且依序送達；UDP 直接送封包，延遲低但不保證送達。網頁多用 TCP，通話、遊戲與 HTTP/3 以 UDP 為基礎"),
+        term("CDN and reverse proxy", "https://developer.mozilla.org/en-US/docs/Glossary/CDN", "A CDN keeps copies of content on servers near users. A reverse proxy stands in front of your servers and handles TLS, routing and caching.", "CDN（內容傳遞網路）把內容存在靠近使用者的節點；反向代理擋在伺服器前面，負責 TLS、路由與快取"),
+        term("VPC, subnets and NAT", "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html", "A private network in the cloud: public subnets route to an internet gateway, private subnets reach out through a NAT gateway when needed, and security groups filter traffic", "雲端裡的私有網路：公有子網有通往網際網路閘道的路由，私有子網需要連外時經 NAT 閘道，安全群組過濾流量"),
+      ] },
+    ] },
+    { kind: "tools", id: "tools", title: ["Tools", "工具"], note: ["Databases, message queues and data tools are on the Software engineering page, cloud platforms and API gateways on DevOps / SRE, and general diagram tools on More concepts.", "資料庫、訊息佇列與資料工具見「軟體工程」頁，雲端平台與 API 閘道見「DevOps／SRE」頁，通用繪圖工具見「其他補充」頁。"], groups: [
+      { id: "modeling", label: ["Architecture modeling", "架構建模"], tools: [
+        tool("Structurizr", "Structurizr", "https://structurizr.com", "partial", "Architecture diagrams as code for the C4 model", "以程式碼描述 C4 模型的架構圖"),
+      ] },
+    ] },
+    { kind: "comparisons", id: "comparisons", title: ["Architecture comparisons", "架構選型對照"], note: ["Side-by-side architecture trade-offs, data flows and production topologies.", "常見技術選型的架構邊界、資料流向與上線部署拓撲對照。"], items: [
+      {
+        id: "supabase-vs-neon",
+        title: ["Supabase vs Neon", "Supabase vs Neon"],
+        summary: [
+          "Both are now full Postgres backends with auth, storage, realtime and functions. The difference has moved from scope to model: Supabase is a mature platform with dedicated compute; Neon is serverless, branches the backend and scales to zero, but its backend services are new.",
+          "兩者現在都是完整的 Postgres 後端，具備登入、儲存、即時與函式。差異已從「做多少」轉為「怎麼做」：Supabase 是提供專屬運算資源的成熟平台；Neon 走 Serverless 路線，後端可分支、閒置可縮到零，但後端服務都還很新。",
+        ],
+        columns: [
+          ["Dimension", "比較維度"],
+          ["Supabase", "Supabase"],
+          ["Neon", "Neon"],
+        ],
+        table: [
+          { aspect: ["Positioning", "核心定位"], left: ["Open-source Postgres development platform, the original \"Firebase on Postgres\"; mature and independent", "開源的 Postgres 開發平台，最早的「Postgres 版 Firebase」；成熟、獨立營運"], right: ["Serverless backend for apps and agents on Lakebase Postgres; part of Databricks since 2025", "以 Lakebase Postgres 為核心、為應用與代理設計的 Serverless 後端；2025 年起屬於 Databricks"] },
+          { aspect: ["Backend services", "後端服務"], left: ["Auth, Storage, Realtime, Edge Functions, Data API (REST and GraphQL), Queues and Cron", "Auth、Storage、Realtime、Edge Functions、Data API（REST 與 GraphQL）、Queues 與 Cron"], right: ["Managed Better Auth, Data API, S3-compatible Object Storage, Functions, Realtime and AI Gateway, all declared in one neon.ts", "Managed Better Auth、Data API、相容 S3 的 Object Storage、Functions、Realtime 與 AI Gateway，全部在一個 neon.ts 宣告"] },
+          { aspect: ["Compute and storage", "運算與儲存"], left: ["One primary Postgres per project by default, with read replicas on paid plans. Free projects pause after 7 days of low activity. OrioleDB is in public beta. Multigres private alpha offers three-node HA, automatic failover and connection pooling; sharding is on the roadmap", "每個專案預設一個主要 Postgres，付費方案可用唯讀副本。免費專案低活動量持續 7 天後暫停。OrioleDB 公開測試中。Multigres 私有 alpha 提供三節點高可用、自動容錯切換與連線池，分片仍在規劃中"], right: ["Compute is separate from durable storage, so it scales to zero when idle and restarts without data loss", "運算與持久儲存分離，閒置時可縮到零，重啟也不會遺失資料"] },
+          { aspect: ["Branching", "分支"], left: ["Each branch is a new database with schema and optional seed data, with or without Git. Production data is excluded by default; with the PITR add-on, Include data in the Dashboard copies it", "每個分支是一個新資料庫，帶 schema，可加入種子資料，也可不接 Git。預設不含正式資料；有 PITR 加購功能時，可在 Dashboard 選擇 Include data 複製正式資料"], right: ["Postgres data and Object Storage are forked copy-on-write by default; schema-only database branches are also available. Each branch runs its own Functions at its own URLs and gets its own Auth environment", "預設以 copy-on-write 分叉 Postgres 資料與 Object Storage，也支援僅含 schema 的資料庫分支。每個分支在自己的網址執行獨立 Functions，並擁有獨立 Auth 環境"] },
+          { aspect: ["Realtime", "即時"], left: ["Generally available: database changes, broadcast and presence over WebSockets (unavailable on Multigres alpha)", "已正式推出：透過 WebSocket 提供資料庫變更、廣播與在線狀態（Multigres alpha 尚不支援）"], right: ["Beta in four supported AWS regions: live read-only, deterministic SELECT queries, including joins and aggregates. Functions such as now() and gen_random_uuid() are unsupported. Requires project-wide logical replication", "四個支援的 AWS 區域測試中：支援唯讀且結果具確定性的即時 SELECT 查詢（含 join 與彙總），不支援 now()、gen_random_uuid() 等函式，需為整個專案啟用邏輯複寫"] },
+          { aspect: ["Functions", "函式"], left: ["Edge Functions on Deno, short-lived and close to users", "以 Deno 執行的 Edge Functions，短時執行、靠近使用者"], right: ["Long-running Node.js 24 or Python 3.14 functions next to the data, with WebSockets and SSE. Time to first byte, stream heartbeat and waitUntil each have a 15-minute limit", "長時間執行的 Node.js 24 或 Python 3.14 函式，與資料同區，支援 WebSocket 與 SSE。首位元組回應時間、串流心跳間隔及 waitUntil 各有 15 分鐘上限"] },
+          { aspect: ["Maturity and regions", "成熟度與區域"], left: ["Mature core services across hosted regions, with Docker self-hosting for core backend services. Managed branching, the Management API and managed backups are cloud platform features unavailable when self-hosting", "核心服務成熟，託管區域皆有提供，核心後端服務可用 Docker 自架。託管分支、Management API 與託管備份屬於雲端平台功能，自架版本不提供"], right: ["Object Storage, Functions and AI Gateway run only in four AWS regions, including Singapore; Realtime is free during beta", "Object Storage、Functions 與 AI Gateway 只在四個 AWS 區域提供（含新加坡）；Realtime 測試期間免費"] },
+          { aspect: ["Server-side ORM", "後端 ORM"], left: ["Drizzle or Prisma connect directly or through Supavisor. Table owners such as postgres and roles with BYPASSRLS such as service_role bypass RLS by default. Authorization depends on the DB role; the server must enforce it when bypassing RLS", "Drizzle 或 Prisma 直連或經 Supavisor。資料表擁有者（如 postgres）及具 BYPASSRLS 權限的角色（如 service_role）預設繞過 RLS。授權取決於資料庫角色，繞過 RLS 時須由後端把關"], right: ["Drizzle or Prisma over the serverless driver; the same code works on every branch. The default owner role neondb_owner bypasses RLS. Authorization depends on the DB role; the server must enforce it when bypassing RLS", "Drizzle 或 Prisma 經 serverless 驅動連線，同一份程式碼在每個分支都能用。預設擁有者角色 neondb_owner 會繞過 RLS。授權取決於資料庫角色，繞過 RLS 時須由後端把關"] },
+        ],
+        diagrams: [
+          {
+            title: ["Two full Postgres backends", "兩個完整的 Postgres 後端"],
+            caption: [
+              "Similar services; the difference is the engine, maturity and how branching works.",
+              "服務項目相近，差在引擎、成熟度與分支方式。",
+            ],
+            image: ["diagrams/neon-vs-supabase-overview-en.jpg", "diagrams/neon-vs-supabase-overview.jpg"],
+          },
+          {
+            title: ["Branching: new database vs copy-on-write fork", "分支：新資料庫 vs copy-on-write 分叉"],
+            caption: [
+              "A Supabase preview branch starts with schema and optional seed data, with an Include data option when PITR is enabled. Neon forks Postgres and Object Storage copy-on-write, offers schema-only database branches, and runs separate Functions and Auth environments per branch.",
+              "Supabase 預覽分支從 schema 與選用的種子資料開始，啟用 PITR 後可選擇 Include data。Neon 以 copy-on-write 分叉 Postgres 與 Object Storage，也提供僅含 schema 的資料庫分支，每個分支有獨立 Functions 與 Auth 環境。",
+            ],
+            image: ["diagrams/neon-vs-supabase-branching-en.jpg", "diagrams/neon-vs-supabase-branching.jpg"],
+          },
+          {
+            title: ["Deploying a Next.js app on each backend", "Next.js 應用接上兩種後端的部署方式"],
+            caption: [
+              "Where server code runs, what the browser calls, and where authorization is checked.",
+              "伺服器程式、瀏覽器呼叫，以及授權在哪裡檢查。",
+            ],
+            image: ["diagrams/neon-vs-supabase-deployment-en.jpg", "diagrams/neon-vs-supabase-deployment.jpg"],
+          },
+        ],
+        verdict: [
+          ["Need production-grade auth, storage and realtime today, across hosted regions, or the option to self-host core services → Supabase.", "今天就需要正式等級的登入、儲存與即時，在託管區域皆可使用，或保留核心服務自架選項 → 選 Supabase。"],
+          ["Want scale-to-zero, preview branches that carry data, files and functions, or long-running agent functions next to the data, and can accept beta Realtime and four regions → Neon.", "要閒置縮到零、連資料、檔案與函式一起分支的預覽環境，或與資料同區的長時間代理函式，且能接受 Realtime 仍在測試、只有四個區域 → 選 Neon。"],
+        ],
+      },
+    ] },
+    { kind: "terms", id: "certifications", title: ["Certifications", "專業認證"], groups: [
+      { id: "all", label: ["Certifications", "認證"], rows: [
+        term("TOGAF Enterprise Architecture (Foundation / Practitioner)", "https://www.opengroup.org/certifications/togaf-certification-portfolio", "The Open Group's international framework certification (10th Edition) for enterprise architecture", "The Open Group 的國際企業架構標準認證（第 10 版，分 Foundation 與 Practitioner）"),
+        term("iSAQB CPSA (Certified Professional for Software Architecture)", "https://www.isaqb.org/certifications/", "Practice-oriented software architecture certification (Foundation, Advanced and Expert) focused on real system design", "偏向工程實務的軟體架構師認證（分 Foundation、Advanced 與 Expert），聚焦實際系統設計與決策"),
+      ] },
+    ] },
+  ],
+}
+
 export const ENGINEERING_PAGE: RefPage = {
   id: "engineering",
   mapLabel: ["Page sections", "本頁段落"],
@@ -892,30 +1108,25 @@ export const ENGINEERING_PAGE: RefPage = {
     { kind: "terms", id: "overview", title: ["Overview", "總覽"], groups: [
       { id: "definition", label: ["Definition", "定義"], rows: [
         term("Software engineering", "https://abseil.io/resources/swe-book/html/ch01.html", "Programming integrated over time: keeping a system understandable and changeable as people, requirements and scale change", "加上時間維度的程式開發：在人員、需求與規模變動下，讓系統一直看得懂、改得動"),
-        term("Architecture versus craft", undefined, "Architecture is the set of hard-to-reverse decisions, such as data ownership, boundaries and contracts; craft keeps each module deep, typed and easy to delete", "架構是難以反悔的決定，例如資料歸屬、邊界與契約；工藝則讓每個模組深入、有型別、容易刪掉重寫"),
       ] },
       { id: "direction", label: ["Direction", "方向"], rows: [
         term("From typing code to specifying and verifying", "https://openai.com/index/harness-engineering/", "Coding agents write routine code; engineers spend their time on specs, boundaries, repository context and the checks agents run against", "程式碼代理負責例行程式；工程師的時間轉向規格、邊界、repo 上下文，以及代理要通過的檢查"),
         term("Native toolchains", "https://devblogs.microsoft.com/typescript/", "TypeScript 7's Go-based compiler, Vite with Rolldown, Biome and Bun make strict checks fast enough to run on every change", "TypeScript 7 的 Go 編譯器、搭配 Rolldown 的 Vite、Biome 與 Bun，讓嚴格檢查快到每次修改都能跑"),
-        term("Modular monolith first", "https://martinfowler.com/bliki/MonolithFirst.html", "Teams start with one deployable split into strict modules, and extract services only when scale or team independence demands it", "團隊先做單一部署、內部模組邊界嚴謹的單體，等規模或團隊獨立性真的需要時才拆服務"),
-        term("Web-standard TypeScript", "https://standardschema.dev/", "Fetch, Request and Response, plus Standard Schema validators, let one TypeScript codebase run on Node, Bun and Workers", "Fetch、Request 與 Response，加上 Standard Schema 驗證器，讓同一份 TypeScript 能跑在 Node、Bun 與 Workers"),
+        term("Web-standard TypeScript", "https://standardschema.dev/", "Fetch, Request and Response let one TypeScript codebase run on Node, Bun and Workers; Standard Schema lets Hono, tRPC and AI SDKs accept any validator that implements it, such as Zod or Valibot", "Fetch、Request 與 Response 讓同一份 TypeScript 能跑在 Node、Bun 與 Workers；Standard Schema 讓 Hono、tRPC 與 AI SDK 接受任何支援它的驗證器，例如 Zod、Valibot"),
       ] },
       { id: "approach", label: ["Approach", "做法"], rows: [
-        term("1. Modular monolith, strict types", "https://martinfowler.com/bliki/MonolithFirst.html", "Keep one repo and one deploy until boundaries settle; use strict TypeScript and validate every external input with a schema at the edge", "邊界穩定前維持單一 repo 與單一部署；開啟嚴格 TypeScript，所有外部輸入在邊界用 schema 驗證"),
+        term("1. Strict types, validated input", "https://www.typescriptlang.org/tsconfig/strict.html", "Turn on strict TypeScript and check every external input against a schema at runtime", "開啟嚴格 TypeScript，所有外部輸入在執行時用 schema 驗證"),
         term("2. Fast, deterministic feedback", "https://kentcdodds.com/blog/the-testing-trophy-and-testing-classifications", "Type-check, lint and integration tests against a real database, locally and in CI; quick pass/fail signals improve both human and agent work", "在本機與 CI 跑型別檢查、lint 與接真實資料庫的整合測試；快速明確的通過／失敗訊號同時提升人與代理的產出"),
         term("3. Spec first, small changes", "https://www.industrialempathy.com/posts/design-docs-at-google/", "Agree on acceptance criteria or a short ADR before coding or delegating, and keep PRs small enough to actually read", "動工或交給代理前先對齊驗收條件或簡短 ADR，PR 保持小到真的讀得完"),
-        term("4. Design boundaries for failure", "https://martinfowler.com/bliki/ParallelChange.html", "Put timeouts, idempotency keys and pooling on every network and database call, and change schemas by expand, migrate, contract so deploys stay reversible", "每個網路與資料庫呼叫都設逾時、冪等鍵與連線池；資料表以擴充、遷移、收斂三步變更，部署才能隨時回退"),
-        term("5. Default TypeScript stack", undefined, "Next.js for apps, Astro for content, Hono for APIs, Drizzle on Postgres or Neon, Zod, Biome, Vitest and Playwright, on Bun or Node", "應用用 Next.js，內容站用 Astro，API 用 Hono，Drizzle 接 Postgres 或 Neon，加上 Zod、Biome、Vitest 與 Playwright，跑在 Bun 或 Node"),
+        term("4. Default TypeScript stack", undefined, "Next.js for apps, Astro for content, Hono for APIs, Drizzle on Postgres or Neon, Zod, Biome, Vitest and Playwright, on Bun or Node", "應用用 Next.js，內容站用 Astro，API 用 Hono，Drizzle 接 Postgres 或 Neon，加上 Zod、Biome、Vitest 與 Playwright，跑在 Bun 或 Node"),
       ] },
       { id: "failure-modes", label: ["Failure modes", "常見失敗"], rows: [
         term("AI code churn", "https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/", "In METR's early-2025 study, experienced developers took 19% longer with AI on their own repos while believing they were faster; unreviewed generated code piles up", "METR 2025 年初的研究中，資深開發者在自己的專案用 AI 反而多花 19% 時間，卻自認變快；沒審過的生成程式碼會越積越多"),
-        term("Distributed monolith", "https://martinfowler.com/articles/microservice-trade-offs.html", "Services split by technical layer still have to deploy together: all the latency of microservices, none of the independence", "依技術分層拆出的服務仍得一起部署：承受微服務的延遲，卻沒換到獨立性"),
         term("Data-layer bottlenecks", "https://use-the-index-luke.com/", "Missing indexes, N+1 queries, no connection pooling in serverless and breaking migrations are common causes of slowdowns and outages", "漏建索引、N+1 查詢、serverless 沒用連線池，以及破壞相容的遷移，是變慢與當機的常見原因"),
         term("Premature abstraction", undefined, "Speculative layers and needless dependencies slow every later change and widen supply-chain exposure; abstract once real duplication appears", "預先堆的抽象層與多餘相依會拖慢之後每次修改，還擴大供應鏈風險；真的重複了再抽象"),
       ] },
       { id: "debates", label: ["Open debates", "尚無定論"], rows: [
         term("Clean Code or deep modules", "https://web.stanford.edu/~ouster/cgi-bin/book.php", "Robert Martin favors tiny functions; John Ousterhout's A Philosophy of Software Design argues for fewer, deeper modules", "Robert Martin 主張短小的函式；John Ousterhout 的《A Philosophy of Software Design》主張更少、更深的模組"),
-        term("Monolith or microservices", "https://martinfowler.com/articles/microservice-trade-offs.html", "Independent services buy deploy and scaling freedom; a modular monolith keeps transactions and refactoring simple", "獨立服務換到部署與擴展的自由；模組化單體保有簡單的交易與重構"),
         term("Test pyramid or testing trophy", "https://kentcdodds.com/blog/the-testing-trophy-and-testing-classifications", "The pyramid weights unit tests; the trophy, popular in JavaScript, weights integration tests and static analysis", "測試金字塔重單元測試；JavaScript 圈流行的測試獎盃則重整合測試與靜態分析"),
         term("Does AI make developers faster", "https://metr.org/blog/2026-02-24-uplift-update/", "METR's early-2025 study found a 19% slowdown; its 2026 update suggests a speedup but calls the evidence weak", "METR 2025 年初的研究測得慢 19%；2026 年的更新顯示可能變快，但自承證據薄弱"),
         term("Server Components or islands", "https://docs.astro.build/en/concepts/islands/", "Next.js with RSC unifies data fetching and UI at the cost of complexity and caching surprises; Astro islands and TanStack Start trade that for simpler models", "Next.js 的 RSC 整合取資料與介面，代價是複雜度與快取意外；Astro islands 與 TanStack Start 改以較簡單的心智模型取勝"),
@@ -932,62 +1143,20 @@ export const ENGINEERING_PAGE: RefPage = {
         term("Composition over inheritance", "https://en.wikipedia.org/wiki/Composition_over_inheritance", "Reuse behavior by combining objects, not by deep class trees", "優先用組合重用行為，少用深層繼承"),
       ] },
     ] },
-    { kind: "terms", id: "architecture", title: ["Architecture", "架構"], groups: [
-      { id: "system", label: ["System shape", "系統整體"], rows: [
-        term("Layered", "https://en.wikipedia.org/wiki/Multitier_architecture", "Presentation, business and data layers, each calling only the one below", "表現、業務、資料分層，每層只呼叫下一層"),
-        term("Modular monolith", undefined, "One deployment, split inside into modules with clear domain boundaries", "單一部署，內部依領域切成邊界清楚的模組"),
-        term("Microservices", "https://martinfowler.com/articles/microservices.html", "Small services split by business capability, each deployed on its own", "依業務能力拆成可獨立部署的小服務"),
-        term("Conway's Law and Team Topologies", "https://teamtopologies.com/key-concepts", "System boundaries tend to reflect how teams communicate. Team Topologies uses clear team responsibilities and platform support to manage cognitive load.", "康威定律與團隊拓樸：系統邊界往往反映團隊的溝通方式。團隊拓樸透過明確的團隊職責與平台支援來控制認知負荷。"),
-        term("Event-driven", "https://martinfowler.com/articles/201701-event-driven.html", "Services talk through events, so the sender does not know the receivers", "服務透過事件溝通，發送方不必認識接收方"),
-        term("API gateway", "https://microservices.io/patterns/apigateway.html", "Single entry point that handles auth, routing and rate limits", "所有請求的單一入口，處理驗證、路由與限流"),
-        term("Strangler fig", "https://martinfowler.com/bliki/StranglerFigApplication.html", "Replace a legacy system piece by piece behind the same front door", "新系統逐步包住並取代舊系統"),
-        term("Multi-tenancy", "https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/overview", "Serve many customers from one system; choose isolation per tenant (shared tables, schema or database) and guard against noisy neighbors", "以一套系統服務多個客戶；依租戶選隔離層級（共用表、schema 或資料庫），並防範吵鬧鄰居"),
-        term("Backend for Frontend (BFF)", "https://samnewman.io/patterns/architectural/bff/", "A thin backend per client (web, mobile) that shapes APIs for that client", "每種前端（網頁、行動）各有一個薄後端，為它量身組裝 API"),
-        term("Local-first and CRDTs", "https://www.inkandswitch.com/essay/local-first/", "Apps keep data on the device and sync later; CRDTs merge concurrent edits without conflicts", "應用把資料留在裝置上、之後再同步；CRDT 讓同時編輯自動合併不衝突"),
-        term("Actor model", "https://en.wikipedia.org/wiki/Actor_model", "Independent actors own their state and talk only through messages; Erlang, Akka and Orleans use it", "各自擁有狀態、只靠訊息溝通的獨立 actor；Erlang、Akka、Orleans 採用"),
-      ] },
-      { id: "decisions", label: ["Architecture decisions", "架構決策"], rows: [
-        term("Quality attributes and NFRs (Non-functional requirements)", "https://quality.arc42.org/", "Quality attributes are traits such as performance, availability, security and maintainability; NFRs state the level each must reach. They pull against each other, so rank them and set measurable targets before choosing an architecture.", "品質屬性與非功能需求：品質屬性是效能、可用性、安全、可維護性等系統特性；非功能需求則寫明各要達到什麼程度。彼此會衝突，選架構前先排優先順序，並訂出可量測的目標"),
-        term("ATAM (Architecture Tradeoff Analysis Method)", "https://www.sei.cmu.edu/library/architecture-tradeoff-analysis-method-collection/", "Evaluate an architecture against concrete quality scenarios with its stakeholders to expose risks and trade-offs early", "架構取捨分析：和利害關係人用具體的品質情境評估架構，及早找出風險與取捨點"),
-        term("Architecture fitness functions", "https://www.thoughtworks.com/en-us/insights/articles/fitness-function-driven-development", "Automated checks that an architecture still meets its goals, such as dependency direction in CI or a latency budget measured in production", "適應度函數：把架構目標寫成自動檢查，例如在 CI 檢查依賴方向、在正式環境持續量測延遲，避免架構慢慢走樣"),
-        term("Well-Architected Framework", "https://aws.amazon.com/architecture/well-architected/", "Cloud vendors' review checklists, grouped into pillars such as reliability, security, cost and performance; AWS, Azure and Google Cloud each publish one", "雲端架構完善框架：雲端廠商的架構檢查清單，依可靠性、安全、成本、效能等支柱分類；AWS、Azure、Google Cloud 各有一套"),
-        term("Build vs buy and TCO (Total cost of ownership)", "https://en.wikipedia.org/wiki/Total_cost_of_ownership", "Compare the full cost over the system's life, including operations, upgrades, staff and exit, not just the license or build price. A common rule of thumb is to build what sets the business apart and buy the rest; also weigh skills, risk, integration and vendor lock-in.", "自建或採購，比的是整個生命週期的整體擁有成本：維運、升級、人力與退場都要算，不只看授權費或開發費。常見的經驗法則是差異化的核心自建、其餘採購，但也要考量團隊能力、風險、整合與供應商鎖定"),
-        term("Event storming", "https://www.eventstorming.com/", "A workshop where business and engineering map domain events on a wall to find boundaries; a common start for DDD", "事件風暴：業務與工程一起把領域事件貼上牆，找出流程與邊界；常作為 DDD 的起點"),
-        term("ADR (Architecture decision record)", "https://adr.github.io/", "Records what was decided and why", "架構決策紀錄：做了什麼決定、為什麼"),
-        term("C4 model", "https://c4model.com/", "Four zoom levels of architecture diagrams: context, containers, components, code", "四層縮放的架構圖：系統情境、容器、元件、程式碼"),
-        term("Design docs and RFCs (Requests for comments)", "https://www.industrialempathy.com/posts/design-docs-at-google/", "Write the problem, options and trade-offs before building, and get review while change is cheap", "動工前寫下問題、選項與取捨，趁修改成本低時取得審查"),
-      ] },
+    { kind: "terms", id: "code", title: ["Code structure and front end", "程式結構與前端"], groups: [
       { id: "inside", label: ["Inside the code", "程式內部"], rows: [
+        term("Layered", "https://en.wikipedia.org/wiki/Multitier_architecture", "Presentation, business and data layers, each calling only the one below", "表現、業務、資料分層，每層只呼叫下一層"),
         term("Hexagonal (ports and adapters)", "https://alistair.cockburn.us/hexagonal-architecture/", "Core logic reaches the outside through interfaces, so the database and UI can be swapped.", "核心邏輯透過介面接外部，資料庫與 UI 可以替換。"),
         term("Clean Architecture", "https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html", "Concentric layers where dependencies point only inward to business rules; the same idea as hexagonal", "同心圓分層，依賴只往內指向業務規則；與六角架構同一原則"),
+        term("Vertical slice architecture", "https://www.jimmybogard.com/vertical-slice-architecture/", "Organize code by feature, from route to database, instead of by technical layer, so one change stays in one place", "依功能從路由到資料庫垂直組織程式碼，而不是依技術分層，讓一次修改集中在同一處"),
         term("Dependency injection (DI)", "https://martinfowler.com/articles/injection.html", "A component receives its dependencies from outside, so implementations can be swapped and tested in isolation", "依賴注入：元件的依賴由外部提供，實作可替換，也方便隔離測試"),
         term("Inversion of Control (IoC)", "https://martinfowler.com/bliki/InversionOfControl.html", "A framework calls your code instead of your code driving the flow, as with event handlers and lifecycle hooks; dependency injection applies the same idea to how dependencies are supplied", "控制反轉：由框架呼叫你的程式，而不是由你的程式主導流程，例如事件處理與生命週期 hook；依賴注入是把同一概念用在依賴的提供方式"),
         aiReplaceable(term("Aspect-oriented programming (AOP)", "https://docs.spring.io/spring-framework/reference/core/aop.html", "Move cross-cutting concerns such as logging, authorization and transactions out of business code and apply them around it. Spring still uses it for declarative transactions, but most developers now use it indirectly instead of writing their own aspects; middleware and decorators are close relatives.", "切面導向：把 log、權限、交易等橫跨多處的邏輯抽離業務程式，再從外圍套用。Spring 的宣告式交易仍以它實作，但多數人現在是間接使用，很少自己寫切面；middleware 與 decorator 是相近做法")),
         term("Higher-order function (HOF)", "https://eloquentjavascript.net/05_higher_order.html", "A function that takes or returns another function: map and filter take one, while withRetry(fn) returns a wrapped version and keeps its settings in a closure", "高階函式：接收或回傳函式的函式。map、filter 接收函式；withRetry(fn) 則回傳包裝後的新函式，並以閉包保存設定"),
-        term("Domain-Driven Design (DDD)", "https://www.domainlanguage.com/ddd/", "Model the business: bounded contexts, ubiquitous language, aggregates", "以業務領域建模：限界上下文、通用語言、聚合"),
-        term("CQRS (Command Query Responsibility Segregation)", "https://martinfowler.com/bliki/CQRS.html", "Separate models for reading and for writing", "讀和寫用不同的模型"),
-        term("Event sourcing", "https://martinfowler.com/eaaDev/EventSourcing.html", "Store the stream of events instead of the latest state; replay to rebuild", "存事件流而非最新狀態，可重播還原"),
         term("MVC (Model–view–controller)", "https://developer.mozilla.org/en-US/docs/Glossary/MVC", "Separates data, UI and control logic; the base of most web and UI frameworks", "模型、畫面、控制分開；多數網頁與 UI 框架的基礎"),
-        term("Vertical slice architecture", "https://www.jimmybogard.com/vertical-slice-architecture/", "Organize code by feature, from route to database, instead of by technical layer, so one change stays in one place", "依功能從路由到資料庫垂直組織程式碼，而不是依技術分層，讓一次修改集中在同一處"),
-      ] },
-      { id: "api", label: ["API styles, contracts and transports", "API 風格、契約與傳輸"], rows: [
-        term("REST (Representational State Transfer)", "https://ics.uci.edu/~taylor/documents/2002-REST-TOIT.pdf", "An architectural style with constraints such as stateless requests and a uniform interface to resources", "一種架構風格，約束包含無狀態請求，以及透過統一介面操作資源"),
-        term("GraphQL", "https://graphql.org", "The client asks for exactly the fields it needs in one query", "用戶端一次查詢，只取所需欄位"),
-        term("gRPC", "https://grpc.io", "Typed, fast calls between services over HTTP/2, defined in Protocol Buffers; field numbers keep versions compatible", "服務之間有型別、走 HTTP/2 的快速呼叫，以 Protocol Buffers 定義；欄位編號維持跨版本相容"),
-        term("Protocol Buffers", "https://protobuf.dev", "Google's compact binary format with a schema; field numbers keep old and new versions compatible", "Google 的精簡二進位格式，附結構定義；欄位編號讓新舊版本相容"),
-        term("Webhooks", "https://www.standardwebhooks.com", "The other system calls your URL when something happens. Verify the signature, persist or enqueue the event, then return 2xx fast; dedupe by event ID because senders retry.", "事件發生時，對方主動打你的網址。驗證簽章，先把事件寫入儲存或佇列再快速回 2xx；依事件 ID 去重，因為對方會重送。"),
-        term("OpenAPI", "https://spec.openapis.org/oas/", "Specification for describing HTTP APIs, used to generate docs, clients and tests", "HTTP API 的描述規格，可用來產生文件、用戶端與測試"),
-        term("JSON Schema", "https://json-schema.org/specification", "Standard for describing and validating JSON; OpenAPI, structured outputs and MCP tools use it", "描述與驗證 JSON 的標準，OpenAPI、結構化輸出與 MCP 工具都用它"),
-        term("AsyncAPI", "https://www.asyncapi.com/docs/reference/specification/latest", "Describes contracts for event-driven APIs, including channels, operations and messages", "描述事件驅動 API 的契約，包含通道、操作與訊息"),
-        term("WebSocket", "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API", "Lets a client and server both send messages over one persistent connection. Plan for heartbeats and reconnects; once several servers must broadcast to the same users or rooms, add a pub/sub backplane.", "讓用戶端與伺服器透過同一條長連線互傳訊息。要處理心跳與重連；多台伺服器要對同一批使用者或房間廣播時，再加 pub/sub 中介層。"),
-        term("Server-sent events (SSE)", "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events", "Streams events one way from server to client over HTTP", "透過 HTTP 將事件從伺服器單向串流到用戶端"),
-        term("WebRTC", "https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API", "Peer-to-peer audio, video and data between browsers; needs signaling and STUN, plus a TURN relay when a direct path fails", "瀏覽器之間點對點的音訊、視訊與資料；需要信令與 STUN，直連失敗時再經 TURN 中繼"),
-        term("Fetch API", "https://fetch.spec.whatwg.org/", "The WHATWG standard HTTP client built into browsers, Node, Bun and Deno; enough for most apps today", "WHATWG 標準的 HTTP 用戶端，瀏覽器、Node、Bun、Deno 都內建，現在多數應用用它就夠"),
-        term("HTTP/3 (QUIC)", "https://www.rfc-editor.org/rfc/rfc9114", "HTTP over QUIC on UDP: faster connection setup, and one lost packet no longer stalls every stream; most browsers and CDNs support it", "跑在 UDP 上 QUIC 的 HTTP：連線建立更快，掉一個封包不會卡住所有串流；多數瀏覽器與 CDN 已支援"),
-        term("Problem Details (RFC 9457)", "https://www.rfc-editor.org/rfc/rfc9457.html", "Standard JSON body for HTTP API errors, with type, title, status and detail fields", "HTTP API 錯誤回應的標準 JSON 格式，含 type、title、status 與 detail 欄位"),
-        rising(term("Standard Schema", "https://standardschema.dev/", "A shared interface from the Zod, Valibot and ArkType authors, so Hono, tRPC and AI SDKs accept any validator without adapters", "Zod、Valibot 與 ArkType 作者共同制定的介面，讓 Hono、tRPC 與 AI SDK 不用轉接器就能接受任何驗證器")),
       ] },
       { id: "web-frontend", label: ["Web front end", "網頁前端"], rows: [
+        term("Fetch API", "https://fetch.spec.whatwg.org/", "The WHATWG standard HTTP client built into browsers, Node, Bun and Deno; enough for most apps today", "WHATWG 標準的 HTTP 用戶端，瀏覽器、Node、Bun、Deno 都內建，現在多數應用用它就夠"),
         term("Core Web Vitals", "https://web.dev/articles/vitals", "Google's field metrics for user experience: LCP for loading, INP for responsiveness, CLS for layout shift; they affect search ranking", "Google 以真實使用者量測的體驗指標：LCP 看載入、INP 看互動回應、CLS 看版面位移；會影響搜尋排名"),
         term("SPA and MPA", "https://developer.mozilla.org/en-US/docs/Glossary/SPA", "A single-page application loads once and swaps content with JavaScript; a multi-page application loads a new HTML page on each navigation.", "單頁應用（SPA）只載入一次，之後用 JavaScript 換內容；多頁應用（MPA）每次換頁都載入新的 HTML"),
         term("CSR (Client-side rendering)", "https://developer.mozilla.org/en-US/docs/Glossary/CSR", "The browser downloads JavaScript and builds the page. Fits dashboards and apps behind a login; the first load is slower and SEO is weaker.", "用戶端渲染：瀏覽器下載 JavaScript 後自己畫出頁面。適合後台與登入後的應用；首次載入較慢，SEO 較弱"),
@@ -997,9 +1166,7 @@ export const ENGINEERING_PAGE: RefPage = {
         term("Hydration, islands and Server Components", "https://docs.astro.build/en/concepts/islands/", "Ship less JavaScript: hydrate only interactive islands (Astro) or keep components on the server (React Server Components)", "少送 JavaScript：只讓互動區塊 hydrate（Astro islands），或讓元件留在伺服器（React Server Components）"),
         term("View Transitions API", "https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API", "Native browser transitions between DOM states and pages; Astro and Next.js wire it in", "瀏覽器原生的狀態與頁面轉場；Astro、Next.js 已內建串接"),
         term("Accessibility (WCAG 2.2)", "https://www.w3.org/WAI/standards-guidelines/wcag/", "The accessibility standard: semantic HTML, keyboard access, contrast and labels. The European Accessibility Act has applied to many consumer products and services in the EU since June 2025.", "無障礙標準：語意化 HTML、鍵盤操作、對比與標籤。歐洲無障礙法自 2025 年 6 月起適用於歐盟多數消費性產品與服務。"),
-        term("Progressive Web App (PWA)", "https://web.dev/explore/progressive-web-apps", "An installable web app with offline support through a service worker and manifest", "透過 service worker 與 manifest，可安裝、可離線的網頁應用"),
         term("Signals", "https://github.com/tc39/proposal-signals", "Fine-grained reactive values that update only what depends on them; used by Solid, Svelte 5 runes, Angular and Vue, with a TC39 proposal", "細粒度的反應式值，只更新依賴它的地方；Solid、Svelte 5 runes、Angular、Vue 都用，TC39 也有提案"),
-        term("Micro-frontends", "https://martinfowler.com/articles/micro-frontends.html", "Split a large front end into parts that teams build and deploy on their own, often with Module Federation", "把大型前端拆成各團隊獨立開發與部署的部分，常用 Module Federation"),
         term("Design systems and design tokens", "https://www.designtokens.org/", "Shared components plus named values for color, spacing and type, so design and code stay in sync", "共用元件加上顏色、間距、字級等具名數值，讓設計與程式保持一致"),
         term("Code splitting and tree shaking", "https://developer.mozilla.org/en-US/docs/Glossary/Tree_shaking", "Load code only when a route needs it and drop unused exports at build time to shrink bundles", "依路由按需載入程式碼，並在建置時移除未使用的匯出，縮小打包檔"),
         term("Web Workers and Service Workers", "https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API", "Workers run code off the main thread; service workers sit between the page and the network for caching, offline and push", "Worker 在主執行緒外執行程式；Service Worker 介於頁面與網路之間，負責快取、離線與推播"),
@@ -1038,44 +1205,9 @@ export const ENGINEERING_PAGE: RefPage = {
         pattern("Chain of Responsibility", "chain-of-responsibility", "Pass a request along a chain of handlers, as middleware does", "請求沿著處理者鏈傳遞，例如 middleware"),
       ] },
     ] },
-    { kind: "terms", id: "distributed", title: ["Distributed system patterns", "分散式系統模式"], groups: [
-      { id: "resilience", label: ["Resilience", "韌性"], rows: [
-        term("Timeout / deadline propagation", "https://grpc.io/docs/guides/deadlines/", "Pass the remaining time budget to downstream calls so work stays within the original deadline", "將剩餘時間預算傳給下游呼叫，讓各服務在原請求的期限內完成工作"),
-        term("Retry with backoff and jitter", "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/", "Wait longer after each failure, with randomness, before retrying", "失敗後等待時間逐次加長並加隨機量，再重試"),
-        term("Circuit breaker", "https://martinfowler.com/bliki/CircuitBreaker.html", "Stop calling a failing dependency for a while to prevent cascading failure", "下游持續失敗就先斷開，避免連鎖崩潰"),
-        term("Bulkhead", "https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead", "Separate resource pools so one exhausted pool does not sink the rest", "隔離資源池，一處耗盡不拖垮全部"),
-        term("Idempotency", "https://www.rfc-editor.org/rfc/rfc9110.html#name-idempotent-methods", "Repeating a request has the same intended effect as sending it once. Responses can differ. Message consumers do this by tracking processed message IDs.", "重送請求與只送一次的預期效果相同，回應可以不同。訊息消費端靠記錄已處理的訊息 ID 做到。"),
-        term("Rate limiting", "https://learn.microsoft.com/en-us/azure/architecture/patterns/rate-limiting-pattern", "Cap how fast callers can send requests, to protect the service and share capacity", "限制呼叫頻率，保護服務也公平分配容量"),
-        term("Concurrency control and backpressure", "https://www.reactivemanifesto.org/glossary#back-pressure", "Pessimistic concurrency control locks data up front. Optimistic control checks for conflicts when saving. Backpressure lets a busy consumer signal producers to slow down.", "並行控制與背壓：悲觀控制先鎖定資料，樂觀控制在寫入時檢查衝突。背壓讓處理不及的消費端通知生產端放慢。"),
-        term("Retry keys", "https://developers.line.biz/en/docs/messaging-api/retrying-api-request/", "Resend a failed request with the same idempotency key so the server does it once; LINE's Messaging API uses X-Line-Retry-Key to avoid duplicate messages", "失敗重送時帶同一個冪等鍵，讓伺服器只處理一次；LINE Messaging API 以 X-Line-Retry-Key 避免重複發訊"),
-      ] },
-      { id: "messaging-events", label: ["Messaging and events", "訊息與事件"], rows: [
-        term("Message queue", "https://aws.amazon.com/message-queue/", "Messages wait in line and each one is normally handled by one consumer, which smooths out traffic peaks. Examples: Amazon SQS, RabbitMQ.", "訊息佇列：訊息先排隊，每則通常由一個消費者處理，可緩衝流量尖峰。例：Amazon SQS、RabbitMQ"),
-        term("Pub/Sub (Publish–subscribe)", "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber", "Publish once and every subscriber gets its own copy. Examples: Google Cloud Pub/Sub, Amazon SNS.", "發布訂閱：發布一次，每個訂閱者各收到一份。例：Google Cloud Pub/Sub、Amazon SNS"),
-        term("Event bus", "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-bus.html", "A router that receives events and delivers them to targets by rule. Example: Amazon EventBridge.", "事件匯流排：接收事件，再依規則分派給不同目標的轉運站。例：Amazon EventBridge"),
-        term("Event streaming", "https://kafka.apache.org/intro", "Events are stored in order within a partition and kept for a time, so consumers can replay them. Example: Apache Kafka.", "事件串流：事件在分區內依序保存一段時間，消費者可以重播。例：Apache Kafka"),
-        term("Message delivery semantics", "https://kafka.apache.org/43/design/design/#message-delivery-semantics", "At-most-once may lose messages. At-least-once may redeliver them. Exactly-once means each message is processed once within the scope of the guarantee.", "至多一次可能遺失訊息，至少一次可能重複投遞，恰好一次則在保證範圍內讓每則訊息只處理一次。"),
-        term("Dead-letter queue", undefined, "Where messages go after repeated failures, so one bad message does not block the queue; monitor it and replay", "多次處理失敗的訊息移到這裡，避免單一壞訊息卡住佇列；要監控並可重送"),
-      ] },
-      { id: "data", label: ["Data and integration", "資料與整合"], rows: [
-        term("ACID (Atomicity, consistency, isolation, durability) and transaction isolation", "https://www.postgresql.org/docs/current/transaction-iso.html", "Isolation levels govern which changes concurrent transactions see and when retries may be needed.", "原子性、一致性、隔離性與持久性。隔離等級決定並行交易能看見哪些變更，以及何時可能需要重試。"),
-        term("Saga", "https://microservices.io/patterns/data/saga.html", "Split a cross-service transaction into steps, with compensations on failure", "跨服務交易拆成多步，失敗時執行補償動作"),
-        term("Two-phase commit (2PC)", "https://martinfowler.com/articles/patterns-of-distributed-systems/two-phase-commit.html", "Atomic commit across participants via prepare then commit; correct but blocking, which is why sagas exist", "以準備、提交兩階段讓多方原子提交；正確但會阻塞，因此才有 Saga"),
-        rising(term("Durable execution", "https://docs.temporal.io/durable-execution", "Persist a workflow's event history so it can resume after failure, as Temporal does. This supports long-running AI agents that call tools or wait for human approval.", "持久化執行：保存工作流程的事件日誌，故障後可接續執行，例如 Temporal。適用於需要呼叫工具或等待人工核准的長時 AI 代理。")),
-        term("Transactional outbox", "https://microservices.io/patterns/data/transactional-outbox.html", "Write data and its event in one transaction, then publish the event", "資料與待發事件在同一交易寫入，再送出事件"),
-        term("Change data capture (CDC)", "https://debezium.io/documentation/reference/stable/architecture.html", "Stream row changes from the database transaction log to other systems", "從資料庫交易日誌把資料變更串流到其他系統"),
-        term("Expand–migrate–contract", "https://martinfowler.com/bliki/ParallelChange.html", "Add the new database schema or API alongside the old one, migrate clients and data as needed, then remove the old version.", "先讓新舊資料庫結構或 API 並行，依需要逐步遷移用戶端與資料，最後移除舊版。"),
-        term("CAP theorem (Consistency, availability, partition tolerance)", "https://cs.nyu.edu/~apanda/classes/sp25/papers/gilbert02brewers.pdf", "During a network partition, a system cannot guarantee both linearizability and a response to every request that reaches a non-failing node.", "網路分割期間，系統無法同時保證線性一致性，以及每個送達正常節點的請求都得到回應。"),
-        term("Consensus (Raft)", "https://raft.github.io/raft.pdf", "Nodes agree on the entries and order of a replicated log. Raft does this with an elected leader.", "多個節點對複寫日誌的內容與順序達成共識。Raft 透過選出的領導節點協調。"),
-        term("Replication and partitioning (sharding)", "https://learn.microsoft.com/en-us/azure/architecture/patterns/sharding", "Replication copies data across nodes. Asynchronous replicas can lag. Sharding splits data by key. Watch for hot keys, and use consistent hashing to limit data movement when shards change.", "資料複寫與分片：複寫將資料複製到多個節點，非同步副本可能落後。分片依鍵值拆分資料，要留意熱點鍵。一致性雜湊可減少分片增減時搬移的資料量。"),
-        term("Consistent hashing", "https://en.wikipedia.org/wiki/Consistent_hashing", "Maps keys to nodes so adding or removing a node moves only a small share of keys", "把鍵對應到節點，增減節點時只搬移少量的鍵"),
-        term("Cache-aside", "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside", "Read the cache first; on a miss, load from the database and fill the cache", "先讀快取，沒有再查資料庫並寫回快取"),
-        term("Eventual consistency", "https://www.allthingsdistributed.com/2008/12/eventually_consistent.html", "Replicas eventually converge once updates stop", "停止更新後，各副本最終會收斂到一致狀態"),
-        term("Leader election and distributed locks", "https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html", "Pick one node to act using a consensus store such as etcd; protect writes with fencing tokens because locks can expire", "以 etcd 等共識儲存選出唯一執行的節點；鎖可能過期，寫入要用 fencing token 保護"),
-      ] },
-    ] },
-    { kind: "terms", id: "data", title: ["Data", "資料"], groups: [
+    { kind: "terms", id: "fundamentals", title: ["Database and computer science basics", "資料庫與資工基礎"], groups: [
       { id: "databases", label: ["Database fundamentals", "資料庫基本功"], rows: [
+        term("ACID (Atomicity, consistency, isolation, durability) and transaction isolation", "https://www.postgresql.org/docs/current/transaction-iso.html", "Isolation levels govern which changes concurrent transactions see and when retries may be needed.", "原子性、一致性、隔離性與持久性。隔離等級決定並行交易能看見哪些變更，以及何時可能需要重試。"),
         term("Indexes and query plans", "https://use-the-index-luke.com/", "B-tree indexes make lookups fast but writes slower; read the plan with EXPLAIN before adding one", "B-tree 索引讓查詢變快但寫入變慢；加索引前先用 EXPLAIN 看執行計畫"),
         term("N+1 query problem", undefined, "Loading a list and then querying once per row; fix it with joins, eager loading or DataLoader batching", "先載入清單再逐筆查詢；用 join、預先載入或 DataLoader 批次解決"),
         term("Normalization", "https://en.wikipedia.org/wiki/Database_normalization", "Store each fact once to avoid update anomalies; denormalize on purpose for read speed", "每個事實只存一次以避免更新異常；為了讀取速度才刻意反正規化"),
@@ -1083,11 +1215,9 @@ export const ENGINEERING_PAGE: RefPage = {
         term("LSM trees and B-trees", undefined, "B-trees keep sorted pages and favor reads; LSM trees append, then merge files in the background (compaction), favoring writes (RocksDB, Cassandra)", "B-tree 維護排序好的頁面、偏重讀取；LSM tree 追加寫入、再於背景合併整理檔案（compaction），偏重寫入（RocksDB、Cassandra）"),
         term("UUIDv7 and sortable IDs", "https://www.rfc-editor.org/rfc/rfc9562", "Time-ordered IDs that index better than random UUIDv4 and can be generated anywhere, unlike a single auto-increment; they do reveal creation time", "依時間排序的 ID，索引效率比隨機 UUIDv4 好，且不像單一自增序號需集中產生；代價是會透露建立時間"),
       ] },
-      { id: "data", label: ["Data engineering", "資料工程"], rows: [
-        term("ETL / ELT (Extract, transform, load)", "https://www.ibm.com/think/topics/elt-vs-etl", "ETL transforms data before loading it; ELT loads raw data first and transforms it inside the warehouse, as dbt does", "擷取、轉換、載入：ETL 先轉換再載入；ELT 先載入原始資料，再在倉儲內轉換，例如 dbt"),
-        term("Batch and stream processing", "https://www.confluent.io/learn/batch-vs-real-time-data-processing/", "Process data in scheduled chunks or continuously as events arrive; pick by how fresh results must be", "資料按批排程處理，或在事件到達時持續處理；依結果需要多即時來選"),
-        term("Data lake, warehouse and lakehouse", "https://www.databricks.com/glossary/data-lakehouse", "Raw files in cheap storage, curated tables for SQL, or both through open table formats", "便宜儲存的原始檔、供 SQL 查詢的整理後表格，或以開放表格格式兩者兼得"),
-        aiReplaceable(term("Data mesh", "https://martinfowler.com/articles/data-mesh-principles.html", "Domain teams own and publish their data as products, on a shared self-serve platform. The hype has passed; teams now adopt parts of it.", "資料網格：由各領域團隊擁有並發布自己的資料產品，共用自助平台。熱潮已過，現在多半只採用部分做法")),
+      { id: "cs", label: ["Computer science basics", "資工基礎"], rows: [
+        term("Big O and core data structures", "https://en.wikipedia.org/wiki/Big_O_notation", "How time and memory grow with input size; choose arrays, hash maps, trees, heaps and graphs by their costs", "時間與記憶體隨輸入規模成長的速度；依成本選擇陣列、雜湊表、樹、堆積與圖"),
+        term("Processes, threads and concurrency", "https://go.dev/blog/waza-talk", "A process has its own memory; threads inside it share memory. Concurrency is dealing with many tasks at once; parallelism is running them at the same instant.", "行程有自己的記憶體，同一行程內的執行緒共用記憶體。並行是同時處理多件事，平行是真的在同一瞬間執行"),
       ] },
     ] },
     { kind: "terms", id: "practices", title: ["Practices", "開發實務"], groups: [
@@ -1098,7 +1228,6 @@ export const ENGINEERING_PAGE: RefPage = {
         term("Test doubles", "https://martinfowler.com/bliki/TestDouble.html", "Stubs, fakes and mocks stand in for real dependencies in tests", "以 stub、fake、mock 在測試中替代真實依賴"),
         term("Property-based testing and fuzzing", "https://hypothesis.readthedocs.io/en/latest/", "Property-based tests generate inputs to check invariants. Fuzzing tries many varied inputs to uncover crashes and other failures.", "屬性測試與模糊測試：屬性測試自動產生輸入，驗證不變量。模糊測試嘗試大量不同輸入，找出崩潰等故障。"),
         term("Consumer-driven contract testing", "https://docs.pact.io/getting_started/how_pact_works", "Consumers record the interface behavior they rely on and providers verify it before release", "使用方記錄依賴的介面行為，提供方在發布前驗證相容性"),
-        term("Monorepo", "https://monorepo.tools", "Many projects in one repo with shared tooling and atomic changes; needs build caching and code owners to scale", "多個專案放在同一 repo，共用工具並可原子變更；要靠建置快取與程式碼負責人才撐得住規模"),
         term("Code review", "https://google.github.io/eng-practices/review/", "Google's published guide for reviewers and authors", "Google 公開的 code review 指南"),
         term("Pair programming", "https://martinfowler.com/articles/on-pair-programming.html", "Two people at one task; with AI, the agent is often the second", "兩人共同完成一項程式工作，也可由 AI 代理擔任搭檔"),
         term("Refactoring", "https://refactoring.com/", "Improve structure without changing behavior", "不改行為，改善結構"),
@@ -1108,7 +1237,8 @@ export const ENGINEERING_PAGE: RefPage = {
         term("Mob programming", "https://en.wikipedia.org/wiki/Mob_programming", "The whole team works on one thing at one keyboard, rotating the driver", "全隊在同一台電腦上做同一件事，輪流操作"),
         term("Testing trophy", "https://kentcdodds.com/blog/the-testing-trophy-and-testing-classifications", "Static analysis at the base, then mostly integration tests, fewer unit and end-to-end tests; the common JavaScript alternative to the pyramid", "以靜態分析為底，整合測試為主，單元與端對端測試較少；JavaScript 圈常用來取代測試金字塔"),
       ] },
-      { id: "branching", label: ["Branching and pull requests", "分支策略與 PR"], rows: [
+      { id: "branching", label: ["Repositories, branching and pull requests", "Repo、分支策略與 PR"], rows: [
+        term("Monorepo", "https://monorepo.tools", "Many projects in one repo with shared tooling and atomic changes; needs build caching and code owners to scale", "多個專案放在同一 repo，共用工具並可原子變更；要靠建置快取與程式碼負責人才撐得住規模"),
         term("Trunk-based development", "https://trunkbaseddevelopment.com/", "Short-lived branches merged back to main often", "短命分支，頻繁合回主幹"),
         term("Stacked PRs", "https://www.stacking.dev/", "Split a large change into a chain of small dependent PRs that are reviewed and merged in order", "把大改動拆成一串相依的小 PR，依序審查合併"),
         term("GitHub Flow", "https://docs.github.com/en/get-started/using-github/github-flow", "One long-lived branch, main, which always stays deployable. How to use it: branch from main, commit and push, open a pull request for review and CI, merge into main and deploy, then delete the branch. If something breaks, revert the pull request. Best for web apps that deploy at any time and run one version.", "只有 main 一條長期分支，而且隨時可部署。用法：從 main 開短分支 → 修改並 push → 發 PR，審查並跑 CI → 合回 main 並部署 → 刪除分支；出問題就 revert 那個 PR。適合隨時部署、只有一個線上版本的 Web 應用"),
@@ -1260,15 +1390,6 @@ export const ENGINEERING_PAGE: RefPage = {
             tool("Axum", "Tokio", "https://github.com/tokio-rs/axum", "open", "Rust web framework from the Tokio team", "Tokio 團隊的 Rust 網頁框架"),
             tool("Phoenix", "Phoenix", "https://github.com/phoenixframework/phoenix", "open", "Elixir framework with real-time channels and LiveView", "Elixir 框架，內建即時頻道與 LiveView"),
           ] },
-          { id: "mobile", label: ["Cross-platform mobile and desktop", "跨平台行動與桌面開發"], tools: [
-            tool("React Native", "React", "https://github.com/react/react-native", "open", "Native mobile apps written in React", "以 React 撰寫原生行動 App"),
-            tool("Expo", "Expo", "https://github.com/expo/expo", "open", "The recommended way to build and ship React Native apps", "官方推薦的 React Native 開發與發布方式"),
-            tool("Flutter", "Google", "https://github.com/flutter/flutter", "open", "Google's UI toolkit in Dart for mobile, web and desktop", "Google 以 Dart 打造的跨行動、網頁與桌面 UI 工具"),
-            tool("Electron", "Electron", "https://github.com/electron/electron", "open", "Desktop apps from web tech on Chromium and Node; VS Code, Slack and Discord use it", "以 Chromium 與 Node 用網頁技術做桌面應用；VS Code、Slack、Discord 都用它"),
-            rising(tool("Tauri", "Tauri", "https://github.com/tauri-apps/tauri", "open", "Small desktop and mobile apps with a web front end and a Rust core, using the system WebView", "網頁前端搭配 Rust 核心、使用系統 WebView 的輕量桌面與行動應用")),
-            tool("Capacitor", "Ionic", "https://github.com/ionic-team/capacitor", "open", "Wraps a web app as a native iOS and Android app with plugins for device APIs; Ionic's successor to Cordova", "把網頁應用包成 iOS、Android 原生 App，以外掛存取裝置功能；Ionic 用來接替 Cordova"),
-            rising(tool("Kotlin Multiplatform", "JetBrains", "https://kotlinlang.org/multiplatform/", "open", "Share Kotlin logic across Android, iOS, desktop and web; Compose Multiplatform shares the UI too", "在 Android、iOS、桌面與網頁之間共用 Kotlin 邏輯；Compose Multiplatform 還能共用 UI")),
-          ] },
       ] },
       { id: "messaging-platforms", label: ["Messaging platforms and real-time", "通訊平台與即時連線"], note: ["Reach users where they chat, and push updates the moment they happen", "在使用者聊天的地方觸及他們，並即時推送更新"], parts: [
           { id: "chat-apis", label: ["Chat apps and bot APIs", "通訊軟體與機器人 API"], tools: [
@@ -1402,37 +1523,43 @@ export const ENGINEERING_PAGE: RefPage = {
         tool("fzf", "Junegunn Choi", "https://github.com/junegunn/fzf", "open", "Fuzzy finder for files, shell history and anything piped in", "模糊搜尋檔案、指令歷史與任何輸入"),
         tool("GitHub CLI", "GitHub", "https://github.com/cli/cli", "open", "Pull requests, issues, Actions and the GitHub API from the terminal", "在終端處理 PR、issue、Actions 與 GitHub API"),
       ] },
-      { id: "packages", label: ["Package management and build", "套件管理與建置"], tools: [
-        tool("Vite", "VoidZero", "https://github.com/vitejs/vite", "open", "The default front-end dev server and bundler. Vite 8 (March 2026) bundles with Rolldown and Oxc. Its company, VoidZero, joined Cloudflare in June 2026; still MIT.", "主流的前端開發伺服器與打包器。Vite 8（2026 年 3 月）改用 Rolldown 與 Oxc 打包。開發公司 VoidZero 於 2026 年 6 月併入 Cloudflare，仍為 MIT 授權。"),
-        rising(tool("Rolldown", "VoidZero", "https://github.com/rolldown/rolldown", "open", "Rust bundler with a Rollup-compatible API; the bundler inside Vite 8", "Rust 打包器，API 相容 Rollup；Vite 8 的打包核心")),
-        tool("Turbopack", "Vercel", "https://nextjs.org/docs/app/api-reference/turbopack", "open", "Next.js's Rust bundler, the default since Next.js 16", "Next.js 的 Rust 打包器，Next.js 16 起為預設"),
-        tool("Rspack", "ByteDance", "https://github.com/web-infra-dev/rspack", "open", "Rust bundler with a webpack-compatible API for fast migrations", "API 相容 webpack 的 Rust 打包器，方便遷移"),
-        tool("SWC", "SWC", "https://github.com/swc-project/swc", "open", "Rust compiler for JavaScript and TypeScript, used by Next.js", "Rust 撰寫的 JavaScript、TypeScript 編譯器，Next.js 使用"),
-        lowUse(tool("esbuild", "Evan Wallace", "https://github.com/evanw/esbuild", "open", "Go bundler that made fast builds normal and powered Vite through version 7; Rolldown and Oxc now take its place", "以 Go 撰寫、讓快速建置成為常態的打包器，Vite 7 以前都靠它；現由 Rolldown 與 Oxc 接手")),
-        tool("npm", "npm", "https://github.com/npm/cli", "open", "Node.js's default package manager and the largest package registry", "Node.js 預設的套件管理器，也是最大的套件倉庫"),
-        tool("pnpm", "pnpm", "https://github.com/pnpm/pnpm", "open", "Fast, disk-efficient npm alternative with strict dependencies; common in monorepos", "快速又省空間的 npm 替代品，相依管理嚴格，monorepo 常用"),
-        tool("Yarn", "Yarn", "https://github.com/yarnpkg/berry", "open", "npm alternative with workspaces and Plug'n'Play installs", "npm 替代品，支援 workspace 與 Plug'n'Play 安裝"),
-        tool("pip", "Python Packaging Authority", "https://github.com/pypa/pip", "open", "Python's standard package installer", "Python 的標準套件安裝工具"),
-        rising(tool("uv", "Astral", "https://github.com/astral-sh/uv", "open", "Very fast Python package and project manager written in Rust; replaces pip, venv and pyenv", "以 Rust 寫成、極快的 Python 套件與專案管理工具，可取代 pip、venv 與 pyenv")),
-        aiReplaceable(tool("Poetry", "Python Poetry", "https://github.com/python-poetry/poetry", "open", "Python dependency and packaging tool; uv is replacing it in new projects", "Python 的相依與打包工具；新專案多改用 uv")),
-        tool("Conda", "conda", "https://github.com/conda/conda", "open", "Package and environment manager for Python plus native libraries, common in data science", "管理 Python 與原生函式庫的套件與環境，資料科學常用"),
-        tool("Cargo", "Rust", "https://github.com/rust-lang/cargo", "open", "Rust's build tool and package manager", "Rust 的建置工具與套件管理"),
-        tool("Composer", "Composer", "https://github.com/composer/composer", "open", "PHP's package manager", "PHP 的套件管理"),
-        tool("NuGet", "Microsoft", "https://www.nuget.org", "open", ".NET's package manager", ".NET 的套件管理"),
-        tool("nvm", "nvm", "https://github.com/nvm-sh/nvm", "open", "Installs and switches Node.js versions per project", "依專案安裝與切換 Node.js 版本"),
-        tool("mise", "jdx", "https://github.com/jdx/mise", "open", "Manages tool versions, environment variables and tasks for any language; replaces nvm, pyenv and asdf", "管理任何語言的工具版本、環境變數與任務；可取代 nvm、pyenv、asdf"),
-        tool("Maven", "The Apache Software Foundation", "https://github.com/apache/maven", "open", "Java's standard build and dependency tool, configured in pom.xml", "Java 的標準建置與相依管理，以 pom.xml 設定"),
-        tool("Gradle", "Gradle", "https://github.com/gradle/gradle", "open", "Build tool for Java, Kotlin and Android, configured in code", "Java、Kotlin 與 Android 的建置工具，以程式碼設定"),
-        tool("Homebrew", "Homebrew", "https://github.com/Homebrew/brew", "open", "The package manager for developer tools on macOS; also runs on Linux", "macOS 上安裝開發工具的套件管理器，也支援 Linux"),
-        tool("GNU Make", "GNU Project", "https://www.gnu.org/software/make/", "open", "Runs build steps from a Makefile; still a common task runner in many repos", "依 Makefile 執行建置步驟，至今仍是許多 repo 的常用任務入口"),
-        tool("Turborepo", "Vercel", "https://github.com/vercel/turborepo", "open", "Task runner with build caching for JavaScript monorepos", "JavaScript monorepo 的任務執行與建置快取"),
-        tool("Nx", "Nx", "https://github.com/nrwl/nx", "open", "Monorepo build system with caching and affected-only runs", "有快取、只跑受影響專案的 monorepo 建置系統"),
-        tool("Changesets", "Changesets", "https://github.com/changesets/changesets", "open", "Versioning and changelogs for monorepo packages", "monorepo 套件的版本與變更紀錄管理"),
-        tool("Bazel", "Google", "https://github.com/bazelbuild/bazel", "open", "Google's hermetic, cached build for very large multi-language repos", "Google 的封閉式快取建置，用於超大型多語言 repo"),
-        aiReplaceable(tool("webpack", "webpack", "https://github.com/webpack/webpack", "open", "The bundler of the last decade; new projects pick Vite or Turbopack", "過去十年的主流打包器，新專案多改選 Vite 或 Turbopack")),
-        aiReplaceable(tool("Babel", "Babel", "https://github.com/babel/babel", "open", "The JavaScript compiler that made modern syntax usable everywhere; new toolchains use SWC, esbuild or Oxc instead", "讓新語法到處可用的 JavaScript 編譯器；新工具鏈改用 SWC、esbuild 或 Oxc")),
-        aiReplaceable(tool("Rollup", "Rollup", "https://github.com/rollup/rollup", "open", "The ES module bundler behind Vite 7 and many libraries; Rolldown replaces it in Vite 8", "Vite 7 與許多函式庫使用的 ES 模組打包器；Vite 8 改用 Rolldown 取代")),
-        aiReplaceable(tool("Parcel", "Parcel", "https://github.com/parcel-bundler/parcel", "open", "Zero-config bundler; few new projects choose it now", "零設定打包器；新專案已少選用")),
+      { id: "packages", label: ["Packages, builds and monorepos", "套件、建置與 Monorepo"], parts: [
+          { id: "monorepo", label: ["Monorepo", "Monorepo"], note: ["In JavaScript, workspaces in pnpm, npm, Yarn or Bun link the packages; these tools cache and order the builds and releases.", "JavaScript 專案由 pnpm、npm、Yarn 或 Bun 的 workspaces 連結套件；以下工具負責建置快取、執行順序與發布。"], tools: [
+            tool("Turborepo", "Vercel", "https://github.com/vercel/turborepo", "open", "Task runner with build caching for JavaScript monorepos", "JavaScript monorepo 的任務執行與建置快取"),
+            tool("Nx", "Nx", "https://github.com/nrwl/nx", "open", "Monorepo build system with caching and affected-only runs", "有快取、只跑受影響專案的 monorepo 建置系統"),
+            tool("Changesets", "Changesets", "https://github.com/changesets/changesets", "open", "Versioning and changelogs for monorepo packages", "monorepo 套件的版本與變更紀錄管理"),
+            tool("Bazel", "Google", "https://github.com/bazelbuild/bazel", "open", "Google's hermetic, cached build for very large multi-language repos", "Google 的封閉式快取建置，用於超大型多語言 repo"),
+          ] },
+          { id: "managers", label: ["Package and version managers", "套件與版本管理"], tools: [
+            tool("npm", "npm", "https://github.com/npm/cli", "open", "Node.js's default package manager and the largest package registry", "Node.js 預設的套件管理器，也是最大的套件倉庫"),
+            tool("pnpm", "pnpm", "https://github.com/pnpm/pnpm", "open", "Fast, disk-efficient npm alternative with strict dependencies; common in monorepos", "快速又省空間的 npm 替代品，相依管理嚴格，monorepo 常用"),
+            tool("Yarn", "Yarn", "https://github.com/yarnpkg/berry", "open", "npm alternative with workspaces and Plug'n'Play installs", "npm 替代品，支援 workspace 與 Plug'n'Play 安裝"),
+            tool("pip", "Python Packaging Authority", "https://github.com/pypa/pip", "open", "Python's standard package installer", "Python 的標準套件安裝工具"),
+            rising(tool("uv", "Astral", "https://github.com/astral-sh/uv", "open", "Very fast Python package and project manager written in Rust; replaces pip, venv and pyenv", "以 Rust 寫成、極快的 Python 套件與專案管理工具，可取代 pip、venv 與 pyenv")),
+            aiReplaceable(tool("Poetry", "Python Poetry", "https://github.com/python-poetry/poetry", "open", "Python dependency and packaging tool; uv is replacing it in new projects", "Python 的相依與打包工具；新專案多改用 uv")),
+            tool("Conda", "conda", "https://github.com/conda/conda", "open", "Package and environment manager for Python plus native libraries, common in data science", "管理 Python 與原生函式庫的套件與環境，資料科學常用"),
+            tool("Cargo", "Rust", "https://github.com/rust-lang/cargo", "open", "Rust's build tool and package manager", "Rust 的建置工具與套件管理"),
+            tool("Composer", "Composer", "https://github.com/composer/composer", "open", "PHP's package manager", "PHP 的套件管理"),
+            tool("NuGet", "Microsoft", "https://www.nuget.org", "open", ".NET's package manager", ".NET 的套件管理"),
+            tool("nvm", "nvm", "https://github.com/nvm-sh/nvm", "open", "Installs and switches Node.js versions per project", "依專案安裝與切換 Node.js 版本"),
+            tool("mise", "jdx", "https://github.com/jdx/mise", "open", "Manages tool versions, environment variables and tasks for any language; replaces nvm, pyenv and asdf", "管理任何語言的工具版本、環境變數與任務；可取代 nvm、pyenv、asdf"),
+            tool("Homebrew", "Homebrew", "https://github.com/Homebrew/brew", "open", "The package manager for developer tools on macOS; also runs on Linux", "macOS 上安裝開發工具的套件管理器，也支援 Linux"),
+          ] },
+          { id: "bundlers", label: ["Bundlers and build tools", "打包與建置"], tools: [
+            tool("Vite", "VoidZero", "https://github.com/vitejs/vite", "open", "The default front-end dev server and bundler. Vite 8 (March 2026) bundles with Rolldown and Oxc. Its company, VoidZero, joined Cloudflare in June 2026; still MIT.", "主流的前端開發伺服器與打包器。Vite 8（2026 年 3 月）改用 Rolldown 與 Oxc 打包。開發公司 VoidZero 於 2026 年 6 月併入 Cloudflare，仍為 MIT 授權。"),
+            rising(tool("Rolldown", "VoidZero", "https://github.com/rolldown/rolldown", "open", "Rust bundler with a Rollup-compatible API; the bundler inside Vite 8", "Rust 打包器，API 相容 Rollup；Vite 8 的打包核心")),
+            tool("Turbopack", "Vercel", "https://nextjs.org/docs/app/api-reference/turbopack", "open", "Next.js's Rust bundler, the default since Next.js 16", "Next.js 的 Rust 打包器，Next.js 16 起為預設"),
+            tool("Rspack", "ByteDance", "https://github.com/web-infra-dev/rspack", "open", "Rust bundler with a webpack-compatible API for fast migrations", "API 相容 webpack 的 Rust 打包器，方便遷移"),
+            tool("SWC", "SWC", "https://github.com/swc-project/swc", "open", "Rust compiler for JavaScript and TypeScript, used by Next.js", "Rust 撰寫的 JavaScript、TypeScript 編譯器，Next.js 使用"),
+            lowUse(tool("esbuild", "Evan Wallace", "https://github.com/evanw/esbuild", "open", "Go bundler that made fast builds normal and powered Vite through version 7; Rolldown and Oxc now take its place", "以 Go 撰寫、讓快速建置成為常態的打包器，Vite 7 以前都靠它；現由 Rolldown 與 Oxc 接手")),
+            tool("Maven", "The Apache Software Foundation", "https://github.com/apache/maven", "open", "Java's standard build and dependency tool, configured in pom.xml", "Java 的標準建置與相依管理，以 pom.xml 設定"),
+            tool("Gradle", "Gradle", "https://github.com/gradle/gradle", "open", "Build tool for Java, Kotlin and Android, configured in code", "Java、Kotlin 與 Android 的建置工具，以程式碼設定"),
+            tool("GNU Make", "GNU Project", "https://www.gnu.org/software/make/", "open", "Runs build steps from a Makefile; still a common task runner in many repos", "依 Makefile 執行建置步驟，至今仍是許多 repo 的常用任務入口"),
+            aiReplaceable(tool("webpack", "webpack", "https://github.com/webpack/webpack", "open", "The bundler of the last decade; new projects pick Vite or Turbopack", "過去十年的主流打包器，新專案多改選 Vite 或 Turbopack")),
+            aiReplaceable(tool("Babel", "Babel", "https://github.com/babel/babel", "open", "The JavaScript compiler that made modern syntax usable everywhere; new toolchains use SWC, esbuild or Oxc instead", "讓新語法到處可用的 JavaScript 編譯器；新工具鏈改用 SWC、esbuild 或 Oxc")),
+            aiReplaceable(tool("Rollup", "Rollup", "https://github.com/rollup/rollup", "open", "The ES module bundler behind Vite 7 and many libraries; Rolldown replaces it in Vite 8", "Vite 7 與許多函式庫使用的 ES 模組打包器；Vite 8 改用 Rolldown 取代")),
+            aiReplaceable(tool("Parcel", "Parcel", "https://github.com/parcel-bundler/parcel", "open", "Zero-config bundler; few new projects choose it now", "零設定打包器；新專案已少選用")),
+          ] },
       ] },
       { id: "lint", label: ["Linters, type checkers, formatters and hooks", "程式檢查、型別檢查、格式化與提交鉤子"], tools: [
         tool("ESLint", "ESLint", "https://github.com/eslint/eslint", "open", "The standard JavaScript and TypeScript linter", "JavaScript 與 TypeScript 的標準檢查工具"),
@@ -1469,9 +1596,6 @@ export const ENGINEERING_PAGE: RefPage = {
         tool("Fork", "Fork", "https://git-fork.com", "closed", "Fast, polished Git client for macOS and Windows", "macOS 與 Windows 上快速精緻的 Git 用戶端"),
         tool("Graphite", "Cursor", "https://graphite.dev", "closed", "Stacked pull requests and AI code review on top of GitHub; joined Cursor in December 2025", "在 GitHub 上做堆疊 PR 與 AI 程式碼審查；2025 年 12 月加入 Cursor"),
         aiReplaceable(tool("Sourcetree", "Atlassian", "https://www.sourcetreeapp.com", "closed", "Free visual Git client for macOS and Windows", "免費的 macOS、Windows 圖形化 Git 用戶端")),
-      ] },
-      { id: "modeling", label: ["Architecture modeling", "架構建模"], tools: [
-        tool("Structurizr", "Structurizr", "https://structurizr.com", "partial", "Architecture diagrams as code for the C4 model", "以程式碼描述 C4 模型的架構圖"),
       ] },
       { id: "docs", label: ["API and developer docs", "API 與技術文件"], tools: [
         tool("Swagger UI", "SmartBear", "https://github.com/swagger-api/swagger-ui", "open", "Renders an OpenAPI file as interactive API docs where you can send requests", "把 OpenAPI 檔轉成可互動的 API 文件，能直接送出請求"),
@@ -1718,60 +1842,7 @@ export const ENGINEERING_PAGE: RefPage = {
           ] },
       ] },
     ] },
-    { kind: "comparisons", id: "comparisons", title: ["Architecture comparisons", "架構選型對照"], note: ["Side-by-side architecture trade-offs, data flows and production topologies.", "常見技術選型的架構邊界、資料流向與上線部署拓撲對照。"], items: [
-      {
-        id: "supabase-vs-neon",
-        title: ["Supabase vs Neon", "Supabase vs Neon"],
-        summary: [
-          "Both are now full Postgres backends with auth, storage, realtime and functions. The difference has moved from scope to model: Supabase is a mature platform with dedicated compute; Neon is serverless, branches the backend and scales to zero, but its backend services are new.",
-          "兩者現在都是完整的 Postgres 後端，具備登入、儲存、即時與函式。差異已從「做多少」轉為「怎麼做」：Supabase 是提供專屬運算資源的成熟平台；Neon 走 Serverless 路線，後端可分支、閒置可縮到零，但後端服務都還很新。",
-        ],
-        columns: [
-          ["Dimension", "比較維度"],
-          ["Supabase", "Supabase"],
-          ["Neon", "Neon"],
-        ],
-        table: [
-          { aspect: ["Positioning", "核心定位"], left: ["Open-source Postgres development platform, the original \"Firebase on Postgres\"; mature and independent", "開源的 Postgres 開發平台，最早的「Postgres 版 Firebase」；成熟、獨立營運"], right: ["Serverless backend for apps and agents on Lakebase Postgres; part of Databricks since 2025", "以 Lakebase Postgres 為核心、為應用與代理設計的 Serverless 後端；2025 年起屬於 Databricks"] },
-          { aspect: ["Backend services", "後端服務"], left: ["Auth, Storage, Realtime, Edge Functions, Data API (REST and GraphQL), Queues and Cron", "Auth、Storage、Realtime、Edge Functions、Data API（REST 與 GraphQL）、Queues 與 Cron"], right: ["Managed Better Auth, Data API, S3-compatible Object Storage, Functions, Realtime and AI Gateway, all declared in one neon.ts", "Managed Better Auth、Data API、相容 S3 的 Object Storage、Functions、Realtime 與 AI Gateway，全部在一個 neon.ts 宣告"] },
-          { aspect: ["Compute and storage", "運算與儲存"], left: ["One primary Postgres per project by default, with read replicas on paid plans. Free projects pause after 7 days of low activity. OrioleDB is in public beta. Multigres private alpha offers three-node HA, automatic failover and connection pooling; sharding is on the roadmap", "每個專案預設一個主要 Postgres，付費方案可用唯讀副本。免費專案低活動量持續 7 天後暫停。OrioleDB 公開測試中。Multigres 私有 alpha 提供三節點高可用、自動容錯切換與連線池，分片仍在規劃中"], right: ["Compute is separate from durable storage, so it scales to zero when idle and restarts without data loss", "運算與持久儲存分離，閒置時可縮到零，重啟也不會遺失資料"] },
-          { aspect: ["Branching", "分支"], left: ["Each branch is a new database with schema and optional seed data, with or without Git. Production data is excluded by default; with the PITR add-on, Include data in the Dashboard copies it", "每個分支是一個新資料庫，帶 schema，可加入種子資料，也可不接 Git。預設不含正式資料；有 PITR 加購功能時，可在 Dashboard 選擇 Include data 複製正式資料"], right: ["Postgres data and Object Storage are forked copy-on-write by default; schema-only database branches are also available. Each branch runs its own Functions at its own URLs and gets its own Auth environment", "預設以 copy-on-write 分叉 Postgres 資料與 Object Storage，也支援僅含 schema 的資料庫分支。每個分支在自己的網址執行獨立 Functions，並擁有獨立 Auth 環境"] },
-          { aspect: ["Realtime", "即時"], left: ["Generally available: database changes, broadcast and presence over WebSockets (unavailable on Multigres alpha)", "已正式推出：透過 WebSocket 提供資料庫變更、廣播與在線狀態（Multigres alpha 尚不支援）"], right: ["Beta in four supported AWS regions: live read-only, deterministic SELECT queries, including joins and aggregates. Functions such as now() and gen_random_uuid() are unsupported. Requires project-wide logical replication", "四個支援的 AWS 區域測試中：支援唯讀且結果具確定性的即時 SELECT 查詢（含 join 與彙總），不支援 now()、gen_random_uuid() 等函式，需為整個專案啟用邏輯複寫"] },
-          { aspect: ["Functions", "函式"], left: ["Edge Functions on Deno, short-lived and close to users", "以 Deno 執行的 Edge Functions，短時執行、靠近使用者"], right: ["Long-running Node.js 24 or Python 3.14 functions next to the data, with WebSockets and SSE. Time to first byte, stream heartbeat and waitUntil each have a 15-minute limit", "長時間執行的 Node.js 24 或 Python 3.14 函式，與資料同區，支援 WebSocket 與 SSE。首位元組回應時間、串流心跳間隔及 waitUntil 各有 15 分鐘上限"] },
-          { aspect: ["Maturity and regions", "成熟度與區域"], left: ["Mature core services across hosted regions, with Docker self-hosting for core backend services. Managed branching, the Management API and managed backups are cloud platform features unavailable when self-hosting", "核心服務成熟，託管區域皆有提供，核心後端服務可用 Docker 自架。託管分支、Management API 與託管備份屬於雲端平台功能，自架版本不提供"], right: ["Object Storage, Functions and AI Gateway run only in four AWS regions, including Singapore; Realtime is free during beta", "Object Storage、Functions 與 AI Gateway 只在四個 AWS 區域提供（含新加坡）；Realtime 測試期間免費"] },
-          { aspect: ["Server-side ORM", "後端 ORM"], left: ["Drizzle or Prisma connect directly or through Supavisor. Table owners such as postgres and roles with BYPASSRLS such as service_role bypass RLS by default. Authorization depends on the DB role; the server must enforce it when bypassing RLS", "Drizzle 或 Prisma 直連或經 Supavisor。資料表擁有者（如 postgres）及具 BYPASSRLS 權限的角色（如 service_role）預設繞過 RLS。授權取決於資料庫角色，繞過 RLS 時須由後端把關"], right: ["Drizzle or Prisma over the serverless driver; the same code works on every branch. The default owner role neondb_owner bypasses RLS. Authorization depends on the DB role; the server must enforce it when bypassing RLS", "Drizzle 或 Prisma 經 serverless 驅動連線，同一份程式碼在每個分支都能用。預設擁有者角色 neondb_owner 會繞過 RLS。授權取決於資料庫角色，繞過 RLS 時須由後端把關"] },
-        ],
-        diagrams: [
-          {
-            title: ["Two full Postgres backends", "兩個完整的 Postgres 後端"],
-            caption: [
-              "Similar services; the difference is the engine, maturity and how branching works.",
-              "服務項目相近，差在引擎、成熟度與分支方式。",
-            ],
-            image: ["diagrams/neon-vs-supabase-overview-en.jpg", "diagrams/neon-vs-supabase-overview.jpg"],
-          },
-          {
-            title: ["Branching: new database vs copy-on-write fork", "分支：新資料庫 vs copy-on-write 分叉"],
-            caption: [
-              "A Supabase preview branch starts with schema and optional seed data, with an Include data option when PITR is enabled. Neon forks Postgres and Object Storage copy-on-write, offers schema-only database branches, and runs separate Functions and Auth environments per branch.",
-              "Supabase 預覽分支從 schema 與選用的種子資料開始，啟用 PITR 後可選擇 Include data。Neon 以 copy-on-write 分叉 Postgres 與 Object Storage，也提供僅含 schema 的資料庫分支，每個分支有獨立 Functions 與 Auth 環境。",
-            ],
-            image: ["diagrams/neon-vs-supabase-branching-en.jpg", "diagrams/neon-vs-supabase-branching.jpg"],
-          },
-          {
-            title: ["Deploying a Next.js app on each backend", "Next.js 應用接上兩種後端的部署方式"],
-            caption: [
-              "Where server code runs, what the browser calls, and where authorization is checked.",
-              "伺服器程式、瀏覽器呼叫，以及授權在哪裡檢查。",
-            ],
-            image: ["diagrams/neon-vs-supabase-deployment-en.jpg", "diagrams/neon-vs-supabase-deployment.jpg"],
-          },
-        ],
-        verdict: [
-          ["Need production-grade auth, storage and realtime today, across hosted regions, or the option to self-host core services → Supabase.", "今天就需要正式等級的登入、儲存與即時，在託管區域皆可使用，或保留核心服務自架選項 → 選 Supabase。"],
-          ["Want scale-to-zero, preview branches that carry data, files and functions, or long-running agent functions next to the data, and can accept beta Realtime and four regions → Neon.", "要閒置縮到零、連資料、檔案與函式一起分支的預覽環境，或與資料同區的長時間代理函式，且能接受 Realtime 仍在測試、只有四個區域 → 選 Neon。"],
-        ],
-      },
+    { kind: "comparisons", id: "comparisons", title: ["Framework comparisons", "框架選型對照"], note: ["Supabase vs Neon is on the System architecture page.", "Supabase 與 Neon 的對照見「系統架構」頁。"], items: [
       {
         id: "drizzle-vs-prisma",
         title: ["Drizzle ORM vs Prisma", "Drizzle ORM vs Prisma"],
@@ -1857,7 +1928,7 @@ export const ENGINEERING_PAGE: RefPage = {
           {
             aspect: ["Ecosystem", "生態與套件"],
             left: ["Fast-growing modern middleware (Zod, OpenAPI, JSX, auth)", "現代中介軟體成長快（Zod、OpenAPI、JSX、認證皆有官方整合）"],
-            right: ["Express has the largest legacy ecosystem; Fastify has a strict plugin architecture", "Express 擁有最龐大歷史套件；Fastify 外掛架構嚴謹、吞吐量高"],
+            right: ["Express has the largest legacy ecosystem; Fastify has a strict plugin architecture and high throughput", "Express 擁有最龐大歷史套件；Fastify 外掛架構嚴謹、吞吐量高"],
           },
           {
             aspect: ["Performance", "效能與啟動"],
@@ -1881,16 +1952,14 @@ export const ENGINEERING_PAGE: RefPage = {
         ],
       },
     ] },
-    { kind: "terms", id: "certifications", title: ["Certifications", "專業認證"], note: ["Software engineering relies more on portfolios and system design than exams; these are the main internationally recognized credentials across AI/cloud development, architecture, QA and specific ecosystems.", "軟體工程以作品與系統設計為主，考證風氣不如資安或雲端；以下為 AI／雲端開發、架構、測試與特定生態中較具國際認可度的認證。"], groups: [
+    { kind: "terms", id: "certifications", title: ["Certifications", "專業認證"], note: ["Software engineering relies more on portfolios and system design than exams; these are the main internationally recognized credentials across AI/cloud development, QA and specific ecosystems.", "軟體工程以作品與系統設計為主，考證風氣不如資安或雲端；以下為 AI／雲端開發、測試與特定生態中較具國際認可度的認證。"], groups: [
       { id: "ai-cloud-dev", label: ["AI and cloud development", "AI 與雲端應用開發"], rows: [
         aiNative(term("AWS Certified Generative AI Developer – Professional", "https://aws.amazon.com/certification/certified-generative-ai-developer-professional/", "Professional-level AWS credential for building, integrating and operating production generative AI applications", "AWS 進階級生成式 AI 開發認證，驗證建置、整合與維運正式環境生成式 AI 應用的能力")),
         aiNative(term("Microsoft Certified: Azure AI Cloud Developer Associate (AI-200)", "https://learn.microsoft.com/en-us/credentials/certifications/azure-ai-cloud-developer/", "Successor to AZ-204 (retired July 2026), covering cloud-native and AI-integrated application development on Azure", "接替已於 2026 年 7 月退役的 AZ-204，涵蓋 Azure 雲端原生與 AI 整合應用開發")),
         aiNative(term("AWS Certified AI Practitioner", "https://aws.amazon.com/certification/certified-ai-practitioner/", "Foundational awareness credential covering generative AI, foundation models, prompt engineering and responsible AI on AWS", "AWS 基礎認知級 AI 認證，涵蓋生成式 AI、基礎模型、提示工程與負責任的 AI 實務")),
         term("AWS Certified Developer – Associate", "https://aws.amazon.com/certification/certified-developer-associate/", "Developing, testing and deploying cloud-native applications and serverless workloads on AWS", "在 AWS 上開發、測試與部署雲端原生與 Serverless 應用的認證"),
       ] },
-      { id: "arch-qa-agile", label: ["Architecture and testing", "架構與測試"], rows: [
-        term("TOGAF Enterprise Architecture (Foundation / Practitioner)", "https://www.opengroup.org/certifications/togaf-certification-portfolio", "The Open Group's international framework certification (10th Edition) for enterprise systems architecture", "The Open Group 的國際企業系統架構標準認證（第 10 版，分 Foundation 與 Practitioner）"),
-        term("iSAQB CPSA (Certified Professional for Software Architecture)", "https://www.isaqb.org/certifications/", "Practice-oriented software architecture certification (Foundation, Advanced and Expert) focused on real system design", "偏向工程實務的軟體架構師認證（分 Foundation、Advanced 與 Expert），聚焦實際系統設計與決策"),
+      { id: "testing", label: ["Testing", "測試"], rows: [
         term("ISTQB Certified Tester (CTFL / Advanced)", "https://www.istqb.org/certifications/", "International software testing and QA certification covering test design, automation and quality engineering", "國際通用的軟體測試與 QA 認證（含 CTFL 基礎與進階），涵蓋測試設計、自動化與品質工程"),
       ] },
       { id: "ecosystems", label: ["Languages, data and front-end ecosystems", "語言、資料與前端生態"], rows: [
@@ -2273,37 +2342,6 @@ export const MORE_PAGE: RefPage = {
   id: "more",
   mapLabel: ["Page sections", "本頁段落"],
   sections: [
-    { kind: "terms", id: "cloud", title: ["Cloud", "雲端"], groups: [
-      { id: "models", label: ["Service models", "服務模式"], ordered: true, note: ["Ordered from infrastructure through platform to finished applications.", "由基礎設施、平台排到應用。"], rows: [
-        term("IaaS (Infrastructure as a service)", "https://csrc.nist.gov/pubs/sp/800/145/final", "Rent virtual machines, storage and networks; you manage the operating system and everything above it. Example: Amazon EC2.", "基礎設施即服務：租用虛擬機、儲存與網路；作業系統以上都由你管理。例：Amazon EC2"),
-        term("PaaS (Platform as a service)", "https://csrc.nist.gov/pubs/sp/800/145/final", "You deploy application code; the provider manages the servers, operating system and runtime. Example: Render.", "平台即服務：你只部署應用程式，伺服器、作業系統與執行環境由供應商管理。例：Render"),
-        term("FaaS (Function as a service)", "https://www.ibm.com/think/topics/faas", "Deploy single serverless functions that run on events or an HTTP request and are billed by use. Example: AWS Lambda, where a function URL or API Gateway gives the function an endpoint.", "函式即服務：部署單一函式（serverless function），由事件或 HTTP 請求觸發，依用量計費。例：AWS Lambda，可用 Function URL 或 API Gateway 取得端點"),
-        term("DBaaS (Database as a service)", "https://www.ibm.com/think/topics/dbaas", "A managed database; the provider handles setup, patching, backup and scaling. Example: Amazon RDS.", "資料庫即服務：託管資料庫，由供應商負責建置、修補、備份與擴充。例：Amazon RDS"),
-        term("BaaS (Backend as a service)", "https://martinfowler.com/articles/serverless.html", "Ready-made backend features such as sign-in, database and storage, called from the client. Example: Firebase.", "後端即服務：現成的後端功能，如登入、資料庫與儲存，由前端直接呼叫。例：Firebase"),
-        aiNative(term("AIaaS (AI as a service)", "https://azure.microsoft.com/en-us/resources/cloud-computing-dictionary/what-is-aiaas", "The broad term for AI capabilities rented from the cloud, such as speech, vision and language APIs. Example: Google Cloud Vision API.", "AI 即服務：雲端租用 AI 能力的總稱，如語音、視覺與語言 API。例：Google Cloud Vision API")),
-        term("SaaS (Software as a service)", "https://csrc.nist.gov/pubs/sp/800/145/final", "A finished application used over the internet; the provider runs everything. Example: Gmail.", "軟體即服務：透過網路使用的現成軟體，全部由供應商營運。例：Gmail"),
-      ] },
-      { id: "serverless", label: ["Serverless and scaling", "無伺服器與擴充"], rows: [
-        term("Serverless", "https://martinfowler.com/articles/serverless.html", "The provider manages the underlying compute. Apps can use managed functions and backend services.", "無伺服器：由供應商管理底層運算環境，可使用託管函式與後端服務。"),
-        term("Cold start", "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html", "The extra delay when a serverless platform has to start a new environment before running your code.", "冷啟動：無伺服器平台要先啟動新的執行環境才能跑程式，因而多出的延遲"),
-        term("Stateless", "https://12factor.net/processes", "The app keeps nothing between requests; state lives in a database, cache or object storage, so any instance can serve any request.", "無狀態：程式不記得前一次請求，狀態放在資料庫、快取或物件儲存，因此任何一份執行個體都能處理任何請求"),
-        term("Horizontal and vertical scaling", "https://learn.microsoft.com/en-us/azure/architecture/best-practices/auto-scaling", "Scale out by adding instances or scale up with a bigger machine; autoscaling adjusts instances to the load, and works best with stateless apps.", "水平擴充是加機器，垂直擴充是換更大的機器；自動擴縮會依負載增減執行個體，最適合無狀態的程式"),
-      ] },
-    ] },
-    { kind: "terms", id: "basics", title: ["Networking and computer science", "網路與資工基礎"], groups: [
-      { id: "network", label: ["Networking basics", "網路基礎"], rows: [
-        term("DNS and TTL", "https://www.cloudflare.com/learning/dns/what-is-dns/", "Name resolution behind every request; lower TTLs before a cutover so changes spread fast", "每個請求背後的名稱解析；切換前先調低 TTL，變更才會快速生效"),
-        term("HTTP caching and Cache-Control", "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching", "Cache-Control, ETag and cache keys decide what browsers and CDNs reuse; a wrong cache key can serve one user's page to another", "Cache-Control、ETag 與快取鍵決定瀏覽器與 CDN 能重用什麼；快取鍵設錯可能把某位使用者的頁面給了別人"),
-        term("L4 and L7 load balancing", "https://www.cloudflare.com/learning/performance/what-is-load-balancing/", "L4 balances TCP and UDP connections; L7 reads HTTP to route by path, header or cookie and can retry", "L4 依 TCP、UDP 連線分流；L7 讀取 HTTP，依路徑、標頭或 cookie 分流並可重試"),
-        term("TCP and UDP", "https://developer.mozilla.org/en-US/docs/Glossary/TCP", "TCP opens a connection and delivers data complete and in order; UDP just sends packets, with lower latency but no guarantee. Web pages have mostly used TCP; calls, games and HTTP/3 build on UDP.", "TCP 先建立連線，保證資料完整且依序送達；UDP 直接送封包，延遲低但不保證送達。網頁多用 TCP，通話、遊戲與 HTTP/3 以 UDP 為基礎"),
-        term("CDN and reverse proxy", "https://developer.mozilla.org/en-US/docs/Glossary/CDN", "A CDN keeps copies of content on servers near users. A reverse proxy stands in front of your servers and handles TLS, routing and caching.", "CDN（內容傳遞網路）把內容存在靠近使用者的節點；反向代理擋在伺服器前面，負責 TLS、路由與快取"),
-        term("VPC, subnets and NAT", "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html", "A private network in the cloud: public subnets route to an internet gateway, private subnets reach out through a NAT gateway when needed, and security groups filter traffic", "雲端裡的私有網路：公有子網有通往網際網路閘道的路由，私有子網需要連外時經 NAT 閘道，安全群組過濾流量"),
-      ] },
-      { id: "cs", label: ["Computer science basics", "資工基礎"], rows: [
-        term("Big O and core data structures", "https://en.wikipedia.org/wiki/Big_O_notation", "How time and memory grow with input size; choose arrays, hash maps, trees, heaps and graphs by their costs", "時間與記憶體隨輸入規模成長的速度；依成本選擇陣列、雜湊表、樹、堆積與圖"),
-        term("Processes, threads and concurrency", "https://go.dev/blog/waza-talk", "A process has its own memory; threads inside it share memory. Concurrency is dealing with many tasks at once; parallelism is running them at the same instant.", "行程有自己的記憶體，同一行程內的執行緒共用記憶體。並行是同時處理多件事，平行是真的在同一瞬間執行"),
-      ] },
-    ] },
     { kind: "terms", id: "llm", title: ["LLM applications", "LLM 應用"], groups: [
       { id: "all", label: ["Patterns", "模式"], rows: [
         aiNative(term("RAG (Retrieval-augmented generation)", "https://arxiv.org/abs/2005.11401", "Retrieve relevant documents first, then let the model answer from them", "檢索增強生成：先檢索相關資料再交給模型回答，可用私有資料、減少幻覺")),
@@ -2332,6 +2370,18 @@ export const MORE_PAGE: RefPage = {
         term("Matter", "https://csa-iot.org/all-solutions/matter/", "Smart home standard from Apple, Google, Amazon and Samsung that runs over Wi-Fi, Thread and Ethernet, with Bluetooth for setup", "Apple、Google、Amazon、Samsung 共同的智慧家庭標準，跑在 Wi-Fi、Thread 與乙太網路上，以藍牙配對設定"),
         term("Zigbee", "https://csa-iot.org/all-solutions/zigbee/", "Low-power mesh protocol for sensors, lights and switches", "低功耗網狀協定，用於感測器、燈具與開關"),
         term("LoRaWAN", "https://lora-alliance.org/about-lorawan/", "Long-range, low-power network for sensors that send small messages over kilometers", "長距離、低功耗網路，讓感測器跨數公里傳送小量資料"),
+      ] },
+    ] },
+    { kind: "terms", id: "mobile", title: ["Mobile and desktop", "行動與桌面"], note: ["Frameworks are under Cross-domain tools; languages and IDEs are on the Software engineering page.", "開發框架見下方「跨領域工具」；語言與 IDE 見「軟體工程」頁。"], groups: [
+      { id: "mobile", label: ["App concepts", "App 觀念"], rows: [
+        term("Native, cross-platform or hybrid", "https://aws.amazon.com/compare/the-difference-between-web-apps-native-apps-and-hybrid-apps/", "Native apps (Swift, Kotlin) use platform APIs directly but need a codebase per platform. Cross-platform frameworks (React Native, Flutter) share code across platforms. Hybrid apps reuse web technology inside a WebView.", "原生（Swift、Kotlin）直接使用平台 API，但每個平台各要一套程式碼；跨平台框架（React Native、Flutter）共用程式碼；混合式則在 WebView 裡重用網頁技術"),
+        term("Progressive Web App (PWA)", "https://web.dev/explore/progressive-web-apps", "A web app that can be installed, using a web app manifest, and can work offline, usually through a service worker", "可以安裝的網頁應用：安裝靠 manifest，離線通常靠 service worker"),
+        term("Offline-first", "https://developer.android.com/topic/architecture/data-layer/offline-first", "The app reads from a local data source and syncs when the network returns. Reads must work offline; decide early how to queue writes and resolve conflicts.", "App 先讀本機資料，有網路再同步。至少要能離線讀取；寫入如何排隊、衝突如何解決要及早決定"),
+        term("Push notifications (APNs and FCM)", "https://firebase.google.com/docs/cloud-messaging", "Your server sends through Apple's APNs or Google's FCM, which deliver to the device; FCM can also reach iOS through APNs. Delivery is not guaranteed, so never make a push the only copy of the data.", "伺服器經由 Apple 的 APNs 或 Google 的 FCM 送到裝置；FCM 也能透過 APNs 送到 iOS。不保證送達，重要資料不能只靠推播傳遞"),
+        term("Universal Links (iOS) and App Links (Android)", "https://developer.android.com/training/app-links", "Deep links that use verified HTTPS addresses: they open the matching screen in the app, or the website when the app is not installed", "以驗證過的 HTTPS 網址做的 deep link：直接開啟 App 內對應畫面，沒安裝就開網站"),
+        term("App store review and phased release", "https://developer.apple.com/help/app-store-connect/update-your-app/release-a-version-update-in-phases", "Store versions go through review. Release updates gradually, pause when problems appear, and keep APIs compatible with older app versions still in use.", "上架版本要經過審查。更新逐步放出，發現問題就暫停；API 要相容仍在使用的舊版 App"),
+        term("OTA updates (Over-the-air)", "https://docs.expo.dev/eas-update/introduction/", "Frameworks such as Expo can ship JavaScript, styles and images without a new store version. Native code still needs a store release, and Apple does not allow downloaded code that adds or changes features.", "Expo 等框架可以不經商店改版，就更新 JavaScript、樣式與圖片。原生程式碼仍要重新上架，Apple 也不允許以下載的程式碼新增或改變功能"),
+        lowUse(term("AMP (Accelerated Mobile Pages)", "https://developers.google.com/search/blog/2021/04/more-details-page-experience", "Google's restricted HTML for fast mobile pages. In 2021 Google Search stopped requiring it for Top Stories and dropped the badge; build a fast normal page and check Core Web Vitals instead.", "Google 為加快行動網頁而限制寫法的 HTML。2021 年起 Google 搜尋的「焦點新聞」不再要求、也拿掉標章；現在做好一般網頁並檢查 Core Web Vitals 即可")),
       ] },
     ] },
     { kind: "terms", id: "books", title: ["Classic books", "經典書籍"], groups: [
@@ -2440,6 +2490,16 @@ export const MORE_PAGE: RefPage = {
         tool("Microsoft Power Automate", "Microsoft", "https://www.microsoft.com/en-us/power-platform/products/power-automate", "closed", "Microsoft's workflow automation across Microsoft 365 and hundreds of connectors", "微軟的流程自動化，串接 Microsoft 365 與數百種連接器"),
         aiReplaceable(tool("IFTTT", "IFTTT", "https://ifttt.com", "closed", "Consumer if-this-then-that automations between apps and devices", "消費者用的「若這樣就那樣」自動化，串接 App 與裝置")),
       ] },
+      { id: "mobile-tools", label: ["Mobile and desktop frameworks", "行動與桌面開發框架"], tools: [
+        tool("React Native", "React", "https://github.com/react/react-native", "open", "Native mobile apps written in React", "以 React 撰寫原生行動 App"),
+        tool("Expo", "Expo", "https://github.com/expo/expo", "open", "The recommended way to build and ship React Native apps", "官方推薦的 React Native 開發與發布方式"),
+        tool("Flutter", "Google", "https://github.com/flutter/flutter", "open", "Google's UI toolkit in Dart for mobile, web and desktop", "Google 以 Dart 打造的跨行動、網頁與桌面 UI 工具"),
+        tool("Electron", "Electron", "https://github.com/electron/electron", "open", "Desktop apps from web tech on Chromium and Node; VS Code, Slack and Discord use it", "以 Chromium 與 Node 用網頁技術做桌面應用；VS Code、Slack、Discord 都用它"),
+        rising(tool("Tauri", "Tauri", "https://github.com/tauri-apps/tauri", "open", "The most common alternative to Electron: small desktop and mobile apps with a web front end and a Rust core, using the system WebView", "最常用來取代 Electron 的選擇：網頁前端搭配 Rust 核心、使用系統 WebView，做出輕量的桌面與行動應用")),
+        tool("Capacitor", "Ionic", "https://github.com/ionic-team/capacitor", "open", "Wraps a web app as a native iOS and Android app with plugins for device APIs; Ionic's successor to Cordova", "把網頁應用包成 iOS、Android 原生 App，以外掛存取裝置功能；Ionic 用來接替 Cordova"),
+        lowUse(tool("Apache Cordova", "Apache", "https://cordova.apache.org/", "open", "Formerly PhoneGap: the original way to wrap a web app as a mobile app. Still maintained, but new projects usually pick Capacitor.", "前身是 PhoneGap，最早把網頁包成行動 App 的做法。仍在維護，但新專案多選 Capacitor")),
+        rising(tool("Kotlin Multiplatform", "JetBrains", "https://kotlinlang.org/multiplatform/", "open", "Share Kotlin logic across Android, iOS, desktop and web; Compose Multiplatform shares the UI too", "在 Android、iOS、桌面與網頁之間共用 Kotlin 邏輯；Compose Multiplatform 還能共用 UI")),
+      ] },
       { id: "iot", label: ["IoT and AIoT", "IoT 與 AIoT"], parts: [
           { id: "iot-platforms", label: ["Device platforms and messaging", "裝置平台與訊息"], tools: [
             tool("AWS IoT Core", "Amazon", "https://aws.amazon.com/iot-core/", "closed", "Connects devices to AWS over MQTT, with rules that route data to other services", "以 MQTT 把裝置接上 AWS，規則引擎可把資料轉到其他服務"),
@@ -2482,4 +2542,4 @@ export const MORE_PAGE: RefPage = {
   ],
 }
 
-export const REF_PAGES: Readonly<Record<RefPageId, RefPage>> = { agents: AGENTS_PAGE, devops: DEVOPS_PAGE, security: SECURITY_PAGE, engineering: ENGINEERING_PAGE, management: MANAGEMENT_PAGE, more: MORE_PAGE }
+export const REF_PAGES: Readonly<Record<RefPageId, RefPage>> = { agents: AGENTS_PAGE, devops: DEVOPS_PAGE, security: SECURITY_PAGE, architecture: ARCHITECTURE_PAGE, engineering: ENGINEERING_PAGE, management: MANAGEMENT_PAGE, more: MORE_PAGE }
