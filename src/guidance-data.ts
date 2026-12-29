@@ -12,8 +12,19 @@ import { comparisonRetirement } from "./model-retirements"
 // Prices are not typed in: they come from prices.json.
 
 export type Text = readonly [english: string, chinese: string]
-// A guidance line; `strong` marks the model each vendor points to first.
-export type Line = readonly [english: string, chinese: string, strong?: boolean]
+export type CliProvider = keyof typeof CLI_TERMS
+export type GuidanceModel = {
+  readonly id: string
+  readonly name: string
+  readonly fullName: string
+  readonly desc: Text
+  readonly aliases?: readonly string[]
+}
+export type GuidanceGroup = {
+  readonly provider: CliProvider
+  readonly intro?: Text
+  readonly models: readonly GuidanceModel[]
+}
 
 const currentGeminiModels = catalog.models.filter(({ id }) => !comparisonRetirement(id))
 
@@ -53,46 +64,55 @@ const joinNotes = (...parts: Text[]): Text | undefined => {
   return en || zh ? [en, zh] : undefined
 }
 
-// One line per model, with a reference model for each CLI's effort guidance.
-export const GUIDANCE: readonly { provider: keyof typeof CLI_TERMS; effortModel: string; lines: readonly Line[] }[] = [
+const claudeGuidanceModel = (id: string, name: string, key: Parameters<typeof textPair>[0]): GuidanceModel => ({
+  id,
+  name,
+  fullName: `Claude ${name}`,
+  desc: textPair(key),
+})
+
+const codexGuidanceModel = (id: string, name: string, key: Parameters<typeof textPair>[0]): GuidanceModel => ({
+  id,
+  name,
+  fullName: name,
+  desc: textPair(key),
+  aliases: [name.replace(/\s+/g, "-")],
+})
+
+// One structured model list per CLI; daily model pick and effort label are mapped from personal.daily.
+export const GUIDANCE: readonly GuidanceGroup[] = [
   {
     provider: "claude",
-    effortModel: "Claude Opus 5.6",
-    lines: [
-      textPair("guidance_start_most_workloads_on_opus_5_6"),
-      textPair("guidance_fable_5_2_demanding_reasoning_and_long_horizon_agentic_work"),
-      [...textPair("guidance_opus_5_6_long_running_agentic_coding_and_knowledge_work"), true],
-      textPair("guidance_sonnet_5_6_best_combination_of_speed_and_intelligence"),
-      textPair("guidance_haiku_5_5_high_volume_latency_sensitive_tasks_such_as"),
+    models: [
+      claudeGuidanceModel("claude-fable-5-2", "Fable 5.2", "guidance_fable_5_2_demanding_reasoning_and_long_horizon_agentic_work"),
+      claudeGuidanceModel("claude-opus-5-6", "Opus 5.6", "guidance_opus_5_6_long_running_agentic_coding_and_knowledge_work"),
+      claudeGuidanceModel("claude-sonnet-5-6", "Sonnet 5.6", "guidance_sonnet_5_6_best_combination_of_speed_and_intelligence"),
+      claudeGuidanceModel("claude-haiku-5-5", "Haiku 5.5", "guidance_haiku_5_5_high_volume_latency_sensitive_tasks_such_as"),
     ],
   },
   {
     provider: "codex",
-    effortModel: "GPT-6.2 Sol",
-    lines: [
-      textPair("guidance_no_default_named_and_no_model_labelled_for_agentic_coding"),
-      textPair("guidance_gpt_6_3_astra_most_capable_for_demanding_projects"),
-      textPair("guidance_gpt_6_2_astra_earlier_astra_for_coding_and_research"),
-      textPair("guidance_gpt_6_astra_reasoning_and_computer_use_for_complex_work"),
-      [...textPair("guidance_gpt_6_2_sol_everyday_work_from_coding_to_agents"), true],
-      textPair("guidance_gpt_6_1_sol_near_astra_at_a_lower_cost"),
-      textPair("guidance_gpt_6_1_terra_fast_and_efficient_visual_reasoning_precise"),
-      textPair("guidance_gpt_6_luna_lightweight_high_volume_narrowly_scoped_tasks_such"),
+    intro: textPair("guidance_no_default_named_and_no_model_labelled_for_agentic_coding"),
+    models: [
+      codexGuidanceModel("gpt-6.3-astra", "GPT-6.3 Astra", "guidance_gpt_6_3_astra_most_capable_for_demanding_projects"),
+      codexGuidanceModel("gpt-6.2-astra", "GPT-6.2 Astra", "guidance_gpt_6_2_astra_earlier_astra_for_coding_and_research"),
+      codexGuidanceModel("gpt-6-astra", "GPT-6 Astra", "guidance_gpt_6_astra_reasoning_and_computer_use_for_complex_work"),
+      codexGuidanceModel("gpt-6.2-sol", "GPT-6.2 Sol", "guidance_gpt_6_2_sol_everyday_work_from_coding_to_agents"),
+      codexGuidanceModel("gpt-6.1-sol", "GPT-6.1 Sol", "guidance_gpt_6_1_sol_near_astra_at_a_lower_cost"),
+      codexGuidanceModel("gpt-6.1-terra", "GPT-6.1 Terra", "guidance_gpt_6_1_terra_fast_and_efficient_visual_reasoning_precise"),
+      codexGuidanceModel("gpt-6-luna", "GPT-6 Luna", "guidance_gpt_6_luna_lightweight_high_volume_narrowly_scoped_tasks_such"),
     ],
   },
   {
     provider: "gemini",
-    effortModel: "Gemini Neon",
-    lines: [
-      textPair("guidance_antigravity_google_recommends_orchestrator_for_day_to_day_development_carbon"),
-      ...currentGeminiModels.map((model): Line => {
-        const description = textPair("gemini_description",
-          { model: model.model, description: model.useCases[0] },
-          { model: model.model, description: model.useCases[1] })
-        // Highlight the model My usage names as the daily Gemini choice.
-        return [...description, model.model === personal.daily.find((choice) => choice.provider === "gemini")?.model]
-      }),
-    ],
+    intro: textPair("guidance_antigravity_google_recommends_orchestrator_for_day_to_day_development_carbon"),
+    models: currentGeminiModels.map((model): GuidanceModel => ({
+      id: model.id,
+      name: model.model,
+      fullName: model.model,
+      desc: [model.useCases[0], model.useCases[1]],
+      aliases: [geminiName(model.id)],
+    })),
   },
 ]
 
@@ -401,21 +421,87 @@ export const PRICES: readonly Price[] = [
   }).sort(byLine),
 ]
 
+export type DailyChoice = { provider: string; model: string; effort: string }
+export type MappedDailyChoice = {
+  readonly provider: CliProvider
+  readonly id?: string
+  readonly name: string
+  readonly displayModel: string
+  readonly effort: string
+}
+
 // Confirmed My usage choices, independent of dispatch options and API defaults.
-export const DAILY_CHOICES: readonly { provider: string; model: string; effort: string }[] =
+export const DAILY_CHOICES: readonly DailyChoice[] =
   personal.daily.map(({ provider, model, effort }) => ({ provider, model, effort }))
 
-const normalizeEffort = (effort: string | null) => effort?.toLowerCase().replace(/extra[ -]?high/, "xhigh")
+const keyOf = (value: string) => value.trim().toLowerCase()
 
-const GEMINI_ELEMENTS = catalog.models
-  .map((m) => m.model.match(/^Gemini ([A-Za-z]+)$/)?.[1])
-  .filter((el): el is string => Boolean(el))
-const GEMINI_4_ELEMENT_RE = new RegExp(`^Gemini 4 (${GEMINI_ELEMENTS.join("|")})$`, "i")
-const normalizeModel = (model: string) => model.replace(GEMINI_4_ELEMENT_RE, "Gemini $1")
+const EFFORT_ALIASES: Readonly<Record<string, string>> = {
+  "extra high": "xhigh",
+  "extra-high": "xhigh",
+  extrahigh: "xhigh",
+}
+const normalizeEffort = (effort: string | null) => {
+  if (!effort) return undefined
+  const key = keyOf(effort)
+  return EFFORT_ALIASES[key] ?? key
+}
+
+// Explicit index mapping id, name, fullName, and aliases -> GuidanceModel per provider.
+const MODEL_MAP_BY_PROVIDER: Record<CliProvider, ReadonlyMap<string, GuidanceModel>> = {
+  claude: new Map(),
+  codex: new Map(),
+  gemini: new Map(),
+}
+const ALL_MODELS_MAP = new Map<string, GuidanceModel>()
+
+for (const group of GUIDANCE) {
+  const map = new Map<string, GuidanceModel>()
+  for (const model of group.models) {
+    for (const alias of [model.id, model.name, model.fullName, ...(model.aliases ?? [])]) {
+      const key = keyOf(alias)
+      map.set(key, model)
+      ALL_MODELS_MAP.set(key, model)
+    }
+  }
+  MODEL_MAP_BY_PROVIDER[group.provider] = map
+}
+
+export function mapDailyChoice(provider: CliProvider): MappedDailyChoice | undefined {
+  const choice = DAILY_CHOICES.find((entry) => entry.provider === provider)
+  if (!choice) return undefined
+  const matched = MODEL_MAP_BY_PROVIDER[provider].get(keyOf(choice.model))
+  const fallbackName = choice.model.trim()
+  return {
+    provider,
+    id: matched?.id,
+    name: matched?.name ?? fallbackName,
+    displayModel: matched?.fullName ?? fallbackName,
+    effort: normalizeEffort(choice.effort) ?? "",
+  }
+}
+
+export function isDailyModel(provider: ProviderId, model: string, id?: string): boolean {
+  const choice = DAILY_CHOICES.find((entry) => entry.provider === provider)
+  if (!choice) return false
+  if (provider in MODEL_MAP_BY_PROVIDER) {
+    const map = MODEL_MAP_BY_PROVIDER[provider as CliProvider]
+    const picked = map.get(keyOf(choice.model))
+    const target = (id ? map.get(keyOf(id)) : undefined) ?? map.get(keyOf(model))
+    if (picked && target) return picked.id === target.id
+  }
+  return keyOf(choice.model) === keyOf(model)
+}
 
 export function isDailyChoice(model: string, effort: string | null): boolean {
-  const canonical = normalizeModel(model)
-  return DAILY_CHOICES.some((choice) => normalizeModel(choice.model) === canonical && normalizeEffort(choice.effort) === normalizeEffort(effort))
+  const target = ALL_MODELS_MAP.get(keyOf(model))
+  const targetKey = target ? target.id : keyOf(model)
+  const targetEffort = normalizeEffort(effort)
+  return DAILY_CHOICES.some((choice) => {
+    const picked = ALL_MODELS_MAP.get(keyOf(choice.model))
+    const pickedKey = picked ? picked.id : keyOf(choice.model)
+    return pickedKey === targetKey && normalizeEffort(choice.effort) === targetEffort
+  })
 }
 
 // The chart uses its existing markers, including chart-specific fallbacks.

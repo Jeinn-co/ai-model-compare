@@ -11,7 +11,7 @@ import metaColor from "./assets/marks/meta-color.svg"
 import museColor from "./assets/marks/muse-color.svg"
 import openaiMark from "./assets/marks/openai.svg"
 
-import { CLOUD_PLATFORMS, DAILY_CHOICES, GUIDANCE, KEY_SHARE, LLM_GROUPS, LOCAL_TOOL_GROUPS, CLI_TERMS, EFFORT_LEVELS, PLAN_LINKS, PRICE_TABLE_EFFORTS, PRICES, SOURCES, type Openness, type ShareNotes, type Text, type Line, type Price, type ToolRow } from "./guidance-data"
+import { CLOUD_PLATFORMS, GUIDANCE, KEY_SHARE, LLM_GROUPS, LOCAL_TOOL_GROUPS, CLI_TERMS, EFFORT_LEVELS, PLAN_LINKS, PRICE_TABLE_EFFORTS, PRICES, SOURCES, isDailyModel, mapDailyChoice, type GuidanceModel, type Openness, type ShareNotes, type Text, type Price, type ToolRow } from "./guidance-data"
 
 // A 24x24 mark: a full-colour image, or a single path (monochrome marks follow the text colour).
 type MarkProps = { src: string; adaptive?: boolean } | { d: string; color?: string; viewBox?: string; width?: number; adaptive?: boolean }
@@ -45,34 +45,46 @@ function Swatch({ provider }: { provider: ProviderId }) {
   return <span className="swatch" style={{ background: providerById(provider).color }} />
 }
 
-// Layout only, the text is shown unchanged: the part up to the first colon is styled as the name,
-// and dollar amounts are set in the mono face used for numbers elsewhere.
-function Rich({ text }: { text: string }) {
-  const cut = text.search(/[:：]/) + 1
-  const money = (part: string) =>
-    part.split(/(\$[\d.]+)/).map((bit, i) => (i % 2 ? <span key={i} className="guidance-money">{bit}</span> : bit))
-  return cut ? (
+function Money({ text }: { text: string }) {
+  return (
     <>
-      <span className="guidance-lead">{text.slice(0, cut)}</span>
-      {money(text.slice(cut))}
+      {text.split(/(\$[\d.]+)/).map((bit, i) => (i % 2 ? <span key={i} className="guidance-money">{bit}</span> : bit))}
     </>
-  ) : (
-    <>{money(text)}</>
   )
 }
 
-// One list row per line; a picked line gets the highlighted row.
-function Rows({ lines, t }: { lines: readonly Line[]; t: Translate }) {
+// Layout only, the text is shown unchanged: the part up to the first colon is styled as the lead,
+// and dollar amounts are set in the mono face used for numbers elsewhere.
+function Rich({ text }: { text: string }) {
+  const cut = text.search(/[:：]/) + 1
+  return cut ? (
+    <>
+      <span className="guidance-lead">{text.slice(0, cut)}</span>
+      <Money text={text.slice(cut)} />
+    </>
+  ) : (
+    <Money text={text} />
+  )
+}
+
+// One list row per model plus the vendor's intro line; the mapped daily choice gets highlighted.
+function Rows({ intro, models, pickedId, t }: {
+  intro?: Text
+  models: readonly GuidanceModel[]
+  pickedId?: string
+  t: Translate
+}) {
+  const lang = t.language === "zh" ? 1 : 0
+  const sep = t.language === "zh" ? "：" : ": "
   return (
     <ul className="guidance-rows">
-      {lines.map((line) => {
-        const text = <Rich text={line[t.language === "zh" ? 1 : 0]} />
-        return (
-          <li key={line[0]} className={line[2] ? "guidance-pick" : undefined}>
-            {text}
-          </li>
-        )
-      })}
+      {intro ? <li><Rich text={intro[lang]} /></li> : null}
+      {models.map((model) => (
+        <li key={model.id} className={model.id === pickedId ? "guidance-pick" : undefined}>
+          <span className="guidance-lead">{model.name}{sep}</span>
+          <Money text={model.desc[lang]} />
+        </li>
+      ))}
     </ul>
   )
 }
@@ -180,9 +192,9 @@ export default function Guidance({ t, aaRows }: { t: Translate; aaRows: readonly
               <th scope="col">{t("effort_levels")}</th>
             </tr>
           </thead>
-          {GUIDANCE.map(({ provider, effortModel, lines }) => {
+          {GUIDANCE.map(({ provider, intro, models }) => {
             const cli = CLI_TERMS[provider]
-            const modelName = aaName(effortModel)
+            const daily = mapDailyChoice(provider)
             return (
               <tbody key={provider} role="rowgroup">
                 <tr role="row">
@@ -197,16 +209,14 @@ export default function Guidance({ t, aaRows }: { t: Translate; aaRows: readonly
                 <tr role="row">
                   <td className="guidance-cell" role="cell">
                     <span className="guidance-mobile-label">{t("model_choice")}</span>
-                    <Rows lines={lines} t={t} />
+                    <Rows intro={intro} models={models} pickedId={daily?.id} t={t} />
                   </td>
                   <td className="guidance-cell guidance-effort-cell" role="cell">
                     <span className="guidance-mobile-label">{t("effort_levels")}</span>
-                    <p className="effort-term">{effortModel} · {cli.effort}</p>
+                    <p className="effort-term">{daily ? `${daily.displayModel} · ${cli.effort}` : cli.effort}</p>
                     <ul className="guidance-rows">
                       {EFFORT_LEVELS.map((effort) => (
-                        <li key={effort} className={DAILY_CHOICES.some((choice) =>
-                          choice.provider === provider && choice.model === modelName && choice.effort.toLowerCase() === effort
-                        ) ? "guidance-pick" : undefined}>
+                        <li key={effort} className={daily?.effort === effort ? "guidance-pick" : undefined}>
                           <span className="guidance-lead">{effort}</span> · {t(`effort_${provider}_${effort}`)}
                         </li>
                       ))}
@@ -266,7 +276,7 @@ export default function Guidance({ t, aaRows }: { t: Translate; aaRows: readonly
           </thead>
           <tbody>
             {shown.map((row) => (
-              <tr key={row.model} className={DAILY_CHOICES.some((choice) => choice.model === aaName(row.model)) ? "on" : undefined}>
+              <tr key={row.model} className={isDailyModel(row.provider, row.model) ? "on" : undefined}>
                 <td>
                   <span className="arena-model">
                     <Swatch provider={row.provider} />

@@ -31,7 +31,7 @@ runInNewContext(ts.transpileModule(logoSource, {
   compilerOptions: { module: ts.ModuleKind.CommonJS },
 }).outputText, { exports: logos.exports, require: (id) => ({ default: id }) })
 
-function renderGuidance({ sort = null, models = catalog, prices = priceFile, aaRows = [], language = "en" } = {}) {
+function renderGuidance({ sort = null, models = catalog, choices = personal, prices = priceFile, aaRows = [], language = "en" } = {}) {
   const translations = languageScope().exports
   const data = { exports: {} }
   runInNewContext(dataCode, { exports: data.exports, require: (id) => {
@@ -39,7 +39,7 @@ function renderGuidance({ sort = null, models = catalog, prices = priceFile, aaR
     if (id === "./language") return translations
     if (id === "./model-retirements") return retirements
     if (id.endsWith("gemini-models.json")) return { default: models }
-    if (id.endsWith("personal-choices.json")) return { default: personal }
+    if (id.endsWith("personal-choices.json")) return { default: choices }
     if (id.endsWith("prices.json")) return { default: prices }
     return require(id)
   } })
@@ -57,10 +57,14 @@ function renderGuidance({ sort = null, models = catalog, prices = priceFile, aaR
   }))
 }
 
-// The model-choice table has one <tbody> per CLI; Gemini (Antigravity) is the last.
-function geminiGuidance(markup) {
+// The model-choice table has one <tbody> per CLI in GUIDANCE order (claude, codex, gemini).
+function guidanceBodies(markup) {
   const table = markup.match(/<table class="guidance-table"[^>]*>([\s\S]*?)<\/table>/)[1]
-  return [...table.matchAll(/<tbody[^>]*>([\s\S]*?)<\/tbody>/g)].at(-1)[1]
+  return [...table.matchAll(/<tbody[^>]*>([\s\S]*?)<\/tbody>/g)].map((m) => m[1])
+}
+
+function geminiGuidance(markup) {
+  return guidanceBodies(markup).at(-1)
 }
 
 function priceRows(markup) {
@@ -132,4 +136,38 @@ test("Gemini guidance shows current rates and keeps API-callable models", () => 
       assert.ok(!priceRow.includes(promotionLabel))
     }
   }
+})
+
+test("CLI model and effort highlights map dynamically from personal-choices.json", () => {
+  const pickedTexts = (body) =>
+    [...body.matchAll(/<li class="guidance-pick">([\s\S]*?)<\/li>/g)].map((m) => m[1].replace(/<[^>]+>/g, ""))
+
+  const [claudeBody, codexBody, geminiBody] = guidanceBodies(renderGuidance())
+  assert.match(claudeBody, /Claude Opus 5\.6 · effort/)
+  assert.match(codexBody, /GPT-6\.3 Astra · reasoning effort/)
+  assert.match(geminiBody, /Gemini Neon · effort/)
+  assert.ok(pickedTexts(claudeBody).some((t) => t.startsWith("Opus 5.6:")))
+  assert.ok(pickedTexts(claudeBody).some((t) => t.startsWith("high ·")))
+  assert.ok(pickedTexts(codexBody).some((t) => t.startsWith("GPT-6.3 Astra:")))
+  assert.ok(!pickedTexts(codexBody).some((t) => t.startsWith("GPT-6.2 Sol:")))
+  assert.ok(pickedTexts(codexBody).some((t) => t.startsWith("high ·")))
+  assert.ok(pickedTexts(geminiBody).some((t) => t.startsWith("Gemini Neon:")))
+  assert.ok(pickedTexts(geminiBody).some((t) => t.startsWith("high ·")))
+
+  const customChoices = structuredClone(personal)
+  customChoices.daily = [
+    { provider: "claude", model: "claude-sonnet-5-6", effort: "medium" },
+    { provider: "codex", model: "GPT-6.2-Sol", effort: "medium" },
+    { provider: "gemini", model: "gemini-helium", effort: "medium" },
+  ]
+  const [c2, o2, g2] = guidanceBodies(renderGuidance({ choices: customChoices }))
+  assert.match(c2, /Claude Sonnet 5\.6 · effort/)
+  assert.match(o2, /GPT-6\.2 Sol · reasoning effort/)
+  assert.match(g2, /Gemini Helium · effort/)
+  assert.ok(pickedTexts(c2).some((t) => t.startsWith("Sonnet 5.6:")))
+  assert.ok(pickedTexts(c2).some((t) => t.startsWith("medium ·")))
+  assert.ok(pickedTexts(o2).some((t) => t.startsWith("GPT-6.2 Sol:")))
+  assert.ok(pickedTexts(o2).some((t) => t.startsWith("medium ·")))
+  assert.ok(pickedTexts(g2).some((t) => t.startsWith("Gemini Helium:")))
+  assert.ok(pickedTexts(g2).some((t) => t.startsWith("medium ·")))
 })
