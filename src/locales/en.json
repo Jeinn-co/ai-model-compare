@@ -83,6 +83,7 @@
   "guidance_no_default_named_and_no_model_labelled_for_agentic_coding": "No default named and no model labelled for agentic coding; without a model set, the client uses a recommended one.",
   "guidance_gpt_6_3_astra_most_capable_for_demanding_projects": "GPT-6.3 Astra: the flagship for demanding software engineering and complex projects.",
   "guidance_gpt_6_2_sol_everyday_work_from_coding_to_agents": "GPT-6.2 Sol: the go-to for everyday work, from coding to powering agents at scale.",
+  "guidance_gpt_6_2_astra_earlier_astra_for_coding_and_research": "GPT-6.2 Astra: an earlier Astra model for complex coding and research.",
   "guidance_gpt_6_astra_reasoning_and_computer_use_for_complex_work": "GPT-6 Astra: combines reasoning and computer use for complex work across code, apps and research.",
   "guidance_gpt_6_1_sol_near_astra_at_a_lower_cost": "GPT-6.1 Sol: near Astra at a lower cost.",
   "guidance_gpt_6_1_terra_fast_and_efficient_visual_reasoning_precise": "GPT-6.1 Terra: fast and efficient; visual reasoning, precise computer use and clear writing.",

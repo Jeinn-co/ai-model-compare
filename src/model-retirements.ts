@@ -11,6 +11,9 @@ const geminiRedirects = [
     retiredAt: "2026-10-08", source: "https://aistudio.google.com/docs/changelog#10-08-2026" },
   { ids: ["gemini-2.5-flash", "gemini-2.5-flash-(jun-2025)"], kind: "apiRedirect" as const,
     retiredAt: "2026-12-01", source: `${GOOGLE}#gemini-2.5-flash-models` },
+  // Shut down for new projects; existing ones route to Gemini Carbon. Checked on 2026-12-29.
+  { ids: ["gemini-4-argon", "gemini-argon"], kind: "apiRedirect" as const,
+    retiredAt: "2026-12-15", source: `${GOOGLE}#gemini-4-deprecated-models` },
 ]
 const today = () => new Date().toISOString().slice(0, 10)
 

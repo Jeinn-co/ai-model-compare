@@ -52,6 +52,10 @@ test("Gemini API redirects mark only the affected model releases from the announ
     assert.equal(comparisonRetirement(model, "2026-10-08").kind, "apiRedirect")
   }
   const stableFlash = { provider: "Google DeepMind", id: "gemini 2.5 flash (jun 2025)" }
+  for (const model of ["gemini-4-argon", "Gemini 4 Argon (High)", "Gemini Argon"]) {
+    assert.equal(comparisonRetirement(model, "2026-12-14"), null)
+    assert.equal(comparisonRetirement(model, "2026-12-15").kind, "apiRedirect")
+  }
   assert.equal(modelRetirement(stableFlash, "2026-11-30"), null)
   assert.equal(modelRetirement(stableFlash, "2026-12-01").kind, "apiRedirect")
   for (const model of ["Gemini 3 Flash", "Gemini 3.6 Flash", "Gemini 3.5 Flash-Lite"]) {

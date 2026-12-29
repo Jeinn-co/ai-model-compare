@@ -115,7 +115,7 @@ test("Gemini guidance shows current rates and keeps API-callable models", () => 
   for (const language of ["en", "zh"]) {
     const promotionLabel = language === "zh" ? "5 折" : "50% off"
     const markup = renderGuidance({ language })
-    assert.match(markup, /Gemini Argon/)
+    assert.doesNotMatch(geminiGuidance(markup), /Gemini Argon/)
     assert.match(markup, /Gemini 3\.8 Flash/)
     const rows = [...geminiGuidance(markup).matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map(match => match[1])
     for (const [model, input, output] of [
