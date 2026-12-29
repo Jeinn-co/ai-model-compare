@@ -7,13 +7,13 @@
     },
     {
       "provider": "codex",
-      "model": "GPT-6.2 Sol",
+      "model": "GPT-6.3 Astra",
       "effort": "high"
     },
     {
       "provider": "gemini",
       "model": "Gemini Neon",
-      "effort": "medium"
+      "effort": "high"
     }
   ],
   "roles": {
@@ -26,7 +26,7 @@
           "high"
         ],
         "oai": [
-          "GPT-6.2-Sol",
+          "GPT-6.3-Astra",
           "high"
         ],
         "gemini": [
@@ -45,11 +45,11 @@
         ],
         "oai": [
           "GPT-6.2-Astra",
-          "xhigh"
+          "max"
         ],
         "gemini": [
-          "Gemini Neon",
-          "xhigh"
+          "Gemini Carbon",
+          "high"
         ]
       }
     }
@@ -59,8 +59,8 @@
   ],
   "keyShare": {
     "tag": {
-      "en": "2026-12-17 to 12-23",
-      "zh": "2026-12-17 ～ 12-23"
+      "en": "2026-12-22 to 12-28",
+      "zh": "2026-12-22 ～ 12-28"
     },
     "items": [
       {
@@ -69,8 +69,8 @@
           "zh": "OpenAI"
         },
         "body": {
-          "en": "On Dec 23, Codex CLI 0.180.0 added an `--effort` flag to `codex exec` and `codex review` and live progress for long-running MCP tasks, and made automatic approval review the default in eligible `workspace-write` sessions. On Dec 22, dots began following along in meetings with everyone's permission (rolling out to eligible Business and Enterprise users in the macOS desktop app; Enterprise admins must turn it on), and ChatGPT for Financial Services added Company Screeners and a new financial search index. On Dec 21, OpenAI introduced Voyager, a program that gives partner companies and research organizations access to in-development models, starting with GPT-Ada (by application, not generally available), and GPT-6.2 Cyber, a cybersecurity model for select Daybreak Red customers. On Dec 18, GPT-Live-1.2 brought full-duplex video to ChatGPT Voice (camera and screen sharing on Plus and Pro in the iOS and Android apps), and OpenAI said ChatGPT desktop and Codex support for Intel-based Macs ends on Jan 15, 2027. On Dec 17, ChatGPT for Apple Watch let eligible Plus, Pro and Business users message or call their dot, and Codex CLI 0.179.0 began asking for separate approval before retrying a sandboxed command without restrictions.",
-          "zh": "12/23 Codex CLI 0.180.0 為 `codex exec` 與 `codex review` 新增 `--effort` 旗標，並可顯示長時間 MCP 任務的即時進度；符合條件的 `workspace-write` 工作階段預設改由系統自動審核核准請求。12/22 dot 可在所有人同意下旁聽會議並轉錄（逐步開放給符合資格的 Business 與 Enterprise 使用者，限 macOS 桌面版；Enterprise 須由管理員開啟）；ChatGPT for Financial Services 新增公司篩選器與新的財務搜尋索引。12/21 OpenAI 推出 Voyager 計畫，讓合作企業與研究機構使用開發中的模型，首個是 GPT-Ada（需洽詢申請，未全面開放）；同日推出資安模型 GPT-6.2 Cyber，僅提供部分 Daybreak Red 客戶。12/18 GPT-Live-1.2 為 ChatGPT 語音帶來全雙工視訊（Plus 與 Pro 可在 iOS、Android App 分享鏡頭或螢幕），並宣布 2027/1/15 起停止支援 Intel Mac 上的 ChatGPT 桌面版與 Codex。12/17 推出 Apple Watch 版 ChatGPT，符合資格的 Plus、Pro 與 Business 使用者可和自己的 dot 傳訊或通話；Codex CLI 0.179.0 在解除沙箱限制重試指令前需另外取得核准。"
+          "en": "On Dec 23, OpenAI retired GPT-5.6 Sol in Chat and GPT-5.6 Sol and Terra in Work for eligible paid users (Codex threads route to supported replacements on the next message), and Codex CLI 0.180.0 added `--effort` to `codex exec` and `codex review`, live progress for long-running MCP tasks, and automatic approval review by default in eligible `workspace-write` sessions. On Dec 22, sound generation (effects, ambience, instrumental music, and speech) rolled out globally to paid ChatGPT plans on web and desktop in Codex and Work (higher reasoning tiers, not via API); dots began following along in meetings with everyone's permission (rolling out to eligible Business and Enterprise users in the macOS desktop app; Enterprise admins must enable it); and ChatGPT for Financial Services added Grata and LSEG I/B/E/S data, Company Screeners, email document comparison, and a new financial search index.",
+          "zh": "12/23 OpenAI 在 Chat 停用 GPT-5.6 Sol，並在 Work 停用 GPT-5.6 Sol 與 Terra（Codex 既有對話在下一則訊息會自動改用支援的替代模型）；同日 Codex CLI 0.180.0 為 `codex exec` 與 `codex review` 新增 `--effort` 旗標、顯示長時間 MCP 任務即時進度，並在符合條件的 `workspace-write` 工作階段預設改採系統自動審核核准請求。12/22 音效與配樂生成（含環境音、純音樂與語音）在網頁與桌面版的 Codex 及 Work 全球推出給付費方案（須較高推理等級，暫不提供 API）；dot 可在所有人同意下旁聽會議並轉錄（逐步開放給符合資格的 Business 與 Enterprise 使用者，限 macOS 桌面版，Enterprise 須由管理員開啟）；ChatGPT for Financial Services 新增 Grata 與 LSEG I/B/E/S 資料、公司篩選器、信件文件比對與新的財務搜尋索引。"
         }
       },
       {
@@ -79,8 +79,8 @@
           "zh": "Gemini"
         },
         "body": {
-          "en": "On Dec 18, Google launched Gemini Helium (`gemini-helium`) across the Gemini API, Google AI Studio, Gemini app, Search and Antigravity at $1.50/$7.50 per 1M tokens, adding a `minimal` thinking level.",
-          "zh": "12/18 Google 正式發佈 Gemini Helium（`gemini-helium`），同步上架 Gemini API、Google AI Studio、Gemini App、Search 與 Antigravity，定價每百萬 tokens $1.50/$7.50，新增 `minimal` 思考等級。"
+          "en": "On Dec 23, Google updated its Gemini Helium announcement to expand Helium for cyber to approved Fairwind Program accounts.",
+          "zh": "12/23 Google 更新 Gemini Helium 公告，將 Helium for cyber 擴大開放給通過審核的 Fairwind Program 帳號。"
         }
       },
       {
@@ -89,8 +89,8 @@
           "zh": "Antigravity"
         },
         "body": {
-          "en": "On Dec 23, CLI 1.6.3 added `/diff` to remote agent sessions. On Dec 22, App 2.43.0 added an enhanced file viewer and custom theme plugins and opened Remote Agents to all personal Google Account plans (new versions roll out gradually), while CLI 1.6.2 added `/rewind` to remote agent sessions, a review of a plugin's hooks before installing it, and a rule that a saved `ask` permission now beats `allow`. On Dec 18, Gemini Helium became available in Antigravity on all plans with four thinking levels, and CLI 1.6.1 (Dec 19 Taiwan time) added Agent Plugins 1.1.0 and portable `hooks.json` support in local sessions. On Dec 17, CLI 1.6.0 added Agent View and a shared local server that keeps turns running after detaching, and App 2.42.0 added 16 partner plugins.",
-          "zh": "12/23 CLI 1.6.3 的遠端代理工作階段支援 `/diff`。12/22 App 2.43.0 新增強化版檔案檢視器與自訂主題外掛，並將 Remote Agents 開放給所有個人 Google 帳號方案（新版逐步推送）；CLI 1.6.2 的遠端代理工作階段支援 `/rewind`，安裝外掛前可先檢視其 hooks，已儲存的 `ask` 權限規則改為優先於 `allow`。12/18 Gemini Helium 在 Antigravity 所有方案開放，提供四種思考等級；CLI 1.6.1（台灣時間 12/19）新增本機工作階段的 Agent Plugins 1.1.0 與跨平台 `hooks.json` 支援。12/17 CLI 1.6.0 新增 Agent View 與離開後仍續跑的共用本機伺服器，App 2.42.0 新增 16 個合作夥伴外掛。"
+          "en": "On Dec 24, CLI 1.6.4 added opt-in `Terminal Title` and `Show Headless Sessions` settings in `/config`, mouse click support for `ask_question` in full-screen mode, lowered the default local subagent nesting depth from 10 to 5, and required pressing `y` (not `Enter`) to confirm plugin hooks; App 2.43.1 restored the missing Language setting under `Settings > Appearance` for returning signed-in users. On Dec 23, CLI 1.6.3 added `/diff` to remote agent sessions. On Dec 22, App 2.43.0 opened Remote Agents to all personal Google Account plans (gradual rollout) and added an enhanced file viewer, custom theme plugins (`/theme`), two-way plugin sync, and gradual Workspace Trust rollout; CLI 1.6.2 added `/rewind` to remote agent sessions and hook review before installing plugins.",
+          "zh": "12/24 CLI 1.6.4 在 `/config` 新增可自選的 `Terminal Title` 與 `Show Headless Sessions` 設定、全螢幕模式 `ask_question` 支援滑鼠點擊、將本機子代理預設巢狀深度上限由 10 降為 5，並改為須按 `y`（不再接受 `Enter`）確認外掛 hooks；App 2.43.1 修復已登入使用者在 `Settings > Appearance` 遺失語言設定的問題。12/23 CLI 1.6.3 為遠端代理工作階段加入 `/diff`。12/22 App 2.43.0 開放所有個人 Google 帳號方案使用 Remote Agents（逐步推送），並加入強化版檔案檢視器、自訂主題外掛（`/theme`）、雙向外掛同步與 Workspace Trust 逐步上線；CLI 1.6.2 為遠端代理工作階段加入 `/rewind` 與安裝外掛前的 hooks 審查。"
         }
       },
       {
@@ -99,91 +99,25 @@
           "zh": "Claude"
         },
         "body": {
-          "en": "On Dec 22, projects in the Claude apps gained the ability to message each other, in beta on Pro, Max and Ultra (Claude asks permission the first time), and the Claude API added Resumable Messages in beta, which lets a response that stopped early, such as at `max_tokens`, continue from where it stopped. On Dec 21, Anthropic released Claude Opus 5.6 and Claude Sonnet 5.6 at the same API prices as 5.5 ($4/$20 and $2/$10 per 1M tokens). Both are in the Claude apps and Claude Code (2.1.354) on paid plans, Sonnet 5.6 is the default on the Free plan, and both start off by default on Enterprise. Default effort is `medium` on both, and thinking is always on. Usage limits are up to 2x on eligible paid plans until Jan 3 for accounts created before the launch. Claude 3D Builds also launched in beta on Pro, Max and Ultra. On Dec 18, Anthropic said auto mode will require Claude Code 2.1.345 or later from Feb 16, 2027, and file transfers with connectors became GA.",
-          "zh": "12/22 Claude App 的專案可以互傳訊息，於 Pro、Max、Ultra 推出測試版（首次會先詢問權限）；Claude API 推出 Resumable Messages 測試版，回應若提前中止（例如達到 `max_tokens`），可從中斷處接續。12/21 Anthropic 發佈 Claude Opus 5.6 與 Claude Sonnet 5.6，API 定價與 5.5 相同（每百萬 tokens $4/$20 與 $2/$10）。付費方案可在 Claude App 與 Claude Code（2.1.354）使用，免費方案預設改為 Sonnet 5.6，Enterprise 起初預設關閉。兩者預設 effort 都是 `medium`，思考固定開啟。符合資格的付費方案用量上限最高 2 倍，至 1/3 止，限發佈前已建立的帳號。同日 Claude 3D Builds 於 Pro、Max、Ultra 推出測試版。12/18 宣布 2027/2/16 起，auto mode 需要 Claude Code 2.1.345 以上版本；連接器檔案傳輸正式開放。"
-        }
-      },
-      {
-        "lead": {
-          "en": "Grok Build",
-          "zh": "Grok Build"
-        },
-        "body": {
-          "en": "On Dec 17, Grok Build added macOS cloud agents in beta, with Xcode and the iOS Simulator preinstalled, and Android emulator support in Linux cloud agents.",
-          "zh": "12/17 Grok Build 推出 macOS 雲端代理測試版，預裝 Xcode 與 iOS 模擬器，Linux 雲端代理也能執行 Android 模擬器。"
+          "en": "On Dec 22, Anthropic introduced Resumable Messages (beta via the `resumption-2026-10-08` header) so responses stopped by `max_tokens`, timeouts, or `pause_turn` can continue from a resumption token, updated Claude Enterprise cost and usage reports to show ongoing mid-month costs, and shipped Claude Desktop v19.56994.1 with Claude Code marketplace plugin listing and gateway tool-call fixes.",
+          "zh": "12/22 Anthropic 推出 Resumable Messages（Beta，透過 `resumption-2026-10-08` 標頭），讓因 `max_tokens`、逾時或 `pause_turn` 中斷的回應能以續傳權杖接著生成；更新 Claude Enterprise 費用與用量報表以即時顯示月中累計花費；並發佈 Claude Desktop v19.56994.1，改善 Claude Code 外掛市集顯示並修復特定閘道下的工具呼叫問題。"
         }
       }
     ],
     "sources": [
       {
         "label": {
+          "en": "OpenAI release notes",
+          "zh": "OpenAI 更新紀錄"
+        },
+        "url": "https://openai.com/products/release-notes/"
+      },
+      {
+        "label": {
           "en": "Codex CLI 0.180.0",
           "zh": "Codex CLI 0.180.0"
         },
         "url": "https://github.com/openai/codex/releases/tag/rust-v0.180.0"
-      },
-      {
-        "label": {
-          "en": "ChatGPT release notes (meetings, Apple Watch, Intel Mac)",
-          "zh": "ChatGPT 版本說明（會議、Apple Watch、Intel Mac）"
-        },
-        "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
-      },
-      {
-        "label": {
-          "en": "ChatGPT for Financial Services update",
-          "zh": "ChatGPT for Financial Services 更新"
-        },
-        "url": "https://openai.com/index/chatgpt-financial-services-updates"
-      },
-      {
-        "label": {
-          "en": "Antigravity app and CLI changelog",
-          "zh": "Antigravity App 與 CLI 更新紀錄"
-        },
-        "url": "https://antigravity.google/docs/changelog/"
-      },
-      {
-        "label": {
-          "en": "Claude projects can message each other",
-          "zh": "Claude 專案互傳訊息"
-        },
-        "url": "https://claude.com/changelog/projects-can-message-each-other"
-      },
-      {
-        "label": {
-          "en": "Claude Platform release notes (Resumable Messages)",
-          "zh": "Claude Platform 版本說明（Resumable Messages）"
-        },
-        "url": "https://platform.claude.com/docs/en/release-notes/overview"
-      },
-      {
-        "label": {
-          "en": "Introducing OpenAI Voyager",
-          "zh": "OpenAI Voyager 發佈"
-        },
-        "url": "https://openai.com/index/voyager"
-      },
-      {
-        "label": {
-          "en": "GPT-6.2 Cyber",
-          "zh": "GPT-6.2 Cyber 發佈"
-        },
-        "url": "https://openai.com/index/introducing-gpt-6-2-cyber"
-      },
-      {
-        "label": {
-          "en": "GPT-Live-1.2 launch",
-          "zh": "GPT-Live-1.2 發佈"
-        },
-        "url": "https://openai.com/index/introducing-gpt-live-1-2/"
-      },
-      {
-        "label": {
-          "en": "Codex CLI 0.179.0",
-          "zh": "Codex CLI 0.179.0"
-        },
-        "url": "https://github.com/openai/codex/releases/tag/rust-v0.179.0"
       },
       {
         "label": {
@@ -194,17 +128,24 @@
       },
       {
         "label": {
-          "en": "Antigravity CLI releases",
-          "zh": "Antigravity CLI 版本"
+          "en": "Antigravity changelog",
+          "zh": "Antigravity 更新紀錄"
         },
-        "url": "https://github.com/google-antigravity/antigravity-cli/releases"
+        "url": "https://antigravity.google/docs/changelog/"
       },
       {
         "label": {
-          "en": "Claude Opus 5.6 and Sonnet 5.6",
-          "zh": "Claude Opus 5.6 與 Sonnet 5.6 發佈"
+          "en": "Antigravity CLI 1.6.4",
+          "zh": "Antigravity CLI 1.6.4"
         },
-        "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+        "url": "https://github.com/google-antigravity/antigravity-cli/releases/tag/1.6.4"
+      },
+      {
+        "label": {
+          "en": "Claude API release notes",
+          "zh": "Claude API 更新紀錄"
+        },
+        "url": "https://platform.claude.com/docs/en/release-notes/overview"
       },
       {
         "label": {
@@ -212,20 +153,6 @@
           "zh": "Claude 更新紀錄"
         },
         "url": "https://claude.com/changelog"
-      },
-      {
-        "label": {
-          "en": "Auto mode changes",
-          "zh": "Auto mode 變更"
-        },
-        "url": "https://claude.com/changelog/auto-mode-changes-february-16"
-      },
-      {
-        "label": {
-          "en": "Grok Build Mac VMs",
-          "zh": "Grok Build Mac 虛擬機"
-        },
-        "url": "https://grok.com/news/grok-build-adds-mac-vms"
       }
     ],
     "signals": {

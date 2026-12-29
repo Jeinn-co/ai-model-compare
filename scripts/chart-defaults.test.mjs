@@ -75,7 +75,7 @@ test("API defaults use the table's model/effort records, not personal picks or g
 
 test("regular choices remain limited to the confirmed My usage entries", () => {
   const { data } = harness()
-  for (const [model, effort] of [["Opus 5.6", "High"], ["GPT-6.2 Sol", "High"], ["Gemini Neon", "Medium"]]) {
+  for (const [model, effort] of [["Opus 5.6", "High"], ["GPT-6.3 Astra", "High"], ["Gemini Neon", "High"]]) {
     assert.equal(data.isDailyChoice(model, effort), true)
     assert.equal(data.isDailyChoice(model, "Extra High"), false)
   }
@@ -92,7 +92,7 @@ test("regular, default and combined markers have distinct shapes on every axis i
   const { data, render } = harness()
   data.DAILY_CHOICES.find(choice => choice.model === "Opus 5.6").effort = "high"
   // GPT-6.1 Sol has a listed API default effort (medium), so it can be both markers at once.
-  Object.assign(data.DAILY_CHOICES.find(choice => choice.model === "GPT-6.2 Sol"), { model: "GPT-6.1 Sol", effort: "medium" })
+  Object.assign(data.DAILY_CHOICES.find(choice => choice.model === "GPT-6.3 Astra"), { model: "GPT-6.1 Sol", effort: "medium" })
   const rows = [row("Opus 5.6", "High", "claude"), row("Opus 5.6", "Medium", "claude"),
     row("GPT-6.1 Sol", "Medium", "codex"), row("GPT-6 Astra", "High", "codex")]
   for (const axis of ["score", "speed", "verbosity", "latency", "tokens", "steps"]) {
