@@ -174,6 +174,17 @@ export default function Guidance({ t, aaRows }: { t: Translate; aaRows: readonly
         </div>
       </div>
 
+      <h3 className="guidance-label">{t("sol_choice_title")}</h3>
+      <ul className="key-share-list">
+        <li>{t("sol_choice_reason")}</li>
+        <li>{t("sol_choice_report")}</li>
+      </ul>
+      <p className="key-share-sources">
+        <a href="https://github.com/openai/codex/issues/70932" target="_blank" rel="noopener noreferrer">{t("sol_choice_issue")}</a>
+        {" · "}
+        <a href="https://github.com/openai/codex/issues/70932#issuecomment-8249184471" target="_blank" rel="noopener noreferrer">{t("sol_choice_followup")}</a>
+      </p>
+
       <h3 className="guidance-label">{t("key_share_title")}</h3>
       <ShareList notes={KEY_SHARE} lang={shareLang} />
       {KEY_SHARE.signals && (
