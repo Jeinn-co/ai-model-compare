@@ -3,7 +3,8 @@ import { type Text, type ToolRow } from "./guidance-data"
 import { AgentEcosystemSections, ToolDetailsTable } from "./Guidance"
 import type { Translate } from "./language"
 import { REF_PAGES, type ComparisonDiagram, type ComparisonItem, type RefPage, type RefPageId, type RefSection, type TermGroup, type ToolGroup } from "./reference-data"
-import { AGENT_ECOSYSTEM, NO_ECOSYSTEM, filterSections, trendOf, trendRank, TRENDS, type AgentEcosystem, type Trend } from "./reference-filter"
+import { MarkedName } from "./MarkedName"
+import { filterEcosystem, filterSections, TREND_LABEL, trendOf, trendRank, TRENDS, type AgentEcosystem, type Trend } from "./reference-filter"
 import "./reference.css"
 
 // Jump within the page without touching the URL: a #hash change fires popstate, which the app
@@ -101,11 +102,20 @@ function buildChapters(page: RefPage, sections: readonly RefSection[], ecosystem
       else chapter.entries.push({ target: title, label: say(section.title) }, ...groups.map((group) => ({ ...group, nested: true })))
     }
     if (page.id === "agents" && section.id === "tools") {
+      if (ecosystem.agentTools.length) {
+        chapters.push({
+          target: "harness-title",
+          label: t("agent_tools"),
+          entries: [
+            { target: "agent-roles", label: t("agent_roles") },
+            ...ecosystem.agentTools.map((group) => ({ target: `harness-${group.id}`, label: say(group.label) })),
+          ],
+        })
+      }
       const entries: Entry[] = []
       if (ecosystem.gateways.length) entries.push({ target: "gateway-title", label: say(["Gateways", "閘道"]) }, ...ecosystem.gateways.map((group) => ({ target: `gateway-${group.id}`, label: t(group.id === "hosted" ? "gateway_hosted" : "gateway_selfhosted"), nested: true })))
-      if (ecosystem.harnesses.length) entries.push({ target: "harness-title", label: say(["Coding harnesses", "程式代理"]) }, ...ecosystem.harnesses.map((group) => ({ target: `harness-${group.id}`, label: t(`harness_group_${group.id}`), nested: true })))
       if (ecosystem.residents.length) entries.push({ target: "resident-title", label: say(["Assistants", "常駐助理"]) })
-      if (entries.length) chapters.push({ target: entries[0].target, label: say(["Gateways and agent products", "閘道與代理產品"]), entries })
+      if (entries.length) chapters.push({ target: entries[0].target, label: say(["Gateways and assistants", "閘道與常駐助理"]), entries })
     }
   })
   return chapters.filter((chapter) => chapter.target)
@@ -119,7 +129,7 @@ export default function ReferencePage({ t, pageId, target }: { t: Translate; pag
   // A search result may be one the filter hides.
   useEffect(() => { if (target) setTrend(null) }, [target])
   const sections = useMemo(() => trend ? filterSections(page.sections, trend) : page.sections, [page, trend])
-  const ecosystem = trend ? NO_ECOSYSTEM : AGENT_ECOSYSTEM
+  const ecosystem = useMemo(() => filterEcosystem(trend), [trend])
   const chapters = useMemo(() => buildChapters(page, sections, ecosystem, t), [page, sections, ecosystem, t])
   const nav = useRef<HTMLElement>(null)
   const content = useRef<HTMLDivElement>(null)
@@ -132,7 +142,7 @@ export default function ReferencePage({ t, pageId, target }: { t: Translate; pag
       <SideMenu nav={nav} chapters={chapters} active={active} current={current} pick={pick} label={say(page.mapLabel)} />
 
       <div ref={content} className="ref-content">
-        <TrendFilter t={t} trend={trend} setTrend={setTrend} />
+        <TrendFilter t={t} trend={trend} setTrend={setTrend} agents={pageId === "agents"} />
         {!active && <p className="ref-empty">{t("ref_no_results")}</p>}
         {page.sections.map((original) => {
           const section = sections.find((item) => item.id === original.id)
@@ -341,6 +351,7 @@ function TermList({ t, id, title, note, groups, grouped }: { t: Translate; id: s
 
 const LOW_USE: Text = ["definitely past its peak", "確定過氣了"]
 const AI_REPLACEABLE: Text = ["unrelated to AI and on the way down", "和 AI 無關，也在走下坡"]
+const AGENT_DECLINE: Text = ["a specific use is declining or being replaced. See the tool notes for details", "部分用法減少或被接替，詳見工具備註"]
 const AI_NATIVE: Text = ["AI-native, works very well with AI", "AI 原生，和 AI 很搭"]
 const RISING: Text = ["set to take off, strong momentum", "未來會很火，爆發力強"]
 const MAINSTREAM: Text = ["steady", "持平"]
@@ -352,12 +363,8 @@ const LEGEND: readonly (readonly [Trend, Text, Text])[] = [
   ["ai-replaceable", ["Light yellow", "淡黃色"], AI_REPLACEABLE],
   ["low-use", ["Gray", "灰色"], LOW_USE],
 ]
-const TREND_LABEL = {
-  rising: "ref_trend_rising", "ai-native": "ref_trend_ai_native", mainstream: "ref_trend_steady",
-  "ai-replaceable": "ref_trend_declining", "low-use": "ref_trend_past",
-} as const
-
-function TrendFilter({ t, trend, setTrend }: {
+function TrendFilter({ t, trend, setTrend, agents }: {
+  agents: boolean
   t: Translate; trend: Trend | null; setTrend: (value: Trend | null) => void
 }) {
   const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
@@ -376,7 +383,12 @@ function TrendFilter({ t, trend, setTrend }: {
         <details className="ref-color-key">
           <summary>{t("ref_color_key")}</summary>
           <ul className="ref-legend">
-            {LEGEND.map(([key, color, meaning]) => <li key={key}><span className={`ref-mark ${key}`}><span className="ref-signal" aria-hidden="true" />{say(color)}</span>{say([": ", "："])}{say(meaning)}</li>)}
+            {LEGEND.map(([key, color, meaning]) => (
+              <li key={key}>
+                <span className={`ref-mark ${key}`}><span className="ref-signal" aria-hidden="true" />{say(color)}</span>
+                {say([": ", "："])}{say(agents && key === "ai-replaceable" ? AGENT_DECLINE : meaning)}
+              </li>
+            ))}
           </ul>
         </details>
       </div>
@@ -386,14 +398,6 @@ function TrendFilter({ t, trend, setTrend }: {
       </div>
     </div>
   )
-}
-
-function MarkedName({ t, trend, name, url, description }: { t: Translate; trend: Trend; name: string; url?: string; description?: string }) {
-  const label = t(TREND_LABEL[trend])
-  const content = <><span className="ref-signal" aria-hidden="true" />{name}<span className="ref-visually-hidden"> ({label})</span></>
-  return <span className={`ref-mark ref-name ${trend}`} title={description ? `${description} · ${label}` : label}>
-    {url ? <a href={url} target="_blank" rel="noopener noreferrer">{content}</a> : content}
-  </span>
 }
 
 function ToolNames({ t, tools, showNotes }: { t: Translate; tools: readonly ToolRow[]; showNotes: boolean }) {
@@ -429,7 +433,7 @@ function ToolStage({ t, id, group, number }: { t: Translate; id: string; group: 
               label: part.note ? `${say(part.label)} · ${say(part.note)}` : say(part.label),
               tools: sortedTools(part.tools),
             })) : [{ id: "details", tools: sortedTools(group.tools) }]}
-            markTool={trendOf} titleTool={(row) => t(TREND_LABEL[trendOf(row)])} />
+            showTrends />
         ) : "parts" in group ? (
           <dl className="ref-parts">
             {group.parts.map((part) => (

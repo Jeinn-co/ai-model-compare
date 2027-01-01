@@ -1,7 +1,8 @@
 import { useState, type CSSProperties } from "react"
 import { providerById, type ProviderId, type Row } from "./bench"
 import type { Translate } from "./language"
-import type { AgentEcosystem } from "./reference-filter"
+import { trendOf, trendRank, type AgentEcosystem } from "./reference-filter"
+import { MarkedName } from "./MarkedName"
 import { AGENT_MARKS, MARK_PATHS } from "./logos"
 // Full-colour marks (LobeHub Icons 1.107.0 *-color); an img keeps each one's gradient ids to itself.
 import claudeDuet from "./assets/marks/claude-duet.svg"
@@ -11,7 +12,7 @@ import metaColor from "./assets/marks/meta-color.svg"
 import museColor from "./assets/marks/muse-color.svg"
 import openaiMark from "./assets/marks/openai.svg"
 
-import { CLOUD_PLATFORMS, GUIDANCE, KEY_SHARE, LLM_GROUPS, LOCAL_TOOL_GROUPS, CLI_TERMS, EFFORT_LEVELS, PLAN_LINKS, PRICE_TABLE_EFFORTS, PRICES, SOURCES, isDailyModel, mapDailyChoice, type GuidanceModel, type Openness, type ShareNotes, type Text, type Price, type ToolRow } from "./guidance-data"
+import { AGENT_TOOL_ROLES, CLOUD_PLATFORMS, GUIDANCE, KEY_SHARE, LLM_GROUPS, LOCAL_TOOL_GROUPS, CLI_TERMS, EFFORT_LEVELS, PLAN_LINKS, PRICE_TABLE_EFFORTS, PRICES, SOURCES, isDailyModel, mapDailyChoice, type GuidanceModel, type Openness, type ShareNotes, type Text, type Price, type ToolRow } from "./guidance-data"
 
 // A 24x24 mark: a full-colour image, or a single path (monochrome marks follow the text colour).
 type MarkProps = { src: string; adaptive?: boolean } | { d: string; color?: string; viewBox?: string; width?: number; adaptive?: boolean }
@@ -376,7 +377,6 @@ function ResidentAgents({ t, rows }: { t: Translate; rows: AgentEcosystem["resid
 // Reference tables list multiple values as plain text, not tags.
 const listSeparator = (t: Translate) => t.language === "zh" ? "、" : ", "
 const listText = (t: Translate, items: readonly string[]) => items.join(listSeparator(t))
-const noteText = (t: Translate, parts: readonly (string | undefined)[]) => parts.filter(Boolean).join(t.language === "zh" ? "；" : "; ")
 
 // Model hosting belongs with the model catalogue and cost comparison.
 function ModelAccess({ t }: { t: Translate }) {
@@ -470,57 +470,84 @@ function AgentGateways({ t, groups }: { t: Translate; groups: AgentEcosystem["ga
   )
 }
 
-// Well-known agent harnesses grouped by who makes them, with the surfaces each one ships.
-function Harnesses({ t, groups }: { t: Translate; groups: AgentEcosystem["harnesses"] }) {
+function AgentTools({ t, groups }: { t: Translate; groups: AgentEcosystem["agentTools"] }) {
   const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
   return (
     <section className="arena guidance" aria-labelledby="harness-title">
       <div className="arena-head">
         <div>
-          <h2 id="harness-title">{t("harnesses")}</h2>
-          <p className="arena-note">{t("harnesses_note")}</p>
+          <h2 id="harness-title">{t("agent_tools")}</h2>
+          <p className="arena-note">{t("agent_tools_note")}</p>
         </div>
       </div>
+      <section className="ref-term-group agent-roles" aria-labelledby="agent-roles">
+        <h3 id="agent-roles">{t("agent_roles")}</h3>
+        <p className="arena-note">{t("agent_ticket")}</p>
+        <dl className="ref-parts">
+          {AGENT_TOOL_ROLES.map((role) => (
+            <div key={role.id} id={`role-${role.id}`} className="ref-part">
+              <dt>
+                <strong>{role.name}</strong> · {say(role.title)}
+                <span className="ref-part-note" lang="en">{role.fullName}</span>
+              </dt>
+              <dd>
+                {say(role.definition)}
+                <span className="ref-part-note">{say(role.example)}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
       <div className="table-wrap guidance-efforts reference-table reference-harnesses" role="region" aria-labelledby="harness-title" tabIndex={0}>
         <table role="table">
           <thead role="rowgroup">
             <tr role="row">
               <th scope="col" role="columnheader">{t("harness_name")}</th>
-              <th scope="col" role="columnheader">{t("harness_maker")}</th>
+              <th scope="col" role="columnheader">{t("agent_purpose")}</th>
               <th scope="col" role="columnheader">{t("harness_surfaces")}</th>
-              <th scope="col" role="columnheader">{t("harness_note")}</th>
+              <th scope="col" role="columnheader">{t("harness_maker")}</th>
             </tr>
           </thead>
           {groups.map((group) => (
             <tbody key={group.id} id={`harness-${group.id}`} role="rowgroup">
-              <tr className="harness-group" style={{ "--brand": group.color } as CSSProperties} role="row">
-                <th colSpan={4} scope="rowgroup" role="rowheader">{t(`harness_group_${group.id}`)}</th>
+              <tr className="harness-group" style={{ "--brand": "#64748b" } as CSSProperties} role="row">
+                <th colSpan={4} scope="rowgroup" role="rowheader">{say(group.label)} <span className="agent-task">· {say(group.task)}</span></th>
               </tr>
-              {group.harnesses.map((row) => (
+              {[...group.tools].sort((a, b) => trendRank(a) - trendRank(b)).map((row) => (
                 <tr key={row.name} role="row">
-                  <td className="cloud-vendor" style={{ "--brand": row.color ?? group.color } as CSSProperties} role="cell">
-                    <a href={row.url} target="_blank" rel="noopener noreferrer">{row.name}</a>
-                  </td>
                   <td role="cell">
-                    <span className="ref-cell-label" aria-hidden="true">{t("harness_maker")}</span>
-                    <span className="owner-name">{row.maker}</span>
-                    {row.author && <p className="effort-term">{row.author}</p>}
+                    <MarkedName t={t} name={row.name} trend={trendOf(row)} url={row.url} />
+                  </td>
+                  <td className="minor" role="cell">
+                    <span className="ref-cell-label" aria-hidden="true">{t("agent_purpose")}</span>
+                    <strong className="agent-scenario">{say(row.scenario)}</strong>
+                    {say(row.note)}
                   </td>
                   <td className="tags-cell" role="cell">
                     <span className="ref-cell-label" aria-hidden="true">{t("harness_surfaces")}</span>
                     {listText(t, row.surfaces.map((surface) => t(`harness_surface_${surface}`)))}
                   </td>
-                  <td className="minor" role="cell"><span className="ref-cell-label" aria-hidden="true">{t("harness_note")}</span>{noteText(t, [row.multiModel ? t("harness_multi_model_note") : undefined, row.note && say(row.note)])}</td>
+                  <td role="cell">
+                    <span className="ref-cell-label" aria-hidden="true">{t("harness_maker")}</span>
+                    <span className="owner-name">{row.maker}</span>
+                    {row.author && <p className="effort-term">{row.author}</p>}
+                    {(row.openness || row.models) && (
+                      <p className="effort-term">{[
+                        row.openness && t(`llm_${row.openness}`),
+                        row.models && t(`agent_models_${row.models}`),
+                      ].filter(Boolean).join(" · ")}</p>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
           ))}
         </table>
       </div>
-      <p className="readout">
-        <span>{t("harnesses_sources")}</span>
-        <a href="https://survey.stackoverflow.co/2026/" target="_blank" rel="noopener noreferrer">Stack Overflow 2026</a>
-      </p>
+      <details className="arena-note">
+        <summary>{t("agent_criteria")}</summary>
+        <p>{t("agent_criteria_note")} <a href="https://survey.stackoverflow.co/2026/" target="_blank" rel="noopener noreferrer">Stack Overflow 2026</a></p>
+      </details>
     </section>
   )
 }
@@ -668,10 +695,10 @@ function ToolTable({ t, id, title, note, nameHeader, groups }: { t: Translate; i
   )
 }
 
-export function ToolDetailsTable({ t, id, nameHeader, groups, markTool, titleTool }: { t: Translate; id: string; nameHeader: string; groups: readonly ToolTableGroup[]; markTool?: (row: ToolRow) => string | undefined; titleTool?: (row: ToolRow) => string | undefined }) {
+export function ToolDetailsTable({ t, id, nameHeader, groups, showTrends }: { t: Translate; id: string; nameHeader: string; groups: readonly ToolTableGroup[]; showTrends?: boolean }) {
   const say = (text: Text) => text[t.language === "zh" ? 1 : 0]
   return (
-    <div className={`table-wrap guidance-efforts reference-table reference-llms${markTool ? " reference-agent-tools" : ""}`} tabIndex={0} role="region" aria-label={nameHeader}>
+    <div className={`table-wrap guidance-efforts reference-table reference-llms${showTrends ? " reference-agent-tools" : ""}`} tabIndex={0} role="region" aria-label={nameHeader}>
       <table role="table">
         <thead role="rowgroup">
           <tr role="row">
@@ -691,16 +718,13 @@ export function ToolDetailsTable({ t, id, nameHeader, groups, markTool, titleToo
             {group.tools.map((row) => (
               <tr key={row.name} role="row">
                 <td className="cloud-vendor" style={{ "--brand": "#64748b" } as CSSProperties} role="cell">
-                  <span className={markTool ? `ref-mark ref-name ${markTool(row) ?? "mainstream"}` : undefined}>
-                    <a href={row.url} target="_blank" rel="noopener noreferrer" title={titleTool?.(row)}>
-                      {markTool && <span className="ref-signal" aria-hidden="true" />}{row.name}
-                      {titleTool && <span className="ref-visually-hidden"> ({titleTool(row)})</span>}
-                    </a>
-                  </span>
+                  {showTrends
+                    ? <MarkedName t={t} name={row.name} trend={trendOf(row)} url={row.url} />
+                    : <a href={row.url} target="_blank" rel="noopener noreferrer">{row.name}</a>}
                 </td>
-                <td role="cell">{markTool && <span className="ref-cell-label" aria-hidden="true">{t("resident_vendor")}</span>}<span className="owner-name">{row.owner}</span></td>
-                <td className="openness-cell" role="cell">{markTool && <span className="ref-cell-label" aria-hidden="true">{t("llm_openness")}</span>}<OpennessTag openness={row.openness} t={t} /></td>
-                <td className="minor" role="cell">{markTool && <span className="ref-cell-label" aria-hidden="true">{t("harness_note")}</span>}{say(row.note)}</td>
+                <td role="cell">{showTrends && <span className="ref-cell-label" aria-hidden="true">{t("resident_vendor")}</span>}<span className="owner-name">{row.owner}</span></td>
+                <td className="openness-cell" role="cell">{showTrends && <span className="ref-cell-label" aria-hidden="true">{t("llm_openness")}</span>}<OpennessTag openness={row.openness} t={t} /></td>
+                <td className="minor" role="cell">{showTrends && <span className="ref-cell-label" aria-hidden="true">{t("harness_note")}</span>}{say(row.note)}</td>
               </tr>
             ))}
           </tbody>
@@ -723,8 +747,8 @@ export function EcosystemSections({ t }: { t: Translate }) {
 export function AgentEcosystemSections({ t, ecosystem }: { t: Translate; ecosystem: AgentEcosystem }) {
   return (
     <>
+      {ecosystem.agentTools.length > 0 && <AgentTools t={t} groups={ecosystem.agentTools} />}
       {ecosystem.gateways.length > 0 && <AgentGateways t={t} groups={ecosystem.gateways} />}
-      {ecosystem.harnesses.length > 0 && <Harnesses t={t} groups={ecosystem.harnesses} />}
       {ecosystem.residents.length > 0 && <ResidentAgents t={t} rows={ecosystem.residents} />}
     </>
   )

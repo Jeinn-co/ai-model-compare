@@ -1573,7 +1573,7 @@ export const ENGINEERING_PAGE: RefPage = {
           ] },
       ] },
       { id: "editor", label: ["Editors and dev environments", "編輯器與開發環境"], tools: [
-        tool("Visual Studio Code", "Microsoft", "https://github.com/microsoft/vscode", "partial", "The most used code editor, with debugging, Git, remote containers and AI agents built in; MIT source, proprietary build", "使用最廣的程式碼編輯器，內建除錯、Git、遠端容器與 AI 代理；原始碼 MIT，發行版為專有授權"),
+        tool("Visual Studio Code", "Microsoft", "https://code.visualstudio.com/docs/agents/run/agents-window", "partial", "Run parallel sessions in the Agents window, then switch to the editor for hands-on debugging, Git and Dev Containers. MIT source, proprietary build.", "在 VS Code 的 Agents 視窗平行處理多項任務，切回編輯器就能下斷點除錯、操作 Git 或使用 Dev Containers。原始碼採 MIT，發行版為專有授權。"),
         tool("Visual Studio", "Microsoft", "https://visualstudio.microsoft.com", "closed", "Full IDE for .NET and C++ on Windows; the Community edition is free for individuals and small teams", "Windows 上 .NET 與 C++ 的完整 IDE；Community 版個人與小團隊免費"),
         tool("IntelliJ IDEA", "JetBrains", "https://www.jetbrains.com/idea/", "partial", "The leading Java and Kotlin IDE; JetBrains also makes PyCharm, WebStorm and other per-language IDEs", "Java 與 Kotlin 的主流 IDE；JetBrains 另有 PyCharm、WebStorm 等各語言版本"),
         tool("WebStorm", "JetBrains", "https://www.jetbrains.com/webstorm/", "closed", "JetBrains' JavaScript and TypeScript IDE, free for non-commercial use", "JetBrains 的 JavaScript、TypeScript IDE，非商業使用免費"),
@@ -2236,9 +2236,6 @@ export const AGENTS_PAGE: RefPage = {
         aiNative(tool("Strands Agents", "Amazon", "https://github.com/strands-agents/harness-sdk", "open", "AWS's open, model-driven agent SDK for Python and TypeScript", "AWS 開源、以模型驅動的代理 SDK，支援 Python 與 TypeScript")),
         aiNative(tool("smolagents", "Hugging Face", "https://github.com/huggingface/smolagents", "open", "Hugging Face's minimal agents that write Python code as their actions", "Hugging Face 的極簡代理，以撰寫 Python 程式碼作為行動")),
         lowUse(tool("AutoGen", "Microsoft", "https://github.com/microsoft/autogen", "open", "Microsoft's early multi-agent framework, archived; Microsoft Agent Framework replaces it", "微軟早期的多代理框架，已封存；由 Microsoft Agent Framework 接替")),
-      ] },
-      { id: "coding-agent-environments", label: ["Coding agent development environments", "程式代理開發環境"], detailed: true, tools: [
-        aiNative(tool("Kepler", "GitKraken", "https://www.gitkraken.com/kepler", "closed", "GitKraken's agent development environment runs coding agents per issue; Agent Graph shows each session's steps live. Free in public preview.", "GitKraken 的代理開發環境，依 issue 派發程式代理；Agent Graph 即時顯示每個 session 的步驟。公開預覽期間免費。")),
       ] },
       { id: "agent-builders", label: ["Visual agent and workflow builders", "視覺化代理與工作流程平台"], detailed: true, note: ["Both builders support local models through Ollama (checked 2026-12-16).", "兩套平台皆能透過 Ollama 接入地端模型（2026-12-16 查核）。"], tools: [
         aiNative(tool("Dify", "LangGenius", "https://github.com/langgenius/dify", "partial", "Self-hosted platform for agents, RAG and workflows, widely used in Asia. Modified Apache 2.0: multi-tenant hosting needs a commercial license.", "自架代理、RAG 與工作流程平台，在亞洲廣泛使用。修改版 Apache 2.0：多租戶營運需商業授權。")),

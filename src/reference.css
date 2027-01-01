@@ -24,6 +24,8 @@
 }
 
 .ref-page h2,
+.agent-roles h3,
+.agent-roles .ref-part,
 .ref-page tbody[id],
 .ref-term-group,
 .ref-comp,
@@ -928,6 +930,34 @@
 
 .ref-page .reference-table thead th:nth-child(2) {
   width: 19%;
+}
+
+.agent-roles {
+  margin-bottom: 24px;
+  line-height: 1.55;
+}
+
+.ref-page .reference-harnesses thead th:nth-child(2) {
+  width: auto;
+}
+
+.ref-page .reference-harnesses thead th:nth-child(4) {
+  width: 19%;
+}
+
+.reference-harnesses .agent-scenario {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.ref-page .reference-harnesses .owner-name {
+  white-space: normal;
+}
+
+.ref-page .reference-harnesses .agent-task {
+  font-weight: 400;
 }
 
 .ref-page .reference-harnesses thead th:nth-child(3),

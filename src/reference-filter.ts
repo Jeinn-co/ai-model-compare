@@ -1,7 +1,12 @@
-import { AI_GATEWAY_GROUPS, HARNESS_GROUPS, RESIDENT_AGENTS, type ToolRow } from "./guidance-data"
+import { AI_GATEWAY_GROUPS, AGENT_TOOL_GROUPS, RESIDENT_AGENTS, type ToolRow } from "./guidance-data"
 import type { RefSection, ToolGroup } from "./reference-data"
 
 export type Trend = "rising" | "ai-native" | "mainstream" | "ai-replaceable" | "low-use"
+export const TREND_LABEL = {
+  rising: "ref_trend_rising", "ai-native": "ref_trend_ai_native", mainstream: "ref_trend_steady",
+  "ai-replaceable": "ref_trend_declining", "low-use": "ref_trend_past",
+} as const
+
 type Momentum = Pick<ToolRow, "lowUse" | "aiReplaceable" | "aiNative" | "rising">
 
 export const trendOf = (item: Momentum): Trend =>
@@ -33,7 +38,15 @@ export function filterSections(sections: readonly RefSection[], trend: Trend): R
   return result
 }
 
-export const AGENT_ECOSYSTEM = { gateways: AI_GATEWAY_GROUPS, harnesses: HARNESS_GROUPS, residents: RESIDENT_AGENTS }
+export const AGENT_ECOSYSTEM = { gateways: AI_GATEWAY_GROUPS, agentTools: AGENT_TOOL_GROUPS, residents: RESIDENT_AGENTS }
 export type AgentEcosystem = typeof AGENT_ECOSYSTEM
-// These products carry no trend either.
-export const NO_ECOSYSTEM: AgentEcosystem = { gateways: [], harnesses: [], residents: [] }
+
+// Gateways and resident assistants have no trend. Keep matching tools and their navigation groups.
+export function filterEcosystem(trend: Trend | null): AgentEcosystem {
+  if (!trend) return AGENT_ECOSYSTEM
+  const agentTools = AGENT_TOOL_GROUPS.map((group) => ({
+    ...group,
+    tools: group.tools.filter((row) => trendOf(row) === trend),
+  })).filter((group) => group.tools.length)
+  return { gateways: [], agentTools, residents: [] }
+}

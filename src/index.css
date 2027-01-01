@@ -1070,14 +1070,14 @@ h2 {
 
 .reference-resident thead th:nth-child(-n + 2),
 .reference-access thead th:nth-child(2),
-.reference-harnesses thead th:nth-child(2),
+.reference-harnesses thead th:nth-child(4),
 .reference-llms thead th:nth-child(2) {
   width: 1%;
 }
 
 .reference-resident tbody td:nth-child(-n + 2),
 .reference-access tbody td:nth-child(2),
-.reference-harnesses tbody td:nth-child(2),
+.reference-harnesses tbody td:nth-child(4),
 .reference-llms tbody td:nth-child(2) {
   width: 1%;
   white-space: nowrap;
@@ -1117,7 +1117,7 @@ h2 {
   min-width: 12.5rem;
 }
 
-.reference-harnesses tbody td:nth-child(4) {
+.reference-harnesses tbody td:nth-child(2) {
   min-width: 11rem;
 }
 

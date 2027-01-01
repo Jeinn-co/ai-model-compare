@@ -79,20 +79,20 @@ AA lists GPT-6.1 Sol, GPT-6 Sol, GPT-6 Astra and GPT-6 Luna, which CursorBench d
 
 The reference pages are curated, bilingual references. Each one opens with a short introduction. Core concepts follow, then tools grouped by the stage or topic they serve. Each page keeps to the classics, the must-knows and the frontier that has already arrived, including AI.
 
-AI Agents is the main reference page. It covers cross-model SDKs, orchestration patterns, protocols (MCP, A2A, AG-UI), durable execution, sandboxes, memory, agent identity and observability. Its tool groups distinguish JavaScript/TypeScript and Python model SDKs, agent frameworks, coding agent development environments, visual builders, durable runtimes and managed agent platforms, sandboxes, memory layers, identity and observability. Dedicated tables list AI and agent gateways, coding agent harnesses and always-on assistants. The architecture comparisons cover orchestrator–workers vs handoffs and container vs microVM sandboxes. Related tools may also appear in other reference pages where they serve a broader engineering purpose.
+AI Agents is the main reference page. It covers cross-model SDKs, orchestration patterns, protocols (MCP, A2A, AG-UI), durable execution, sandboxes, memory, agent identity and observability. Its tool groups distinguish JavaScript/TypeScript and Python model SDKs, agent frameworks, visual builders, durable runtimes and managed agent platforms, sandboxes, memory layers, identity and observability. The AI tools by task table groups development environments, agents and companion tools by purpose. Dedicated tables cover gateways and always-on assistants. The architecture comparisons cover orchestrator–workers vs handoffs and container vs microVM sandboxes. Related tools may also appear in other reference pages where they serve a broader engineering purpose.
 
 Knowledge in the AI era groups topics by whether it is still worth keeping in your head when AI writes much of the code, and covers AI and careers. Groups marked "More to come" are still being filled in.
 
 DevOps/SRE, Security, System architecture, Software engineering and Project management are the background. System architecture covers decisions that span systems and are costly to change, including distributed system patterns, data architecture, cloud service models and networking. Software engineering covers the front end in the most depth. Project management covers delivery methods, team practices and planning tools. More concepts holds knowledge used by several pages or without a page of its own: LLM applications, IoT, design, mobile and desktop, classic books and cross-domain tools.
 
-The detailed SDK, agent framework, visual builder and observability tables show each tool's owner, openness and a short explanation. Compact tool lists show explanations on hover. The gateway and harness catalogues use hosting-group or vendor colours. Reference tool colours mark where a tool is heading:
+The detailed SDK, agent framework, visual builder and observability tables show each tool's owner, openness and a short explanation. Compact tool lists show explanations on hover. Gateway rows use hosting-group colours. Agent tools follow the same trend colours, symbols and filters as the other reference tools. Reference tool colours mark where a tool is heading:
 
 | Colour | Meaning |
 | --- | --- |
 | Light red | Set to take off, with strong momentum, AI-related or not |
 | Blue | AI-native; works especially well with AI |
 | Black | Steady |
-| Light yellow | Unrelated to AI and on the way down |
+| Light yellow | Unrelated to AI and on the way down. In AI tools by task, the note identifies a specific use that is declining or being replaced. |
 | Grey | Definitely past its peak |
 
 A tool gets one colour only: red wins over blue and grey wins over yellow. Each group lists red first, then blue, black, yellow and grey.
@@ -105,7 +105,7 @@ A tool gets one colour only: red wins over blue and grey wins over yellow. Each 
 - A tool's country of origin or source of capital does not count against it.
 - Owners are the GitHub profile or organization behind an open-source repo, and the company for a closed product. Acquisitions go in the note.
 
-The reference pages use [src/reference-data.ts](src/reference-data.ts) for bilingual terms and tool groups and render through [src/Reference.tsx](src/Reference.tsx). The Agents page also renders the gateway, harness and resident-assistant tables from [src/guidance-data.ts](src/guidance-data.ts) through [src/Guidance.tsx](src/Guidance.tsx).
+The reference pages use [src/reference-data.ts](src/reference-data.ts) for bilingual terms and tool groups and render through [src/Reference.tsx](src/Reference.tsx). The Agents page also renders the gateway, agent tool and resident-assistant tables from [src/guidance-data.ts](src/guidance-data.ts) through [src/Guidance.tsx](src/Guidance.tsx).
 
 Additional standalone comparison notes:
 
@@ -131,7 +131,7 @@ Open the URL Vite prints (default http://localhost:5173). The dev server fetches
 - **Remembered:** chip switches and menu ticks are saved in this browser (localStorage), so a reload or the next visit keeps them. One set of ticks is shared by every source, so switching source keeps the same models checked (a model a source does not list is simply not drawn there). Release trends keeps its own creator and model selection. A model no source has shown before starts unchecked, unless it is the new default of its line; then the older versions of that line are unchecked.
 - **Hover** a point to highlight its label, score and cost. The readout under the chart also lists Speed, Verbosity and Latency on AA, Tokens and Steps on CursorBench, and Tokens, the 95% margin and the agent that ran it on Terminal-Bench.
 - **Official guidance** (under the chart) covers model selection, thinking levels and standard API prices in English and Chinese. Hydrogen defaults to high and supports xhigh. Carbon defaults to medium and supports up to high. The table includes Antigravity plan eligibility and links to vendor docs. The chart chips leave this table and the human-preference ranking independent.
-- **Coding agents** (on the AI Agents tab) groups agent harnesses into own-LLM tools, open-source tools without their own model, commercial platforms, and local provider switchers. A harness is listed when it reaches 2% usage in the Stack Overflow Developer Survey 2026, has 50k+ GitHub stars as open source, or is a model vendor's own tool, and it must have shipped a release in the last 90 days. Oh My Pi is the one exception, listed as the leading Pi fork. The table names each maker (the company or organization) first and, where one person leads the project, its author.
+- **AI tools by task** (on the AI Agents tab) groups tools by the work they do. Editors and IDEs, agentic development environments (ADEs), coding agents, editor assistants, cloud agents, self-hostable personal agents, team workspaces, development workflows, agent memory and code indexing, and local provider switchers each have their own section. OpenSpec, Superpowers and OmO cover requirements, implementation steps and roles. Claude-Mem retrieves earlier decisions, while CodeGraph traces dependencies in the current code. Separate clients appear in different groups when they do different jobs. The guide uses one ticket to explain IDE, ADE and agent harness responsibilities. Each tool has a bilingual scenario and a reason to use it. Search indexes the scenarios and the expanded terms as well as product names. The navigation, search results and table share the labels in `AGENT_TOOL_GROUPS`. A harness is listed when it reaches 2% usage in the Stack Overflow Developer Survey 2026, has 50k+ GitHub stars as open source, or is a model vendor's own tool, and it must have shipped a release in the last 90 days. Oh My Pi is the one exception, listed as the leading Pi fork. The table names each maker (the company or organization) first and, where one person leads the project, its author.
 - **Official built-in subagent dispatch** appears below the CLI guidance table. It lists Claude Code `Agent`, Codex `spawn_agent`, and Antigravity `invoke_subagent`, with links to their official docs.
 - **Human preference** (under the chart): LMArena's WebDev arena (default, the closest to coding) or Text arena (the original Chatbot Arena), top 20 with a button to show all. Rank is LMArena's own among every model it rates, so gaps mean a model outside the supported families sits there. It is a ranking of its own: the chips above do not filter it.
 - **Click** a point to pin it. Click it again, click empty space in the chart, or press Esc to unpin.
@@ -219,7 +219,7 @@ src/timeline-data.ts  Timeline row types and the five default model selections
 src/model-retirements.ts Exact API retirement dates, official sources and last manual check
 src/Legend.tsx        Legend chips and the per-CLI model menu, grouped by line
 src/Guidance.tsx      Official guidance, API prices, model ecosystem and agent detail tables
-src/guidance-data.ts  Guidance tables: cloud platforms, local tools, AI gateways, coding harnesses and resident assistants
+src/guidance-data.ts  Guidance tables: cloud platforms, local tools, AI gateways, agent tools and resident assistants
 src/Reference.tsx     AI Agents, Knowledge in the AI era, DevOps, Security, System architecture, Software engineering, Project management and More concepts reference pages and their colour key
 src/reference-data.ts Reference page content: terms and tools, each as an English and Chinese pair
 src/reference.css     Reference page layout and the tool colours

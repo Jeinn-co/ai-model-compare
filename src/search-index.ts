@@ -1,5 +1,5 @@
 import { providerById } from "./bench"
-import { AI_GATEWAY_GROUPS, CLOUD_PLATFORMS, HARNESS_GROUPS, LLM_GROUPS, LOCAL_TOOL_GROUPS, RESIDENT_AGENTS, type Text } from "./guidance-data"
+import { AI_GATEWAY_GROUPS, AGENT_TOOL_GROUPS, AGENT_TOOL_ROLES, CLOUD_PLATFORMS, LLM_GROUPS, LOCAL_TOOL_GROUPS, RESIDENT_AGENTS, type Text } from "./guidance-data"
 import { textPair } from "./language"
 import { REF_PAGES, groupTools, type RefPageId } from "./reference-data"
 
@@ -51,8 +51,19 @@ function buildIndex(): Indexed[] {
   for (const group of AI_GATEWAY_GROUPS) for (const row of group.gateways) {
     add("agents", `gateway-${group.id}`, [textPair("ai_gateways"), textPair(group.id === "hosted" ? "gateway_hosted" : "gateway_selfhosted")], both(row.name), row.note, undefined, row.maker, row.basis)
   }
-  for (const group of HARNESS_GROUPS) for (const row of group.harnesses) {
-    add("agents", `harness-${group.id}`, [textPair("harnesses"), textPair(`harness_group_${group.id}`)], both(row.name), row.note, undefined, row.maker, row.author)
+  const toolTitle = textPair("agent_tools")
+  for (const role of AGENT_TOOL_ROLES) {
+    add("agents", `role-${role.id}`, [toolTitle, textPair("agent_roles")], both(role.name), role.definition,
+      role.fullName, role.title, role.example)
+  }
+  for (const group of AGENT_TOOL_GROUPS) {
+    const anchor = `harness-${group.id}`
+    add("agents", anchor, [toolTitle], group.label, group.task)
+    for (const row of group.tools) {
+      add("agents", anchor, [toolTitle, group.label], both(row.name), row.scenario, undefined, row.note, row.maker, row.author,
+        group.task, ...row.surfaces.map((surface) => textPair(`harness_surface_${surface}`)),
+        row.openness && textPair(`llm_${row.openness}`), row.models && textPair(`agent_models_${row.models}`))
+    }
   }
   for (const row of RESIDENT_AGENTS) {
     add("agents", "resident-title", [textPair("resident_agents")], both(row.name), row.features, undefined, row.company ?? providerById(row.provider).creator, ...(row.items ?? []))
